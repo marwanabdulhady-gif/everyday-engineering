@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#25322b">
+<title>Everyday Engineering — the extraordinary in the ordinary</title>
+<meta name="description" content="Seventy-four interactive 3D models: thirty-six lectures about the engineered world you live in, fourteen inventions from 1001 Inventions: Muslim Heritage in Our World, and twenty-four robotics lectures from the TTC Robotics course. Every one has parts, sliders, a simulator and a cinematic story.">
+<link rel="preload" href="assets/fonts/SpaceGrotesk-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/DMSans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/upgrades.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26' fill='%23e96b42'>✳</text></svg>">
+</head>
+<body>
+
+<a class="skip-link" href="#view">Skip to content</a>
+<div class="read-progress" aria-hidden="true"><span id="read-progress-fill"></span></div>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="#/"><span class="star">✳</span> <span>Everyday&nbsp;<b>Engineering</b></span></a>
+    <nav>
+      <a href="#lectures">Lectures</a>
+      <a href="#/heritage">Heritage ✳</a>
+      <a href="#/robotics">Robotics ✳</a>
+      <a href="#/lab">The Lab</a>
+      <a href="#about">About</a>
+      <!-- v3.2 · language switch, always visible on top -->
+      <button type="button" id="lang-toggle" class="lang-switch" role="switch" aria-checked="false"
+              aria-label="Switch to Arabic" title="Switch to Arabic">
+        <span class="lang-knob" aria-hidden="true"></span>
+        <span class="lang-code lang-en" aria-hidden="true">EN</span>
+        <span class="lang-code lang-ar" aria-hidden="true">ع</span>
+        <span class="sr-only">Arabic</span>
+      </button>
+      <a class="cta" href="#/lecture/1">Start with 01 →</a>
+    </nav>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<footer class="foot-wrap">
+  <div class="wrap">
+    <div>
+      <div class="brand" style="font-size:15px;margin-bottom:8px"><span class="star">✳</span> Everyday Engineering</div>
+      <div>Thirty-six lectures, fourteen heritage inventions, twenty-four robotics lectures — seventy-four models. Built to be explored, not just read.</div>
+    </div>
+    <div style="max-width:34ch">
+      Every model runs in the browser on a real 3D engine. Orbit, x-ray, tour the parts, save a view — or let the story fly the camera for you.
+    </div>
+    <div>
+      <b>36 lectures</b> · 10 domains · <b>14 heritage models</b> · <b>24 robotics models</b><br>
+      <a href="#/heritage" style="color:var(--ink);border-bottom:1px solid var(--orange)">Heritage Collection →</a><br>
+      <a href="#/robotics" style="color:var(--ink);border-bottom:1px solid var(--orange)">Robotics Collection →</a><br>
+      <a href="#/lab" style="color:var(--ink);border-bottom:1px solid var(--orange)">Open the Lab →</a>
+    </div>
+  </div>
+</footer>
+
+<noscript><p style="padding:24px;text-align:center">Everyday Engineering needs JavaScript to build its 3D models and stories.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
