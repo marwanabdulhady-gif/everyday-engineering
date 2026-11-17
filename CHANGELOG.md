@@ -1,0 +1,503 @@
+# Everyday Engineering — update log
+
+Drive folder: [Everyday Engineering — Project](https://drive.google.com/drive/u/6/folders/1AL0d4B9JCvUc3KSWPRQg5WZQhe0LKWI6)
+
+This file is the single source of truth for what changed and when. Every update pass appends a section at the top and re-uploads this file to the project folder.
+
+---
+
+## v4.3 — 2026-11-17 — "Rendering quality upgrade"
+
+The user's request: **"upgrade the quality and rendering and detailing of the 3d models and simulations."**
+
+### Fleet rendering upgrades (no model recipes, simulators or data files touched)
+
+- `js/core/toolkit.js` — tube silhouettes: default radial segments **8 → 14** on every tube primitive in the 74-model fleet, and tubes with radius ≥ 0.12 get **128 tubular segments** instead of 90, so bends stay smooth up close.
+- `js/models/heritage-parts.js` — girih and brocade canvas textures rendered at **512×512** (was 256²) with every stroke width scaled (k = w/256), so the Elephant Clock drum inlay and the caparison carpet stay crisp at close zoom; canvas texture anisotropy **4 → 8**; dragon-pivot body tube radial 10 → 16.
+- `js/core/scene.js` — studio environment probe doubled to **1024×512** with **five light sources** (sun-through-haze key, cool counter-window, overhead strip, warm bounce, cool rim) so brass, copper and glass pick up more varied highlights; shadow radius **3 → 4** (softer PCF edges); ground grid opacity **0.28 → 0.22**.
+- Verified live on-model: texture probe reports max canvas width **1850 px** (101) and **1232 px** (102) — the previous fleet maximum was the 512 px dial.
+
+### QA
+
+74/74 models mounted once with parts > 0 and pickables > 0 — **74/74 ok, 0 FAIL, 0 page errors** — plus 8 exploded disassembly captures (101, 105, 113, 201, 210, 220, 222, 224): **82 screenshots** in `shots-v43.zip` with a 15-pair before/after gallery against v4.2. Spot-reviewed 101, 105 and 210 at the new settings: artifact-free. See `docs/audits/AUDIT-v4.3-rendering.md`.
+
+---
+
+## v4.2 — 2026-11-17 — "Full-fleet visual audit"
+
+The user's request: **"keep auditing and improving and fixing the parts and the details in each model, take screenshots to compare."**
+
+### The audit
+All 74 models (lectures 1–36, heritage 101–114, robotics 201–224) captured in the default state **and** with the disassembly engaged — 148 screenshots, zero page errors — then reviewed sheet by sheet, with world-space mesh inventories dumped per part for every suspect.
+
+### Findings & fixes (one defect class: recipes sized from oversized part bounding boxes)
+- **105** reciprocating pump: giant Ø 2.68 flange-ring pair + fake Ø 2.02 cylinder floating beside the machine, Ø 1.61 rings around both pistons, Ø 1.42 valve ring — `pipes`/`pistons`/`valves` span the whole machine, so `flangedPipe`/`pistonRings`/`valveSpring` wrapped hardware around thin pipes. Rules dropped; crank, gears and paddle keep their detail.
+- **112** water clock: Ø 1.29 ring pair + fake cylinder hovering over the fountain (`pipes`+`jets`, same failure) — dropped.
+- **113** six-cylinder pump: Ø 4.75 grey disc floating above the header (`header` flanges bigger than the pump) — dropped; cylinder hoops, camshaft crank and wheel hub kept.
+- **104** windmill: grey plates floating beside the falling grain (`hopperDetail` grafted onto the grain *animation stream*) — dropped; shaft flanges + millstone teeth kept.
+- Reviewed and kept as correct: 104 shaft flanges, 106 aqueduct flanges, 107 condenser flanges, 113 cylinder hoops, all robotics detailing, strata panels on the geology lectures.
+
+### Test evidence
+Before/after sheets for the 4 fixed models, default + exploded · re-audit captures of the whole fleet · `r-v36` 50 models BAD 0 ERRORS 0 · `r-v34` ERRORS 0 · rob-audit 24/24 ERR=0.
+
+---
+
+## v4.1 — 2026-11-16 — "The rectangle artifacts, found and fixed"
+
+The user's report: **"I've found very weird rectangle things in the 3d models, making them look really ugly — what is that?"** (screenshot: the Elephant Clock wearing tall salmon slabs, a red lattice band, and a floating plank beside every model).
+
+### What those rectangles actually were
+Not the models — a misplaced v3.6 "CAD detail" layer. `cad-detail.js` wraps every model and stamped machine vocabulary onto whatever parts it matched, by bounding-box arithmetic alone. On the heritage collection that meant: `ribbedHousing` grew steel rib slabs + two giant end flanges over the Elephant Clock's castle (and coil stacks over the scribe/sultan/mahout figures); `vesselBands` wrapped industrial girdle rings around the elephant's body; `bladeHub` put fan blades on birds; `structuralSection` put I-beam flanges on a 9th-century arch; `layeredPanel` buried the windmill tower under shelf plates. A second artifact class came from the same layer's fallback: bolt-head fields on figurative geometry (floating nuts on the globe, the arch, the tray of instruments), plus nut fields stamped onto glass vessels and animated figures.
+
+### Fixes (two files)
+- `js/models/cad-detail.js` — heritage rules (101–114) rebuilt: industrial recipes removed everywhere; plausible instrument detail kept (dials, millstone gears, pump pistons, flanged pipes, blade hubs on real waterwheels); `fallback: false` for the whole collection; the last-resort `ribbedHousing` fallback now honors the flag. 101/103 keep their plan-referenced detail additions (`ball-channel`, `trip-lever`, `rete-pointer`, `graduations`).
+- `js/models/heritage-parts.js` — the plinth's brass nameplate backing plate removed: it was narrower than the caption pill in front of it, so its bare tips poked out beside every heritage model as a floating brown plank (the one artifact present in every screenshot, including the user's).
+
+### Test evidence
+All 14 heritage models re-rendered and reviewed before/after (plus `?nocad=1` reference isolation) — captures in `shots-rob/v41-heritage-gallery.html` · regressions `r-v36` 50 models: BAD 0 ERRORS 0 (419 pickables, 210 steps; harness criterion updated: the v3.6 "every part gets a recipe" rule intentionally no longer applies to heritage 101–114) · controls `r-v34` ERRORS 0 · rob-audit 24/24 ERR=0 (robotics untouched — no robotics entry sets `fallback: false`).
+
+---
+
+
+## v4.0 — 2026-11-16 — "Explosion deepening & full detailing"
+
+The user's request: **"the explosion still needs a lot of work and a lot of detailing for each model, Keep improving the simulations and the 3d models, make sure all files are fully uploaded to drive."**
+
+### Exploded views — all 24 robotics plans rebuilt (83 → 131 steps)
+- Every tagged part now claimed by an explicit stage — no catch-all step anywhere in the robotics set.
+- Disassembly logic: held-on parts before holders, children before parents, environment and structure last.
+- New tagged parts make the stages real: wheel sets (209/214/221), roller brush + wall sensor (210), drive wheels + lidar ring (213), camera pod (214), rotor set + skids (215), stern fins + thruster (216), propeller (218), three named legs (219), sensor mast (221). 15 tags across 8 lectures, zero new triangles (splits are group-level).
+- Full step-count table and per-lecture rationale in `docs/audits/AUDIT-v4.0-explosions.md`.
+
+### Simulators — the remaining 14 lectures upgraded (set complete)
+202 sweep-axis name · 203 live TCP speed · 206 re-plan counter · 207 walking speed · 210 coverage rate (%/min, the honest pattern comparison) · 219 body sway · 221 harvest-watts trace · 222 gaze angle · 223 hardest capability named · 224 machines in service.
+
+### i18n — 2,589 → 2,672 keys
+71 new step labels + 12 retitled sequences, all Arabic-translated; verified live on the Arabic disassembly sheet (211, 216).
+
+### Test evidence
+rob-audit 24/24 ERR=0 · rob-explode on all 24 (framing engaged, guides 8–22 lines, no page errors; captures reviewed against the v3.7 baseline) · rob-live deltas 68–2,596 px on 14 lectures · Arabic sheet RTL with new labels · regressions `BAD 0 ERRORS 0` / controls `ERRORS 0`.
+
+---
+
+## v3.9 — 2026-11-16 — "Second simulation pass & 3D polish"
+
+The user's request: **"Keep improving the simulations and the 3d models"** — scope: the seven lectures v3.8's simulator pass did not reach (201/204/208/209/211/212/217), plus a further 3D-model enrichment sweep.
+
+### Simulation (all 24 robotics lectures now upgraded)
+- 201: completed-cycle counter + third telemetry trace; ISO state stays in the read-out.
+- 204: frustum geometry fixed to write four points in place (was dispose+rebuild per frame); new seen/missed-history chart.
+- 208: new oscilloscope chart — loop current vs supply volts (inrush and Ohm-law slope as shape).
+- 209: third trace = live power draw in watts; read-out adds `W`.
+- 211: workpiece physically rides the flange between pick and place; outbox pallet fills slot-by-slot and ships at five.
+- 212: ghost dot at the commanded point vs dark dot at the actual TCP (the gap is the error) + error-history chart.
+- 217: command packets fly the dish→rover link, one per queued command, arriving exactly when the queue applies them.
+
+### 3D detail layer — 17 new rules across 13 lectures
+201 wrist LED + bench seam · 207 body vents · 208 LED glint · 209 battery LED · 210 bin vents · 212 teach-panel LED · 215 airframe seam · 218 torpedo vents + gyro glint · 219 body vents · 220 rules seam · 222 head seam + eye glints · 223 figure glint · 224 timeline seam + cursor LED.
+
+### Test evidence
+- Census 38,213 → 43,153 tris (+12.9%); rob-audit 24/24 ERR=0 (twice); rob-live deltas 112–848 px on the seven upgraded sims; DSF-1 captures reviewed for all changed lectures; `?nocad=1` bypass verified (211: 93 meshes / 0 detail groups).
+- Regressions: `GEOMETRY 50 STEPS 210 PICKABLES 419 BAD 0 ERRORS 0`; controls suite `ERRORS 0`.
+
+Details in `docs/audits/AUDIT-v3.9-robotics-sims.md`.
+
+---
+
+## v3.8 — 2026-11-16 — "Robotics detail & simulation pass"
+
+The user's request: **"Improve the visuals and the 3d models and the simulation"** — scope: the 24 robotics lectures, applying the v3.6 research-led treatment to the new collection plus deeper simulator physics.
+
+### Research first
+KUKA KR500 dress packs, Liebherr battery-pack workcell imagery and robotic dress-pack kits; quadruped leg/joint close-ups; AUV/torpedo stern layouts; quadcopter frame/motor close-ups. Shape vocabulary only; no external assets.
+
+### Visual layer — `js/models/rob-detail.js` (new) + `js/models/index.js`
+- 16 bbox-measured recipes (`boltCollar`, `ventSlats`, `panelSeam`, `statusLED`, `hazardStripe`, `treadPlate`, `cableDress`, `footPads`, `waterlineStripe`, `tailFins`, `skids`, `sensorGlint`, `beaconDome`, `antennaWhip`, `panelRibs`, `radiatorFins`) wrapped around every robotics factory, v3.6-style, before pickable collection.
+- Per-model rules for all 24 lectures; detail is untagged children, so part ids, pickable counts and disassembly plans are untouched; `?nocad=1` bypasses (211: 165 meshes with, 92 without).
+- Rules pruned after visual review (cable dress on animated pivots, bbox stripes on floor-scale parts).
+
+### Simulation
+- 205: noisy/quantised position sensor, sinusoidal wind in the plant, third chart trace (command `u`), richer read-out.
+- 214: throttle trace + read-out; 215: collective trace; 216: hull roll from differential thrust + thrust trace.
+- 218: two-frequency disturbance swell (the gyro loop is never settled) + disturbance trace; 220: live mean nearest-neighbour distance (order metric) + trace.
+
+### Fixed
+- 210 tile floor rendered black since v3.7: `vertexColors: true` on a geometry without a colour attribute; removed the flag (instance colour applies automatically in r160).
+
+### Test evidence
+- Mesh/tri census 32,669 → 38,213 (+17%), weakest models most improved (207 125→280, 210 223→339, 212 549→858, 218 645→747, 220 604→752, 219 740→834).
+- Full sweep 201–224 `ERR=0`; `rob-live` on the six upgraded sims all animate, `ERR=0`; all 24 captures re-taken and reviewed.
+- Regressions: `GEOMETRY 50 STEPS 210 PICKABLES 419 BAD 0 ERRORS 0`; v3.4 controls suite `ERRORS 0`. See `docs/audits/AUDIT-v3.8-robotics-detail.md`.
+
+---
+
+## v3.7 — 2026-11-15 — "Robotics Collection: 24 lectures"
+
+The user's request: **"you'll find [TTC - Robotics](https://drive.google.com/drive/u/0/folders/1TLu71iYtJdOo51JhyUyWe2cidKaU2shq) all the md scripts for the robotics, I want you to build simulators and 3d models for each lecture within our site as we did with the rest."** All 24 `.md` transcripts in the source folder were read (the `.mp4`s exceed the transfer cap; transcripts are the source of truth) and rebuilt in the house style, one interactive 3D model + one live simulator per lecture.
+
+### New collection — lectures 201–224
+- `js/data/robotics.js`: 24 records in the exact lecture-record shape (hero, lede, 5-beat story, how/thinking/failure/numbers/today, quiz, model with controls/hint/sim) plus `ROB_TOPICS` domain tags (Industrial cell, Foundations, Sensing, Control, Navigation, Embodiment, Hardware, Teams & budgets, Service robots, Field robotics, Aerial, Underwater, Space, Military, Legged, Swarms, Energy, Social, Humanoids & AI, Futures) and `ROBOTICS_SOURCE` with course, lecturer, archive link and a no-spec disclaimer.
+- `js/models/rob-parts.js`: shared kit — 26-colour `RC` palette, `part`/`tag`/`animate`/`simState`, extrusions/servos/joints/links/gripper, wheels/casters/propellers/thrusters, camera/lidar/ultrasonic/antenna/PCB/battery/solar, `chart`/`barMeter`/`batteryMeter`/`coveragePad`/`trail`/`readout`, `ik2`/`fk2`.
+- `js/models/rob-a…f.js`: six files, four lectures each — collaborative cell, module anatomy, five-axis arm, sensor head · PD loop, A\* planner, bristle bot, breadboard circuit · energy budget, coverage robot, six-axis workcell, teach & replay · corridor courier, cruise control, hover, depth control · delayed rover, torpedo heading, quadruped trot, boids · solar budget, expressive head, Moravec ledger, three lineages.
+- `js/models/index.js`: `ROBOTICS_SETS`/`ROBOTICS_EXPORTS` + registry branch. `js/app.js`: `#/robotics` page, `#/lecture/201–224`, teaser mini-model, domain-tagged cards, robotics-aware pager. `index.html`: nav link, 74-model description, footer counts.
+- Every simulator integrates real equations per frame (PID loops, A\* over an occupancy grid, Ohm's law, buoyancy, boid rules, gait oscillators, SoC integrator); charts and read-outs are computed.
+
+### Exploded views and Arabic
+- `js/data/explosions.js`: entries 201–224 — 96 ordered steps built from live part ids and world centres (74 plans / 306 steps site-wide), same provisional basis as the existing 50.
+- `js/core/i18n.js`: **+524 keys → 2589** — titles, subtitles, domains, eras, model names, card feet, 72 slider labels, 24 hints, 24 sim descriptions, 120 beat heads, collection copy, plus all 24 plan titles and 94 unique step captions (and the shared "Expose the remaining parts" fallback, previously untranslated); disassembly sheet verified live in RTL.
+
+### Build-time fixes
+- `rob-b.js` missing `)` broke 205–208 (caught by a new `vm.Script` ESM syntax checker, since `node --check` does not compile ESM).
+- Nested parts must not be re-parented: all six files now mount parts with `tag(root, obj, …)` instead of `root.add(part(...))` (an `Object3D` has one parent; the old pattern silently detached arm chains in 209/211 and shadowed a variable in 224).
+- Framing pass: 211 zoom 0.9 + cell rotated into frame; 216 camera raised; 220 camera swung; 223 plinths spread; 224 timeline laid flat; 222 face detail enlarged.
+
+### Test evidence
+- Sweep 201–224: every lecture `canvas=true 378x284`, chips == picks, correct pills, **ERR=0**; animation delta non-zero for all 24.
+- Explode runtime check on 201/205/211/216/222/224: correct step counts, camera refit, guide lines, balloons, no errors.
+- Arabic runtime check on `#/robotics`, `#/lecture/201/203/216` and the story player: RTL lands, keys resolve.
+- Regressions re-run after all changes: `GEOMETRY 50 STEPS 210 PICKABLES 419 BAD 0 ERRORS 0`, story suite ERRORS 0, controls suite ERRORS 0.
+
+---
+
+## v3.6 — 2026-11-15 — "CAD-Detail Geometry Pass"
+
+The user's correction was **"the lectures 3d models are naive and basic not as sophisticated and complex as they are supposed to be, search first for similar 3d models and improve the models"**. Scope was clarified to **all 50 models**, **more CAD/realistic detail while keeping existing colours and identity**, and **new tagged parts allowed where a reference clearly justifies them**. Search was performed first; comparable cutaway engines, riveted steel trusses, parametric involute gear trains, layered house explorers, treatment-plant models, Al-Jazari reconstructions, planispheric astrolabes and Sistan windmills informed shape vocabulary only. No external mesh, texture, font, HDRI or runtime asset was imported.
+
+### Research and audit
+- `docs/audits/AUDIT-v3.6-geometry.md` records the reference table, live inventory, primitive census, P0/P1/P2 findings, priorities, constraints and deferred work, now followed by an implementation/validation section.
+- Visual pulls remain in `/home/user/image-search/`; `/tmp/ee-test/baseline36.json` is the authoritative runtime pickable inventory (409 original pickables), while `/tmp/ee-test/parts50.json` is the deduplicated part-title inventory used by earlier plans.
+
+### New geometry layer — `js/models/cad-detail.js`, `js/models/index.js`
+- 20 reusable recipes: `boltRing`, `fastenerField`, `ribbedHousing`, `flangedPipe`, `vesselBands`, `bladeHub`, `layeredPanel`, `structuralSection`, `bridgeJoints`, `gearDetail`, `pistonRings`, `crankDetail`, `valveSpring`, `graduatedDial`, `meridianBands`, `boundPages`, `chassisDetail`, `ventSlots`, `nodeDetail`, `hopperDetail`.
+- Per-model rules cover **all 50** factories (`1–36`, `101–114`), with a lightweight fallback fastener grid so no tagged part is untouched. Repeated bolts/ribs/slots use `InstancedMesh`; cached `mat()` materials are never mutated globally.
+- `getModelFactory()` wraps each factory's `build` once, after the original build and before `SceneMount` collects pickables. Existing ids remain the backbone; detail is added as untagged children. A diagnostic `?nocad=1` disables the layer for before/after captures.
+- Model 27's dynamically recreated driving gear is re-enhanced on the next animation frame when the ratio slider changes.
+
+### Justified new tagged parts — `js/data/explosions.js`, `js/core/i18n.js`
+- 10 new parts: `piston-rings`, `conrod` (26); `shaft`, `bearing-caps` (27); `gusset-plates`, `bridge-bolts` (32); `ball-channel`, `trip-lever` (101); `rete-pointer`, `graduations` (103).
+- Each has a stable id, English/Arabic title and description in `DICT`, and an explicit disassembly stage. Plans grow from **205 → 210 steps**; no wildcard ids remain. Runtime pickables grow from **409 → 419**.
+
+### Evidence and verification
+- `shots-v36/` (43 PNGs), `shots-v36.zip`, and self-contained `docs/galleries/v36-before-after.html` show before/after assembled and exploded states for 10 representative models, isolated new parts, and the Arabic part tray.
+- `ALL_JS_OK`; `final-v36-geometry.log`: **50 models · 210 steps · 419 pickables · BAD 0 · ERRORS 0**.
+- `final-v36-explode.log` (`v35-models.mjs`): **50/50 · 106 AABB pairs before → 16 remaining · 501 nudges · BAD 0 · ERRORS 0**.
+- `final-v36-controls.log`, `final-v36-v34-regression.log`, `final-v36-v32-core.log`, `final-v36-v32-story.log`, `final-v36-v34-controls.log`, four `v32-models` batches and `final-v36-v34-models.log`: **BAD 0 · ERRORS 0** throughout.
+- Capture log: **43 shots · 0 errors**; Arabic tray contains both new model-26 titles.
+
+### Drive sync
+- Canonical Drive folder updated: v3.6 source and evidence uploads, obsolete v3.5 duplicates trashed, folder counts re-listed, and remote text spot-checked.
+- **Complete audit:** `list_files` was called for every folder with `size` + `md5Checksum` and compared against local MD5 hashes. **50 / 50 canonical files present, 0 missing, 0 extra, 0 checksum mismatches.**
+- `project-v3.6-complete.zip` (27,694,488 B) additionally preserves the whole local tree in one archive: **143 files** = 50 canonical + 11 legacy root scratch PNGs + 39 `shots-v35/` + 43 `shots-v36/`.
+- `docs/manifests/v3.6-complete-manifest.md` records every canonical path, byte size, MD5 and Drive ID; `SYNC-PENDING.md` records the active/trashed ledger, including the IDs replaced during the audit.
+
+### Remaining limitations
+- Explosion plans remain provisional teaching sequences, not measured service drawings.
+- No measured engineering dimensions, PBR texture authoring, physics simulation, mesh-level collision or downloaded mesh assets.
+- AABB solver still reports 16 residual overlaps at 100% across the 50 models; no FPS benchmark was run.
+- Very wide assemblies can still approach frame edges; long-form prose remains English by design; language switch resets runtime explode/geometry state.
+
+## v3.5 — 2026-11-16 — "Assembly Fidelity & Staged Playback"
+
+The user's note on v3.4 was **"way better but can be improved more, take what's suitable"**. This pass starts from the actual files and model inventories, then improves the exploded view in priority order. It does **not** rebuild the site, replace any of the 50 model factories, change materials/proportions/part counts, add dependencies, or invent measured mechanical data.
+
+### Audit first
+- `docs/audits/AUDIT-v3.5.md` is the concise inventory: what works, what looked unrealistic, component/animation/technical issues, P0/P1/P2 priorities, and a per-change table of original problem → improvement → files → expected visual difference → test → remaining limitation.
+- 20 v3.4 before screenshots (models 1/32/101/113 at 0/25/50/75/100%) were captured and three were visually reviewed. They showed top/right clipping, crowded sheets, dense guides and balloon/control overlap.
+
+### Exploded-view system — `js/data/explosions.js`, `js/core/scene.js`
+- **Provisional by declaration:** generator `/tmp/ee-test/build-explosions.py` now emits `provisional: true`, `basis: "part ids + world centres"` and explicit uncertainty comments. 50 specs / 205 steps / 202 Arabic captions unchanged.
+- **Exact home transforms:** `registerHomeTransforms()` captures assembled matrices; `applied` deltas and `explodeAppliedResidual()` / `homeResidual()` expose drift. 0% is now provably residual `0` across all 50 models and repeated 0→100→0 cycles.
+- **Two-phase paths:** each part withdraws along its insertion axis to a waypoint, then fans to a collision-cleared destination; `stageProgress()` reports each step's local progress.
+- **Deterministic clearance:** least-penetration AABB separation, bounded symmetric nudges, destination ghost boxes for ≤24 parts, and audit counters. 57 deep pairs before → 52 resolved; 5 residual pairs on models 2/5/108 are reported, not hidden.
+- **Framing:** raised camera aim, fit `1.10→1.22`, cap `1.86→2.05`; guide density drops to 0.28 above 60 parts. Top clipping is reduced; very wide roofs/bridges still touch frame edges.
+- **Quality:** viewport-based `optimized / balanced / high`, phone pixel-ratio cap 1.25 + no real-time shadows, re-tier on `resize()`. Desktop short sidebars are no longer downgraded.
+- **Disposal:** target ghosts join guides/anchors/ghosts/axis cleanup.
+
+### HUD, controls, i18n, CSS — `js/core/hud.js`, `js/app.js`, `js/core/i18n.js`, `css/upgrades.css`
+- Play `▶` / pause `❚❚` / reverse `↶`, exact endpoints, generation tokens, scrub/tween cancellation.
+- Per-stage progress track, provisional note, `↶ ▶ ‹ ›` compact row, 154px sheet, 22px buttons.
+- Seven camera presets: oblique `left` / `right` added, `VIEW_ORDER` extended, cycle control, keys `1–7`, hint `1–7 views`, Arabic strings for playback/note/views/stages.
+- Responsive phone strip, smaller badges, RTL-safe provisional note. `EE_AUDIT()` now also exposes `quality`, `stageProgress` and `homeResidual`.
+
+### Verification
+- `ALL_JS_OK`; 7 local curls `200`.
+- `v35-models.mjs`: **50/50** `BAD 0 ERRORS 0`; `PAIRS_BEFORE 57 · NUDGES 258 · REMAINING 5`.
+- `v35-controls.mjs`: playback / pause / reverse / cycles / 50% / views 6–7 / Arabic RTL / mobile tier → `BAD 0 ERRORS 0`.
+- `v34-models.mjs` 50/50, `v34-controls.mjs`, `v34-regression.mjs`, `v32-core.mjs`, `v32-story.mjs`, `v32-models.mjs` 50/50 → `BAD 0 ERRORS 0` throughout.
+- 39 after screenshots in `shots-v35/`; embedded before/after gallery `docs/galleries/v35-before-after.html`. Visual review confirms reduced clipping/clutter and working selected/isolated/reassembled/mobile states.
+
+### Remaining limitations
+- Plans are provisional; no measured service drawings exist.
+- 5 AABB deep pairs remain on 3 interlocking models; AABB is an approximation, not mesh-level collision.
+- Very wide assemblies still approach frame edges at 100%.
+- No FPS benchmark, no new geometry/PBR re-authoring; long-form prose remains English by design.
+
+## v3.4 — 2026-11-15 — "Bespoke Disassembly Pass"
+
+The reader's correction was blunt: **"the explosion still needs a lot of work and a lot of detailing for each model"**. The v3.3 universal radial opening treated all 50 assemblies alike. This pass replaces it with a curated, ordered teardown for **every model (`1–36`, `101–114`)**, authored from the models' real part inventories rather than guessed from geometry.
+
+### Per-model data — `js/data/explosions.js` (new)
+- Harvested all 50 live part inventories with `EE_PART_DETAIL()`; each plan names **real part ids**, including wildcards for repeated members (`band-*`, `diag-*`, `cell-*`). The generator refuses to emit a step for an id that does not exist.
+- **205 ordered removal steps** across 50 machines (3–6 steps per model). Each step has its own caption, removal vector, travel scale, fan flag and place in the sequence: e.g. the elephant clock lifts the phoenix and falcon, detaches castle and dial, withdraws the figures, slides out the vase, opens the elephant/tank, then reveals the timing bowl and water; the truss bridge lifts the deck, withdraws both chord runs, fans the diagonals, splits the verticals/posts and exposes the abutments.
+- Every caption is translated into Arabic in `js/core/i18n.js`; a dedicated subject glossary covers engineering and heritage terms that the original dictionary did not contain. No step caption is left in Latin script.
+- Each model also declares a dominant removal axis and whether its nested child meshes should receive a second-level micro-fan.
+
+### Scene — `js/core/scene.js`
+- `EXPLOSIONS` is resolved by model number. Steps overlap through smoothstep easing so scrubbing the slider plays a readable teardown that is nearly complete by 85%; a catch-all step guarantees no component stays behind.
+- **All tagged objects now disassemble.** The old picker kept only outermost tagged groups, which silently skipped nested instruments and duplicate truss members. `collectPickables()` now registers every tagged object; a ray resolves to the nearest tagged ancestor, so a tray and the five tools on it are independently selectable, and all 86 members of the bridge move.
+- Step direction dominates; lateral position is preserved; a golden-angle fan separates parts travelling on the same line. Offsets remain per-frame deltas applied after each model's own animation.
+- New drafting overlays: **faint wireframe ghost boxes** frozen at every original position, a dashed centre axis, step-coloured dashed leaders back to frozen home centres, anchor dots, and a second-level micro-fan of each innermost part's child meshes on selected models.
+- Camera distance and target follow the separation value incrementally (preserving the visitor's orbit), framed from the predicted opened bounding box with a small bottom-HUD bias. `setExplode()` applies the choreography synchronously, so 0% never leaves stale leaders and 85% never waits for a throttled render tick.
+
+### HUD — `js/core/hud.js` + `css/upgrades.css`
+- The panel is now a compact, collapsible **Disassembly** sheet: step count, `Step N / M` caption, previous/next buttons, current step's clickable part list and a part-description card. It stays collapsed by default so it does not swallow the model; the heading expands it.
+- Numbered balloons highlight only the parts in the current removal step; clicking one opens that part's engineering description. `,` and `.` jump between steps; `E`, `[`, `]`, `L` and the 0–100% scrubber still work through one `paintExplode()` funnel.
+- Arabic/RTL: panel anchors right, step captions and counts are translated, numeric patterns handle any step count, and dynamic caption changes are retranslated by the existing MutationObserver.
+
+### Validation
+- `node --check` passes on every JS file, including the generated spec file.
+- `v34-models.mjs` swept **all 50 models** with 4 concurrent pages: bespoke spec present, ≥3 steps, every pickable object disassembled, ghosts/leaders/anchors alive, camera fit ≥1.04, step caption and part rows in sync → **BAD 0, ERRORS 0**.
+- `v34-regression.mjs` swept all 50 again across four batches with the stricter legacy HUD assertions → **BAD 0, ERRORS 0** in every batch.
+- `v34-controls.mjs` verified initial hidden state, open, 0/35/55/75/95/100% scrubs, previous/next steps, expanded part list, part-detail card, `E`/`[`/`]`/`,`/`.`/`L` shortcuts, restore, Arabic `lang=ar dir=rtl` with translated caption/count, and the Lab view → **ERRORS 0**.
+- Full v3.2 regression suite re-run: `v32-core.mjs`, `v32-story.mjs`, `dbg-i18n.mjs` (`ERRORS 0` / Arabic story captions intact) and `v32-models.mjs` in four batches (`BAD 0` each).
+- English and Arabic screenshots reviewed for models 1, 32, 101 and 113 after framing and compact-panel tuning.
+
+### Drive
+- 8 changed/new files uploaded to their exact folders (`README.md`, `CHANGELOG.md` at root; `css/upgrades.css`; `js/app.js`; `js/core/scene.js`, `hud.js`, `i18n.js`; new `js/data/explosions.js`); the superseded v3.3 copies trashed; folder counts re-verified.
+
+## v3.3 — 2026-11-15 — "Exploded View Pass"
+
+A focused pass on the request **"improve the explosion view of all the 3d models"**. The v3.2 explosion was a single on/off radial translation that pushed tall assemblies out of frame and left dense clusters unreadable. It is now a controllable technical drawing, and it is still universal: no model file was edited, so all **50 models (`1–36`, `101–114`)** inherit it.
+
+### Geometry — `js/core/scene.js`
+- **Proportional radial travel.** Outer parts travel further than inner ones instead of every part moving the same fixed distance; a gentle dilation and a golden-angle tangent fan separate concentric layers, nested cylinders and stacked towers that used to move as one block. Vertical travel is damped so tall clocks do not shoot out of frame.
+- **Staggered opening.** A short per-part delay, strongest mid-animation and zero at either end, makes the assembly unfold in a wave. Offsets remain per-frame *deltas* applied after each model's own animation, so moving pistons, cams and wheels still explode correctly.
+- **Assembly-diagram overlay.** One dynamic dashed-line buffer plus one point buffer per scene draws a leader from every part back to its original position and a soft anchor dot where it came from. Opacity fades in with the separation and thins out automatically on dense models (76–86 pickables) so a truss does not become a thicket of dashes. Both are fully disposed with the scene.
+- **Fitted framing.** `buildExplode()` pre-computes the bounding box at the default 85% opening and derives a camera fit (clamped 1.04–1.32×). `frameExplode()` widens only the distance, preserving the visitor's current orbit, and returns to the distance they had before the explosion. Nothing crops.
+- New read-only `explodeInfo()` reports item count, reach, fit, leader count, anchor count, opacity and camera distance; `EE_AUDIT()` exposes it per mount.
+
+### Controls — `js/core/hud.js` + `css/upgrades.css`
+- A **Separation** panel with a real `0–100%` range slider scrubs the opening continuously (0% restores the assembly). Its readout, the button's ARIA state, the guides, the legend and the camera all funnel through one `paintExplode()` state function, so they cannot disagree.
+- `[` and `]` nudge the separation by 10%; `E` still toggles with a 560 ms eased tween; a timer safety net guarantees the final value even in a throttled tab. `L` hides the numbered legend as well as the 3D labels.
+- Small models (2–10 parts) get **numbered balloons** on the parts and a matching scrollable legend inside the panel, in the style of a printed assembly sheet. Models with 11+ parts keep the guides and scrubber without a wall of labels.
+- RTL rules move the panel to the right in Arabic; "Separation", the slider's tooltip/aria-label, the legend's part names and the toast are all translated in `js/core/i18n.js`.
+
+### Validation
+- `node --check` passes on every JS file.
+- New Playwright harness `v33-models.mjs` swept **all 50 models**: `explode 0.85`, panel at `85%`, leader lines and anchors alive, camera fit ≥ 1.04, legend/balloon counts equal the part count → **BAD 0, ERRORS 0** across three batches.
+- `v33-controls.mjs` verified initial state, button open, slider at 35% / 100% / 0%, `[` / `]` / `E` / `L` shortcuts, legend hide/show, restore, Arabic RTL panel placement and translation, and the Lab view → **0 console / page errors**.
+- Full v3.2 regression suite re-run: `v32-core.mjs`, both `v32-models.mjs` batches (`BAD 0`), `v32-story.mjs` (`ERRORS 0`, `E`/`L` shortcuts unchanged), and `dbg-i18n.mjs` (Arabic story captions translated at every sampled instant).
+- English and Arabic exploded-view screenshots reviewed for models 1, 10, 32, 101 and 113.
+
+### Drive
+- 7 changed files uploaded to their exact folders (`README.md`, `CHANGELOG.md` at root; `css/upgrades.css`; `js/app.js`; `js/core/scene.js`, `hud.js`, `i18n.js`); the superseded v3.2 copies trashed; root / `css` / `js` / `js/core` counts re-verified.
+
+---
+
+## v3.2 — 2026-11-15, 23:59 AST — "Interactivity & Arabic Pass"
+
+An audit-driven pass over all 50 models, plus the Arabic / RTL switch requested at the top of the masthead. Drive is updated with every changed file; the 36 original lectures and 14 heritage models are preserved.
+
+### Interactivity audit
+- Static scan plus a browser sweep of **all 50 models** (`1–36`, `101–114`). Every model mounted a canvas, part chips, sliders and the full HUD with **0 console / page errors**.
+- `window.EE_AUDIT()` now reports each mount's live slider handlers, pickable parts, explode factor and label state. The audit found one genuinely dead control — lecture 10's `flow` slider — and **15 models without a per-frame animation** (they still respond to sliders; they simply are static assemblies). Regex warnings about heritage `thenNow` handlers and `<3 parts` were parser artefacts, not product bugs.
+- Fixed `js/models/set2.js`: lecture 10 now registers `flow`, so the slider changes fuel flow speed, flame/smoke opacity and the wagon instead of doing nothing.
+- Every declared slider on all 50 models now has a live handler.
+
+### Universal 3D interaction upgrades
+- `js/core/scene.js`: a **cool teal hover outline** now distinguishes hover from the warm orange selected outline; both update every frame and are disposed cleanly.
+- Added a **universal exploded view** (`explode 0→1`) computed from each pickable part's radial direction, applied as a per-frame delta *after* each model's own animation — so pistons, cams and wheels still explode correctly while moving. Works on all 50 models without editing a model file.
+- Added per-scene label visibility, framing from visible geometry only (from v3.1), and new `paramIds()` / `explodeValue()` / `labelsValue()` audit hooks.
+- `js/core/hud.js`: new **Explode** and **Labels** buttons, `E` / `L` keyboard shortcuts, a 520 ms eased tween for the assembly opening, ARIA pressed states, toast feedback and destroy cleanup. HUD label state now adopts the scene's real state (story mode starts with labels hidden).
+
+### Arabic toggle on top
+- `index.html` has a real masthead switch (`#lang-toggle`, `role="switch"`) with EN / ع states; `css/upgrades.css` styles it and adds `[dir=rtl]` layout rules for the masthead, hero, cards, HUD, catalog, plates, story pane and progress bar.
+- New `js/core/i18n.js`: a curated ~1,800-entry Arabic dictionary covering UI chrome, all 50 titles, subtitles, slider labels, part vocabulary, story headings, quiz prompts, reference-plate captions and 3D callout labels. Regex patterns translate dynamic counts, dates, beat counters, plate numbers and view names.
+- The layer walks text nodes and `title` / `placeholder` / `aria-label` attributes, retranslates only mutated subtrees, and **preserves values the app changes later** (slider readouts, beat counters, Play/Pause labels). It persists `ee-lang-v1` in `localStorage`, sets `<html lang="ar" dir="rtl">`, and uses the system Arabic font stack — no external font or CDN.
+- `js/core/toolkit.js` translates 3D canvas callouts at build time and shapes Arabic correctly; switching language rebuilds the current view so those baked textures redraw in Arabic.
+- `js/core/story.js` uses an `ar-SA` voice for a short Arabic caption in Arabic mode; the long-form English lecture prose, quizzes' full explanatory text and part descriptions remain the original source text by design.
+- `js/app.js` boots the language layer before the first render, keeps the tab title and meta description in step, and exposes the audit hook. The switch survives a reload.
+
+### Validation
+- `node --check` passes on every JS file.
+- Playwright: home / heritage / Lab / lecture views, Arabic toggle + reload persistence, English revert, exploded-view canvas pixel change, labels toggle, story mode on 101 / 113 / 114, Arabic story beats, `E` / `L` shortcuts, and all 50 models — **0 console errors, 0 page errors**.
+- Screenshots reviewed for English and Arabic home, Arabic heritage with translated 3D labels, exploded view and Arabic story mode.
+
+### Drive
+- 11 files uploaded to their exact folders (10 replacements + new `js/core/i18n.js`); 10 superseded v3.1 copies trashed; root / `css` / `js` / `js/core` / `js/models` / `js/data` counts re-verified.
+
+---
+
+## v3.1 — 2026-11-15, 22:48 AST — "The Museum Pass"
+
+A visual-fidelity pass built from the reference sites supplied with the request: the Google Arts & Culture 3D reproduction of al-Jazari's Elephant Clock and its seven-step story, the 1001 Inventions device plates, the 1001 Inventions collection on Google Arts & Culture, the Behance C4D animation props, the "10 Leonardo Inventions in 3D" viewer, plus the Sketchfab / CGTrader / Meshy / Free3D model libraries. Full source notes in `docs/references/VISUAL-REFERENCES.md`. **No third-party mesh, model file, HDRI or texture is embedded**: every surface is procedural Three.js geometry or a canvas painted at runtime.
+
+### Rendering
+- `js/core/scene.js` now attaches a **procedural equirectangular studio probe** to `scene.environment`. The renderer prefilters it for PBR, so brass, copper, gold and glass pick up real highlights instead of reading as flat colour. Material `envMapIntensity` is tamed to 0.72 so reflections enrich without washing out the palette.
+- New **`gallery` light rig**: warm key with soft shadows, cool rim, low amber fill and a warm point light. It is now the heritage default; only the Camera Obscura keeps its dark-room `night` rig.
+
+### Ornament vocabulary (`js/models/heritage-parts.js`)
+- Cached canvas-generated **girih star lattice**, **wine-red brocade** and **silver-and-black 24-division dial** textures (`girihTexture()`, `brocadeTexture()`, `dialTexture()`, `textured()`).
+- New reusable parts: `inlaidPanel()`, `robedFigure()`, `dome()`, `dialFace()`, `ornamentBand()`, `dragonPivot()`, `atmosphere()`. The shared `plinth()` now has a veined marble frame, brocade inlay, gilded beading and a brass nameplate across all 14 models.
+
+### Model 101 rebuilt
+The Elephant Clock now follows the museum reproduction rather than a generic elephant: octagonal inlaid pavilion, pointed-arch figurine niches, a lapis dome with gilded ribs and crescent finial, a silver-and-black dial with a rotating hand, brocade caparison and ear linings, robed scribe / sultan / mahout, falcon, two curved Chinese dragon pivots, phoenix, vase and cymbal, a visible ball race and cutaway-only hidden tank, sinking bowl, ropes and drip. All original part ids and the three sliders are preserved, so story beats, quizzes and chips still work.
+
+### Two more inventions (14 heritage models, 50 total)
+| # | Model | Source |
+| --- | --- | --- |
+| 113 | Taqi al-Din's six-cylinder monobloc pump — water wheel, staggered camshaft, six copper sleeves, pistons, clack valves, delivery header | 1001inventions.com/devices · Google Arts & Culture 1001 Inventions collection |
+| 114 | Al-Jazari's scribe clock — tapered lathe beaker, rising float, cord, pulley, counterweight, robed scribe and graduated arc | Google Arts & Culture — "Al-Jazari's Elephant Clock: an amazing feat of early engineering" |
+
+Both have 6 pickable parts each, the standard motion / cutaway / Then → Now sliders, five sourced story beats with quizzes, and modern descendants. `js/models/heritage-d.js` is lazy-loaded by the registry; `js/data/heritage.js` gains two records and two catalog rows (103 rows total).
+
+### Heritage page
+- A **Reference plates** section with six inline-SVG drafting plates crediting each supplied source and the detail it contributed, plus links to the four model libraries. Inline SVG means it renders in the sandboxed preview with no network.
+- All counts are now derived from data rather than hard-coded: 14 models, 50 total, 103 catalog rows, 7 chapter panels. Meta description, footer, home hero, teaser and lecture back-links updated.
+
+### Files changed / added
+`js/core/scene.js`, `js/app.js`, `index.html`, `css/upgrades.css`, `js/data/heritage.js`, `js/models/index.js`, `js/models/heritage-parts.js`, `js/models/heritage-a.js`, `js/models/heritage-b.js`, `js/models/heritage-c.js`, **`js/models/heritage-d.js` (new)**, `README.md`, `docs/references/VISUAL-REFERENCES.md`, `CHANGELOG.md`.
+
+## v3.0 — 2026-11-15, 21:55 AST — "The 1001 Inventions Heritage Collection"
+
+A second collection, built from the supplied **1001 Inventions: Muslim Heritage in Our World** PDF and the **1001 Inventions – Full Website Archive** Drive folder. The 36 original lectures are untouched; the site now has **48 interactive 3D models**. Verified in headless Chromium: all 12 new models, every slider, heritage story mode, catalog search and the original v2.1 smoke test — **0 console/page errors**.
+
+### Sources and how they were read
+- The linked PDF was downloaded (52 MB, 366 pages). It is a **scanned, image-only** book (`libtiff / tiff2pdf`, no text layer), so `fetch_page` and PDF text extraction returned nothing.
+- The full text of the same second edition was retrieved from the Internet Archive OCR (`1001-Inventions-Muslim-Heritage-In-Our-World_djvu.txt`) and used to verify the inventions, mechanisms, names, dates and printed page numbers.
+- The new Drive folder was inspected: `00 - INDEX` sheet + `STATUS` doc (372 site items, 152 PDFs, 7 chapter exhibition panels `a1-*-eng-01.pdf`). Index, status and the seven chapter PDF IDs are recorded in `js/data/heritage.js` and linked from the new Sources section.
+- The whole printed contents (101 sections across Home, School, Market, Hospital, Town, World, Universe + Reference) is now in the app as a **searchable backlog**; sections with a model link to it, the rest are marked "queued".
+
+### Twelve new 3D models
+| # | Model | Book chapter · printed page |
+| --- | --- | --- |
+| 101 | Al-Jazari's Elephant Clock — sinking bowl, 30 balls, half-hour sequence | Clocks, p. 14 |
+| 102 | Camera Obscura / Book of Optics — aperture, crossing rays, inverted image | Vision and Cameras, p. 26 |
+| 103 | Planispheric Astrolabe — mater, plates, rete, alidade, rule | Astrolabe, p. 294 |
+| 104 | Vertical-axis Windmill of Sistan — vents, sails, shaft, millstones | Windmills, p. 124 |
+| 105 | Al-Jazari's Reciprocating Pump — crank, twin pistons, clack valves | Raising Water, p. 114 |
+| 106 | The Noria — paddles, pots, aqueduct, irrigated field | Water Management, p. 112 |
+| 107 | The Alembic Still — cucurbit, head, condenser, receiver, vapour | Commercial Chemistry, p. 130 |
+| 108 | Al-Idrisi's Silver Globe — climates, continents, 70 map sheets | Maps, p. 252 |
+| 109 | Pointed Arch & Ribbed Vault — voussoirs, thrust lines, round-arch comparison | Arches, p. 200 |
+| 110 | Abbas ibn Firnas's Flying Machine — feathered wings, the missing tail | Flight, p. 308 |
+| 111 | Instruments of Perfection — al-Zahrawi's surgical tray | Instruments of Perfection, p. 160 |
+| 112 | Banu Musa Trick Fountain — float, self-switching valve, alternating jets | Trick Devices, p. 24 |
+
+Each model reuses `SceneMount` / `ModelHUD` / `StoryController` and adds: 6–10 pickable parts with engineering descriptions, animated flows of water / air / vapour / light / grain, a plinth and pinned callouts, and **three standard sliders**:
+- **motion** — drives the mechanism (clock cycle, aperture, sky rotation, wind, pump speed, heat, wing beat…);
+- **cutaway** — makes shells translucent, lifts plates apart and exposes the timer, valves, rays or pipes;
+- **Then → Now** — crossfades in a modern descendant built in `modernEcho()`: quartz clock, CMOS camera, GNSS satellite, wind turbine, centrifugal pump, drip irrigation, fractionating column, GIS globe, steel frame, airliner, surgical robot, PLC fountain.
+
+`js/models/heritage-parts.js` is a new shared vocabulary (brass/copper/parchment palette, `gear()`, `archRing()`, `plinth()`, `stream()`, `rayBundle()`, `modernEcho()`, `timeline()`, `eraPins()`), so further batches are cheap to add. `js/models/index.js` lazy-loads `heritage-a/b/c.js` for ids 101–112.
+
+### Story modes
+- `js/core/story.js` now accepts **per-collection overrides** (`beatParts`, `quizBeats`, `next`) instead of only its two hand-written lecture maps: heritage beats point at the right part, quiz beats come from the record, and recaps say "next invention". The final model's recap links back to the collection.
+- Each heritage record has 5 sourced beats, 3 part-puzzle questions in the article, and a "From the book" citation strip (chapter, printed page, cross-references, source edition, Then → Now legacy).
+- `js/core/progress.js` — a 36-lecture counter no longer counts heritage ids 101–112.
+
+### Visuals and site shell
+- New `#/heritage` view: live 3D Elephant Clock hero, 12 model cards, "three ways to turn a model" strip, the full 101-section searchable catalog, and a Sources section with the book PDF, website archive and all seven chapter panels.
+- Front page: a Heritage teaser with its own live mini-model, nav link `Heritage ✳`, updated counts (48 models) and footer links.
+- `css/upgrades.css` — additive heritage layer: gold-accented cards, citation strip, catalog rows/chapters, responsive grid, `[hidden]` fix for catalog filtering.
+- `index.html` — updated description, nav and footer.
+
+### Files changed in Drive
+| File | Action |
+| --- | --- |
+| `index.html` | replaced |
+| `js/app.js` | replaced |
+| `js/core/story.js` | replaced |
+| `js/core/progress.js` | replaced |
+| `js/models/index.js` | replaced |
+| `js/models/heritage-parts.js` | new |
+| `js/models/heritage-a.js`, `heritage-b.js`, `heritage-c.js` | new |
+| `js/data/heritage.js` | new |
+| `css/upgrades.css` | replaced |
+| `CHANGELOG.md`, `README.md` | replaced |
+
+### Roadmap
+Next batches from the catalog: Armillary Sphere, Dams, Paper, Glass Industry, the Dome, Public Baths, Blood Circulation, Vaccination, Navigation, Cryptography, Observatories and the lunar sections. Also still open from v2.1: soundscape, cut-plane slider, engineering challenges, thumbnails and shareable camera deep links.
+
+---
+
+## v2.1 — 2026-11-15, 18:45 AST — "Interactivity, cinema, polish"
+
+A full pass over the three things the project is judged on: how the models feel to use, how the stories unfold, and how the whole thing looks. Verified in headless Chromium: 36 lecture cards, 3D models on every view, story mode end-to-end, comparison bench, **0 console/page errors**.
+
+### 3D model interactivity
+- **New shared `Model HUD`** (`js/core/hud.js`) attached to every model canvas:
+  - hover tooltip with the part's name and engineering description, following the pointer;
+  - a callout tag + orange locator dot that tracks the selected part in screen space;
+  - **camera presets** — Iso / Front / Side / Top (plus Back on the keyboard), animated;
+  - **part tour** — walks through every distinct part, selecting and flying to each one;
+  - **X-ray** — makes the assembly translucent with double-sided materials so internals read;
+  - pause/resume motion, **PNG export**, and fullscreen (with resize handling).
+  - keyboard while the pointer is on a model: `1–5` views, `X` x-ray, `P` pause, `T` tour, `S` save PNG, `F` fullscreen, `R` reset.
+- **Scene engine** (`js/core/scene.js`):
+  - live orange bounding-box outline around the selection (pulses, tracks moving parts);
+  - `setView()`, `flyTo()`, `snapshot()`, `partCentre()`, `onPointer` events;
+  - one **material ledger** per mesh — tint, isolate and x-ray now share a single clone instead of fighting over shared cached materials (fixes fading stuck after selection);
+  - richer light rigs (rim light, 2048px soft shadows, per-palette exposure) and a soft **contact-shadow gradient** on the ground;
+  - hotspots reappear after a drag instead of staying hidden forever; proper geometry/texture disposal on teardown; frame-cached bounding boxes.
+
+### Story modes
+- **`js/core/story.js`** — the story is now a real controller rather than inline page code:
+  - **cinematic camera** that drifts toward the part each beat is about (toggleable: "Follow part ●" / "Whole model ○"); quiz beats deliberately keep the whole model in frame so the answer is not given away;
+  - **timed autoplay** with a visible progress bar, text-length-based beat duration, and `1× / 1.5× / 2×` speed;
+  - **optional narration** via the browser's speech synthesis (disabled gracefully where unsupported);
+  - **chapter rail** with numbered beats + hover titles, alongside the era bar;
+  - text beat transitions, a toast for state changes, and richer keyboard control (`← →`, `1–9`, `Home`/`End`, `Space`, `P`, `F`, `N`, `Esc`);
+  - quizzes now remember answers when you step backwards, count only unique questions, and cannot be scored twice;
+  - **end-of-story recap** with beats, score, best score, replay / explore / next lecture / close;
+  - **progress persistence** (`js/core/progress.js`) — visited lectures, finished stories and best scores are saved locally; the index shows a "continue" CTA, an opened count, and ✓ badges; lecture headers show the best score.
+- **"Play from here"** on every beat in the written story jumps straight into story mode at that beat.
+
+### Visuals
+- `css/upgrades.css` — additive design layer (the original `style.css` is untouched):
+  - fixed reading-progress bar, skip link, stronger focus-visible states, reduced-motion support;
+  - layered radial-glow paper background, drafting-grid hero, slowly orbiting hero rings;
+  - drafting-paper + vignette stage behind every WebGL canvas, glass toolbar pills, tooltip/tag/toast styling;
+  - fullscreen canvas rules, story progress rail, recap card, comparison-bench styling;
+  - scroll-reveal animations now actually wired up via IntersectionObserver.
+- `index.html` — cleaned up, added font preloads, theme colour, skip link, progress bar, and the v2 stylesheet.
+
+### Site shell / Lab
+- **Searchable, filterable lecture index** with an empty state.
+- **Comparison bench** in the Lab: load any two of the 36 models side by side and **link their cameras** to orbit from the same angle.
+- Model mount lifecycle: every mount (including Lab and compare slots) is registered and disposed on route change; stale async loads are cancelled with an epoch/token guard; the story's second WebGL context is disposed on close.
+
+### Files changed in Drive
+| File | Action |
+| --- | --- |
+| `index.html` | replaced |
+| `js/app.js` | replaced |
+| `js/core/scene.js` | replaced |
+| `css/upgrades.css` | new |
+| `js/core/hud.js` | new |
+| `js/core/story.js` | new |
+| `js/core/progress.js` | new |
+| `README.md` | new |
+| `CHANGELOG.md` | new (this file) |
+
+Unchanged: `css/style.css`, `css/fonts.css`, `js/core/toolkit.js`, `js/models/*`, `js/data/*`, `vendor/three.bundle.js`, `assets/fonts/*`, `guidebook*.md`.
+
+### Test evidence
+Headless Chromium (WebGL via SwiftShader) against a local static server:
+- index → search "bridge" → 1 result; domain filter → 1 result; 36 cards total.
+- lecture 01 → 9 HUD controls, 8 part chips, view/x-ray/isolate/tour/PNG all functional; pick-card stepper works.
+- story → 5 beats, beat-3 quiz with 3 options, answer reveal, follow toggle, autoplay progress, `End` key, recap with score, close/reopen.
+- Lab → 1 main canvas + 2 compare canvases, link cameras on, tab switching, back to index.
+- lecture 30 (complex model) → clean mount. `localStorage` progress persisted. **0 errors.**
+
+### Next up (planned for following passes)
+1. Per-lecture story soundscape / optional ambient audio with a mute control.
+2. Animated cross-section ("cut plane") slider for the wall, dam and engine models.
+3. Guided "engineering challenge" scenes: set a parameter, predict the outcome, then reveal.
+4. Thumbnail previews on the index cards rendered from each model.
+5. Shareable deep links that carry a selected part and camera angle.
+
+---
+
+## State found on arrival (pre-v2.1)
+The folder already contained the full 36-lecture course: `index.html`, a design system, four lecture-data modules, six 3D model sets, a Three.js bundle, local fonts, three guidebooks, a site shell with index/lecture/Lab views, a scene harness with orbit/zoom/picking/isolate, and a first story mode with beat bars, play/pause autoplay and a part-identification quiz. This pass builds on that foundation rather than replacing the content.

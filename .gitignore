@@ -1,0 +1,18 @@
+# --- editors / OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/
+
+# --- local tooling ---
+node_modules/
+.tmp/
+_shot/
+
+# --- QA scratch output (the curated run lives in docs/screenshots/) ---
+shots-*/
+shots-v3*/
+audit-v4*/
