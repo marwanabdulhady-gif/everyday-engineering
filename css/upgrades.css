@@ -726,3 +726,47 @@ html[dir='rtl'] .hero-meta > div { text-align: right; }
   [dir=rtl] .hud-explode { left: 8px; right: 8px; }
   :fullscreen .hud-explode { top: auto; bottom: 92px; left: 8px; right: 8px; width: auto; }
 }
+
+/* ------------------------------------------------------------------------
+   v5.0 · The Space Wing — front-page teaser for /space/
+   The wing is its own document with its own dark palette, so the art panel
+   borrows that palette instead of the cream paper of the other strips.
+   ------------------------------------------------------------------------ */
+.space-teaser { background: linear-gradient(180deg, var(--paper), var(--cream)); border-block: 1px solid var(--line); }
+.space-teaser .space-art {
+  position: relative; aspect-ratio: 16 / 11; border-radius: 16px; overflow: hidden;
+  border: 1px solid rgba(24, 52, 84, 0.35); box-shadow: 0 18px 46px rgba(2, 10, 24, 0.28);
+  background: radial-gradient(120% 90% at 72% 18%, #123a6b 0%, #06182f 56%, #02060f 100%);
+}
+/* the ship is a transparent 1024×342 cut-out, so it floats on the nebula
+   instead of being cropped into it */
+.space-teaser .space-art > img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain; display: block; padding: 8% 5% 12%;
+  filter: drop-shadow(0 20px 36px rgba(2, 10, 24, 0.55));
+}
+/* two repeating radial-gradient layers read as a star field */
+.space-teaser .space-art::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 22% 26%, rgba(255, 255, 255, 0.85), transparent 62%),
+    radial-gradient(1px 1px at 72% 62%, rgba(173, 219, 255, 0.8), transparent 60%),
+    radial-gradient(1.2px 1.2px at 46% 84%, rgba(255, 255, 255, 0.6), transparent 60%);
+  background-size: 210px 190px, 290px 250px, 160px 170px;
+  opacity: 0.75;
+}
+.space-teaser .space-art::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(58% 52% at 28% 74%, rgba(37, 182, 255, 0.20), transparent 72%),
+    radial-gradient(100% 100% at 50% 50%, transparent 52%, rgba(2, 6, 15, 0.66) 100%);
+}
+.space-teaser .space-art .live-tag {
+  z-index: 2; color: #dbeeff; background: rgba(6, 24, 56, 0.68);
+  border-color: rgba(127, 216, 255, 0.42);
+}
+.space-teaser .space-art .live-tag:hover { color: #fff; border-color: #7fd8ff; }
+.space-teaser .eyebrow { color: #2f6f9e; }
+@media (max-width: 900px) {
+  .space-teaser .space-art { aspect-ratio: 16 / 10; }
+}

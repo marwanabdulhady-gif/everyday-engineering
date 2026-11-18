@@ -6,6 +6,72 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v5.0 — 2026-11-18 — "The Space Wing"
+
+The request: **"add this space part to our site"**, pointing at the SOLVIX + Space Memory merged
+build in Drive (folder `1rAak0ulYb2_QU5-LAecgENk_reI7t-1E`).
+
+### What landed
+
+- **`space/`** — the delivered merged app (147 files, 30 MB) vendored whole: `index.html` (579 KB,
+  styles and router inline), the SOLVIX engine (`explore`, `viewer`, `globe`, `globe-viewer`,
+  `detail-viewer`, `dual-craft`), the Space Memory runtime (`sm-v2`, `sm-journey`,
+  `sm-worlds-data`, `sm-comic`), 13 glTF spacecraft, 10 planetary maps, 43 mission photos,
+  9 narration clips, 15 comic pages, 3 Draco decoders, and self-hosted Tailwind, Font Awesome and
+  26 font faces. No CDN and no build step, like the rest of the site.
+- **Masthead** — a fourth wing: `Space ✳` → `space/` (plain `href`, because it is a full document
+  load, not a hash route). `index.html`.
+- **Footer** — `The Space Wing →`, the thirteenth-spacecraft count, and an intro line that now
+  mentions all four collections. `index.html`.
+- **Front page** — a fourth teaser panel after Robotics: poster (`space/assets/spaceship.webp`),
+  live tag, copy and the `Enter the Space Wing →` call to action. `js/app.js`.
+- **Styling** — `.space-teaser` block appended to `css/upgrades.css`: a dark space-palette art
+  panel inside the cream page (radial nebula, vignette, cyan live tag), responsive at 900 px.
+- **Arabic** — 17 new dictionary entries in `js/core/i18n.js` for the masthead, footer, teaser and
+  counts, plus the two neighbouring strings that had been missed in earlier passes (`Robotics ✳`,
+  `Open the Lab →`) and an updated footer sentence key. Every new key was checked against the
+  rendered sources: all 17 match a text node verbatim.
+
+### Subfolder hosting — three changes to the delivered app, nothing else
+
+The merged build assumed it owned the site root. Hosting it at `/space/` needed:
+
+1. **Asset URLs.** `js/detail-viewer.js` (19 strings) and `js/globe-viewer.js` (5) loaded models,
+   textures and the Draco decoder from root-absolute URLs (`/models/…`, `/textures/…`,
+   `/draco/`) — every one 404s from a subfolder. Now relative, resolved against `<base href="./">`.
+2. **Router URLs.** SOLVIX's router pushed `/`, `/worlds`, `/game`, `/devices/<id>`. From
+   `/space/` those escape the wing, 404 on reload, and `/` would land on this site's index. A
+   shim at the top of `space/index.html` maps each push onto the hash routes
+   `parseCurrentRoute()` already understands (`#home`, `#worlds`, `#game`, `#mission`,
+   `#devices/<id>`), skipping a push when the hash is already current. Every wing page now
+   survives a reload, and the wing never leaves its folder in the address bar.
+3. **One hard-coded link.** `href="/worlds"` → `href="#worlds"`.
+
+### Verification
+
+- All 10 modules in `space/js/` parse as ES modules; the inline shim and router blocks parse;
+  `js/app.js` and `js/core/i18n.js` still parse; the site's 55 relative imports all resolve.
+- Every static asset reference in `space/` was resolved on disk: 13/13 models, 10/10 textures,
+  3/3 Draco files, 43/43 mission photos, 15/15 comic pages, 9/9 audio clips, all fonts and CSS.
+  The only unresolved references are the three the delivery already documented as never deployed
+  (`assets/mascot/*`, `assets/audio/manifest.json`, an `images/x.jpg` placeholder) — both fail
+  gracefully in the original.
+- Served the repository and requested 16 representative URLs from both documents: all **200**,
+  correct content types (`.glb` → `model/gltf-binary`, `.wasm` → `application/wasm`, woff2, mp3,
+  webp, jpg) — including `/space/`, `/space/models/apollo-lunar-module.glb`,
+  `/space/draco/draco_decoder.wasm`, `/space/textures/moon-dem.png` and the teaser poster.
+- Not verified in a browser: this sandbox has no headless Chromium and the browser CDNs are out of
+  reach, so the wing's WebGL scenes were checked statically (module parse, asset resolution, HTTP)
+  rather than rendered. The shipped build's own QA claims hold for its previous home.
+
+### Not imported
+
+`backups-original-sites.zip` (49 MB, the two untouched originals) stays in Drive. `space/README.md`
+keeps the delivery's own notes, including the two pre-existing behaviours: `/devices/<id>` typed
+directly is blank (hash form and in-app navigation are fine), and the mascot/voice assets above.
+
+---
+
 ## v4.3 — 2026-11-17 — "Rendering quality upgrade"
 
 The user's request: **"upgrade the quality and rendering and detailing of the 3d models and simulations."**

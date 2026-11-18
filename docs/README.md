@@ -88,6 +88,8 @@ These remain in the Drive folder of record, which is canonical:
 
 | Artifact | Drive ID |
 | --- | --- |
+| `solvix-space-memory-merged.zip` (the Space Wing source) | `163lGsd929i3eX0HrENs3zKvl7Nawa_on` |
+| `backups-original-sites.zip` (49 MB, the two untouched originals) | `1k8eBTYXKyLMzWLg132uud5Me6H_SJbx7` |
 | `project-v4.3-complete.zip` | `1clI06LD17aSthrfvH1TFsqbSGY0ybyQ4` |
 | `shots-v43.zip` (82 PNG + gallery + audit) | `1BzVHR-yyZGL1owxS9DLUPLOVNM6oKkRD` |
 | `project-v4.2-complete.zip` | `1BncyvwgcReurzJl8mfYM2J8EmQiUyd0v` |
@@ -102,3 +104,24 @@ These remain in the Drive folder of record, which is canonical:
 CHANGELOG entries may reference `shots-v36/`, `shots-v43.zip` or `SYNC-PENDING.md` — those are the
 original pass-time filenames; the same evidence is either under `screenshots/`, in `galleries/`, or
 in the Drive archives listed above.
+
+## The Space Wing (`space/`, added v5.0)
+
+`space/` is not documentation — it is a second app, so it lives at the repository root next to the
+site rather than in this folder:
+
+- **Source:** Drive folder [SOLVIX-SpaceMemory-MERGED](https://drive.google.com/drive/u/6/folders/1rAak0ulYb2_QU5-LAecgENk_reI7t-1E),
+  `solvix-space-memory-merged.zip` (`163lGsd929i3eX0HrENs3zKvl7Nawa_on`, 28 MB), extracted whole —
+  147 files, 30 MB.
+- **What it is:** the SOLVIX mission viewer and the Space Memory archive merged into one
+  document — 13 glTF spacecraft, 10 planetary maps, 43 mission photos, 9 narration clips,
+  15 comic pages, self-hosted fonts and Tailwind, no external dependencies.
+- **Its own README:** [`../space/README.md`](../space/README.md) — run notes, routes, contents, and
+  the provenance note the delivery shipped with.
+- **Changes for subfolder hosting (three, all documented at the top of
+  `space/index.html` and in the CHANGELOG's v5.0 entry):** root-absolute model/texture/Draco URLs
+  made relative; the router's root-absolute `pushState` URLs mapped onto the hash routes it already
+  parses, so the wing never leaves `/space/` in the address bar; one hard-coded
+  `href="/worlds"` → `#worlds`.
+- **Not imported:** `backups-original-sites.zip` (49 MB) stays in Drive as the untouched-originals
+  archive; `README.md` and `index.html` at the folder root were superseded by the zip's copies.

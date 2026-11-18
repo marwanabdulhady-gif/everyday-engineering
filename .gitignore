@@ -16,3 +16,6 @@ _shot/
 shots-*/
 shots-v3*/
 audit-v4*/
+
+# connector download staging (Google Drive pulls land here)
+google_drive/
