@@ -6,6 +6,171 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v5.4 — 2026-11-18 — "More worlds"
+
+The request: **"Explore by Worlds … we need to add more planets and astronomical worlds."**
+
+The atlas held three globes — the Moon, Mars and the asteroid belt — because the archive's nine
+machines only ever reached three places. That is right about the machines and thin for a page
+called *Explore by Worlds*: a visitor looking for planets found one, and the map stopped at the
+edge of the inner solar system.
+
+### Three more worlds, and the first ones with nothing on the ground
+
+- **Jupiter.** Pioneer 10 crossed in December 1973, Voyager 1 and 2 in 1979 — three machines that
+  flew past the cloud tops and kept going. Nothing has landed there and nothing can, so their
+  pins are **amber** and they open an **encounter card** (what happened, on what date, how close)
+  instead of a mission page. The world's own blurb says so on the page, and the card repeats it.
+- **Vesta and Ceres.** Dawn is the one machine with two addresses: a year at Vesta, three and a
+  half at Ceres. Its pin now stands on both, at Rheasilvia and at Occator, opening the same
+  mission page from either. Vesta is a *blurb* worth of world made of shattered rock; Ceres is the
+  largest body in the belt, with salt in the crater floor.
+- **The line under the name.** Each world now says what it is in one sentence — the `WORLDS`
+  blurbs existed since v5.0 but nothing had ever printed them, because the element they were
+  written for was never in the markup. Six worlds and a sentence each is the difference between a
+  tab strip and an atlas.
+
+### How the globe learned three new worlds without being rewritten
+
+`js/globe-viewer.js` is a 3,800-line bundle wrapped around two spheres, the Moon and Mars, each
+with a NASA photograph stretched over it. Teaching that bundle about every planet would mean
+editing a build artefact; instead **`js/planets-extra.js`** patches the class once it has loaded.
+
+- One more sphere per world, **copied from the Moon's geometry**, so every world is the same size
+  on screen and the pins land on drawn ground at the same coordinates.
+- The map is **painted in the browser** into a canvas in the same equirectangular layout the
+  photographs use: Jupiter's belts and the Great Red Spot, Vesta's craters, troughs and southern
+  basin, Ceres' grey ground and salt. Each world is turned to open on the thing it is known for —
+  the spot, Rheasilvia, Occator.
+- The new spheres join the **same spinner** as the Moon, so the globe's turn, the drag and the pin
+  projection carry them for free; only visibility, halo colour and starting turn needed wiring.
+- Ceres begins on its painted map and **swaps in Dawn's photograph** when the image arrives.
+- The flat canvas fallback (`js/explore.js`, for browsers without WebGL) reads the same painted
+  maps at its own size, so both globes agree.
+
+Belt behaviour, the hop between machines and the nine mission pages are untouched.
+
+### One globe, not two
+
+The first cut of this had `js/planets-extra.js` announce the new worlds with the same event
+`js/globe.js` uses — `solvix:globe-ready` — and `js/explore.js` answers that event by building a
+globe. So every page load built **two**: one when the bundle arrived, another when the worlds
+did, the first disposed underneath its own render loop. Two WebGL contexts in a row is how a
+phone loses the first, and how a page ends up with a globe that never draws.
+
+- The worlds now announce themselves separately, as `solvix:planets-ready`.
+- `js/explore.js` exposes the globe it holds (`SolvixExplore.globe()`) and, on that event, hands
+  the new worlds to **the globe already on the page** (`installWorlds()`) instead of asking for
+  another one. Only if there is no 3D globe yet — the flat fallback — is one built, and by then
+  the class already knows the new worlds.
+- Everything the module adds to a globe is wrapped: if a world cannot be added, the globe and the
+  rest of the page behave exactly as they did in v5.3.
+
+### If it breaks, it says so
+
+The wing had no way to report a fault: a thrown error left a dead page and a silent console. It
+now carries one quiet line, bottom-left, dismissible, at most twice a page load — the error's own
+message and nothing else. `space/index.html` § `#ee-fault`.
+
+### Getting in was too fragile
+
+Clicking **Explore by Worlds** could leave you on the wing's home page. Two ways in
+ended there:
+
+- a fragment in the site's other style — **`#/worlds`**, the form the main site's router
+  uses — was read as an unknown page, and in this app an unknown page is the home page;
+- where the frame refuses `history.pushState` (a sandboxed preview, a browser with history
+  locked down) the fragment never moved, so the router kept reading the old, empty one and
+  painted home again.
+
+The router now accepts a leading slash and a stray capital in a fragment, and moves by
+fragment first: if `pushState` is refused — or silently does nothing — `location.hash` is
+set directly, and machine pages get the same fallback.
+
+### Verification
+
+- `.tmp/spacetest/worlds.test.cjs` — **41 assertions** against the real page and the real
+  `explore.js` in jsdom: six tabs in order, six pixel icons, the blurb, three pins on the Moon,
+  four on Mars, two encounters on Jupiter, Dawn on Vesta and on Ceres opening mission page 8, the
+  encounter card opening on a date and closing on Escape, a card left open closing when the world
+  changes or the page is left.
+- `.tmp/spacetest/planets.test.cjs` — **27 assertions** with the real bundle imported and the real
+  module patched in: three spheres added once and only once, hidden until chosen, materials
+  carrying painted maps and no lunar height map, Jupiter alone with the Moon and Mars stood down,
+  halo colour and starting turn per world, the asteroid belt still owning its rocks, the Moon
+  restored.
+- `.tmp/spacetest/globe-upgrade.test.cjs` — **13 assertions** on the globe's life: one globe per
+  page load, the new worlds joining it in place, a repeated announcement changing nothing, and a
+  world that throws leaving navigation, pins and the page intact.
+- `.tmp/spacetest/route.test.cjs` — **17 assertions** on the ways into Explore by Worlds,
+  seven of which fail against the previous build (both failure modes above, and the machine
+  page that opened with an empty address).
+- `.tmp/spacetest/nav.test.cjs` — **23 passed / 0 failed** (v5.3 chrome still intact);
+  `css.test.cjs` — **0 parse errors**.
+- The maps were looked at before shipping: `.tmp/render/globe-preview.py` projects them onto a lit
+  sphere at the size a visitor sees, which is how the moiré in the first rock surface and the
+  Great Red Spot facing the wrong way were caught.
+- HTTP sweep on the local server: `/`, `/space/`, `/space/index.html`,
+  `/space/js/planets-extra.js`, `js/explore.js`, `textures/ceres-color.jpg` — all **200**.
+
+---
+
+## v5.3 — 2026-11-18 — "The Space Wing joins the site"
+
+The request: **"improve the space wing ui ux consistency and organizing and navigation with the
+main site."**
+
+The wing arrived as a complete app with its own identity, and nothing in it said where it lived.
+Its header was a SOLVIX mark, eight links and a sound button; the only sign of the parent site
+was a chip floating in the corner; on a phone those eight links shrank to 13px and wrapped; the
+active tab was indicated by a glowing highlight and nothing else; ten routes shared one
+`document.title`; and there was no skip link. Meanwhile the main site had just rebuilt its
+masthead around a disclosure menu, `aria-current`, per-page titles and a skip link.
+
+### The wing now answers "where am I" and "where can I go"
+
+- **A crumb beside the mark** — *Everyday Engineering › Space Wing* — so the header itself
+  declares the parent site rather than leaving it to the floating chip.
+- **The main site's menu, in the wing.** Below **860px** — the point where the nav's own
+  `max-width` runs out — the strip becomes a button and a panel with the same contract as the
+  masthead: `aria-expanded` / `aria-controls`, a label that flips *Open / Close the sections
+  menu*, bar-to-X icon, Escape closing with focus returned, any link press closing it, reset when
+  the viewport crosses back, and the header pinned open while the panel is up (the wing normally
+  slides its header away on scroll).
+- **The site's collections travel with the menu.** A group at the foot of the panel links to the
+  main site, Lectures, Heritage, Robotics and the Lab. Above 860px it is hidden, because there
+  the strip and the ← chip already do that job.
+- **`aria-current="page"`** on the active tab. Three routers (SOLVIX's, Space Memory's and bare
+  `pushState` calls) all signal a route change by toggling the same class on the same links and
+  nothing else, so a `MutationObserver` on those classes is the one hook that covers all three.
+- **Per-route titles**: `Space Memory — Space Wing · Everyday Engineering`, `Quiz — …`,
+  `Spacecraft — Space Wing · Everyday Engineering` for `#devices/<id>`, `Space Wing ·
+  Everyday Engineering` for the hero.
+- **Skip link** to `#ee-main` (`<main tabindex="-1">`), matching the main site.
+- **Head parity**: description, `theme-color`, Open Graph tags, and a title that names the site.
+
+### How it is built (and how to remove it)
+
+One `<style>` and one `<script id="ee-wing-nav">` at the end of `<body>`; nothing in the delivered
+app was rewritten. The CSS is gated on `body[data-ee-nav]`, which the script sets, and the button
+ships `hidden`, so **if the script never runs the original strip is still there** — the failure
+mode is the old app, not a wing without navigation. Deleting the block restores v5.2 exactly.
+
+### Verification
+
+- **23 jsdom assertions** on the shipped header markup with the injected script: initial state,
+  the label flip, open/close, Escape closing and returning focus, a link press closing, the
+  breakpoint reset, the five site links and their hrefs, `aria-current` following a router class
+  change (exactly one current tab), and all four title cases including `#devices/<id>`.
+- **`css-tree`: 0 parse errors** across all three stylesheets in the document, plus 13 assertions
+  that every rule this pass depends on exists (menu hidden at base, nav hidden and shown in the
+  860px block, button reveal, header row, site group, ink hidden in panel mode, skip link, chip).
+- The document's tag structure parses **identically** to before the change (same 8 pre-existing
+  quirks, nothing new, nothing unclosed).
+- **Not rendered in a browser** — no headless Chromium here. The layout is reasoned from the
+  cascade: the button takes `margin-left: auto`, the panel is absolutely positioned against the
+  fixed header, and the panel scrolls itself at `72vh`. Worth one look at ~400px wide.
+
 ## v5.2 — 2026-11-18 — "The grey rectangles are gone"
 
 The report, with a screenshot of lecture 23: **"remove these weird rectangle things that cover

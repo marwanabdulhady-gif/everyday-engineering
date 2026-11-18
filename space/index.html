@@ -35,7 +35,16 @@
     })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>SOLVIX – Journey Beyond the Stars</title>
+    <title>Space Wing · Everyday Engineering</title>
+    <!-- Space Wing integration · Everyday Engineering, v5.3: the wing now
+         declares itself as part of the site in its own head, the way the main
+         page does. -->
+    <meta name="description" content="The Space Wing of Everyday Engineering — thirteen spacecraft you can orbit, x-ray and take apart, plus Space Memory's mission archive and a flip-book comic.">
+    <meta name="theme-color" content="#020615">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Everyday Engineering">
+    <meta property="og:title" content="Space Wing — Everyday Engineering">
+    <meta property="og:description" content="Thirteen spacecraft, eight talking machines and one comic. Orbit, x-ray and take apart every mission.">
     
     
     
@@ -1559,6 +1568,62 @@
         .globe-stage[data-world="Asteroid belt"] #globe { border-radius: 0; cursor: default }
         .globe-stage[data-world="Asteroid belt"] #globe:active { cursor: default }
 
+        /* ---- the worlds beyond Mars ---- */
+        .globe-stage[data-to="Jupiter"] { --wave: rgba(255, 196, 120, .55) }
+        .globe-stage[data-to="Vesta"] { --wave: rgba(222, 208, 180, .45) }
+        .globe-stage[data-to="Ceres"] { --wave: rgba(200, 214, 226, .5) }
+        /* Every world says what it is in a line, so a new name is never just a
+           name: what the machines there did, and how far away it is. */
+        .worlds-blurb {
+            margin: 10px auto 18px; max-width: 56ch;
+            font-size: 15.5px; line-height: 1.5; text-align: center;
+            color: rgba(207, 232, 255, .74)
+        }
+        /* A machine that flew past instead of landing keeps the same dot, in the
+           colour of an encounter rather than a landing site. */
+        .g-point.is-encounter .g-dot { background: #ffd08a; box-shadow: 0 0 0 3px rgba(255, 196, 120, .22), 0 0 18px #ffb35c }
+        .g-point.is-encounter .g-dot::after { border-color: rgba(255, 208, 138, .55) }
+        .g-point.is-encounter .g-tag { border-color: rgba(255, 196, 120, .38) }
+        .g-point.is-encounter .g-tag i { color: #ffcf9a }
+        .g-point.is-encounter:hover .g-tag, .g-point.is-encounter:focus-visible .g-tag {
+            background: rgba(255, 196, 120, .22); border-color: #ffc478;
+            box-shadow: 0 0 22px rgba(255, 196, 120, .45)
+        }
+        /* What happened on the way past: a card, because there is no mission
+           page for a machine that never stopped. */
+        .world-card {
+            position: fixed; left: 50%; bottom: 22px; z-index: 90;
+            transform: translateX(-50%);
+            width: min(92vw, 440px); padding: 18px 20px 16px;
+            border: 1px solid rgba(255, 196, 120, .42); border-radius: 16px;
+            background: rgba(4, 14, 32, .95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, .55), 0 0 30px rgba(255, 196, 120, .12)
+        }
+        .world-card[hidden] { display: none }
+        .world-card-kicker {
+            margin: 0; font-family: var(--font-mono); font-size: var(--fs-micro);
+            letter-spacing: .14em; text-transform: uppercase; color: #ffc478
+        }
+        .world-card h3 { margin: 7px 0 8px; font-size: 19px; line-height: 1.2; color: #fff }
+        .world-card p { margin: 0; font-size: 14.5px; line-height: 1.55; color: rgba(212, 232, 250, .82) }
+        .world-card .world-card-note {
+            margin-top: 11px; font-family: var(--font-mono); font-size: 11px;
+            line-height: 1.45; letter-spacing: .02em; color: rgba(212, 232, 250, .44)
+        }
+        .world-card-x {
+            position: absolute; top: 9px; right: 9px; width: 30px; height: 30px;
+            display: flex; align-items: center; justify-content: center;
+            border: 1px solid rgba(255, 196, 120, .35); border-radius: 50%;
+            background: transparent; color: #ffc478; font-size: 12px; line-height: 1; cursor: pointer
+        }
+        .world-card-x:hover { background: rgba(255, 196, 120, .16) }
+        @media (max-width: 860px) {
+            .worlds-blurb { font-size: 14px; margin-bottom: 14px }
+            .world-card { bottom: 14px; padding: 16px 16px 14px }
+            .world-card h3 { font-size: 17px }
+        }
+
         /* ---------------- merge: the machine page ---------------- */
         .mis { max-width: none; padding: 0 0 60px }
         /* The machine holds the whole first screen; the pages follow it down. */
@@ -2361,12 +2426,17 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 <link rel="stylesheet" href="css/tailwind.css">
 <link rel="stylesheet" href="css/fa.css">
 <body>
+    <a class="ee-skip" href="#ee-main">Skip to the Space Wing content</a>
     <canvas id="st"></canvas>
     <canvas id="mbg" aria-hidden="true"></canvas>
     <div class="sun"></div>
     <div id="warp" aria-hidden="true"><span class="w-stars2"></span><span class="w-stars"></span><span class="w-glow"></span></div>
     <header><a class="logo" href="#home" aria-label="SOLVIX"><img src="assets/solvix-mark.png" alt="SOLVIX"></a>
-        <nav id="nav"><a href="#home">Home</a><a href="#memory">Memory</a><a href="#journey">Journey</a><a href="#memory-worlds">Artifacts</a><a href="#worlds">Explore</a><a href="#game">Games</a><a href="#quiz">Quiz</a><a href="#comic">Comic</a></nav>
+        <span class="ee-crumb"><span class="ee-crumb-site">Everyday Engineering</span><span class="ee-crumb-sep" aria-hidden="true">&rsaquo;</span><b>Space Wing</b></span>
+        <button type="button" class="ee-menu-btn" id="ee-menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Open the sections menu" hidden>
+            <span class="ee-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <nav id="nav" aria-label="Space Wing"><a href="#home">Home</a><a href="#memory">Memory</a><a href="#journey">Journey</a><a href="#memory-worlds">Artifacts</a><a href="#worlds">Explore</a><a href="#game">Games</a><a href="#quiz">Quiz</a><a href="#comic">Comic</a></nav>
         <div class="snd" id="snd">
             <button type="button" class="snd-btn" id="snd-btn" aria-label="Audio settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="snd-panel">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -2402,7 +2472,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 <symbol id="s-rtg" viewBox="0 0 64 64"><rect x="8" y="24" width="48" height="20" rx="3" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2.5"/><path d="M16 24v20M23 24v20M30 24v20M37 24v20M44 24v20M51 24v20" stroke="currentColor" stroke-width="2"/><path d="M56 30h6v8h-6M8 30H2v8h6" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M32 19v-7M23 20l-4-6M41 20l4-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
 <symbol id="s-mag" viewBox="0 0 64 64"><rect x="3" y="30" width="32" height="4" fill="currentColor" fill-opacity=".6"/><rect x="35" y="22" width="16" height="20" rx="3" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="2.5"/><circle cx="43" cy="32" r="5" fill="#0f172a" stroke="currentColor" stroke-width="2"/><path d="M53 18q9 14 0 28M57 12q14 20 0 40" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
 <symbol id="s-ccd" viewBox="0 0 64 64"><rect x="6" y="18" width="36" height="28" rx="4" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="32" r="9" fill="#020514" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="32" r="3.5" fill="#FC3D21"/><path d="M42 26l15-7v26l-15-7z" fill="currentColor" fill-opacity=".4" stroke="currentColor" stroke-width="2"/><path d="M13 18v-5h10v5" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
-</defs></svg><main>
+</defs></svg><main id="ee-main" tabindex="-1">
     <section id="home" class="page">
         <section class="hero">
             <div class="stage">
@@ -2864,12 +2934,23 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 <button type="button" data-w="Moon" class="on"><svg class="wicon" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 0h4v1h-4zM2 1h4v1h-4zM1 2h4v1h-4zM0 3h4v1h-4zM0 4h4v1h-4zM7 4h2v1h-2zM0 5h4v1h-4zM6 5h4v1h-4zM0 6h4v1h-4zM7 6h2v1h-2zM0 7h4v1h-4zM1 8h4v1h-4zM2 9h4v1h-4zM3 10h4v1h-4z"/></svg>Moon</button>
                 <button type="button" data-w="Mars"><svg class="wicon" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M4 0h4v1h-4zM2 1h8v1h-8zM1 2h2v1h-2zM5 2h6v1h-6zM0 3h4v1h-4zM5 3h6v1h-6zM0 4h12v1h-12zM0 5h12v1h-12zM1 6h10v1h-10zM1 7h6v1h-6zM9 7h2v1h-2zM2 8h8v1h-8zM4 9h4v1h-4z"/></svg>Mars</button>
                 <button type="button" data-w="Asteroid belt"><svg class="wicon" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 1h2v1h-2zM1 2h4v1h-4zM2 3h2v1h-2zM8 4h3v1h-3zM4 5h2v1h-2zM8 5h3v1h-3zM3 6h4v1h-4zM9 6h2v1h-2zM4 7h2v1h-2zM7 8h2v1h-2zM6 9h4v1h-4zM7 10h2v1h-2z"/></svg>Asteroid belt</button>
+                <button type="button" data-w="Jupiter"><svg class="wicon" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M4 0h4v1h-4zM2 1h8v1h-8zM1 2h10v1h-10zM0 3h12v1h-12zM0 5h12v1h-12zM0 6h12v1h-12zM1 8h10v1h-10zM1 9h10v1h-10zM2 10h8v1h-8zM3 11h6v1h-6z"/></svg>Jupiter</button>
+                <button type="button" data-w="Vesta"><svg class="wicon" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M5 0h3v1h-3zM3 1h7v1h-7zM2 2h9v1h-9zM1 3h10v1h-10zM0 4h12v1h-12zM0 5h4v1h-4zM6 5h6v1h-6zM0 6h12v1h-12zM0 7h9v1h-9zM10 7h2v1h-2zM1 8h10v1h-10zM2 9h4v1h-4zM7 9h3v1h-3zM3 10h6v1h-6zM5 11h2v1h-2z"/></svg>Vesta</button>
+                <button type="button" data-w="Ceres"><svg class="wicon" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M4 0h4v1h-4zM2 1h8v1h-8zM1 2h10v1h-10zM0 3h12v1h-12zM0 4h12v1h-12zM0 5h4v1h-4zM5 5h7v1h-7zM0 6h12v1h-12zM0 7h7v1h-7zM9 7h3v1h-3zM1 8h10v1h-10zM2 9h8v1h-8zM3 10h6v1h-6zM4 11h4v1h-4z"/></svg>Ceres</button>
             </div>
             <p class="worlds-count" id="worlds-name">The Moon</p>
+            <p class="worlds-blurb" id="worlds-blurb">Three machines on one small world: two lunar modules and the robots that proved the ground was safe to stand on.</p>
             <div class="globe-stage" id="globe-stage">
                 <canvas id="globe" aria-label="A turning globe with the machines on it"></canvas>
                 <div id="globe-points"></div>
             </div>
+            <aside class="world-card" id="world-card" role="dialog" aria-labelledby="world-card-title" aria-describedby="world-card-text" hidden>
+                <button class="world-card-x" type="button" aria-label="Close">✕</button>
+                <p class="world-card-kicker" id="world-card-kicker">Encounter</p>
+                <h3 id="world-card-title"></h3>
+                <p id="world-card-text"></p>
+                <p class="world-card-note">An encounter, not a landing: on a giant planet the pin marks where the pass is shown, not a place to stand.</p>
+            </aside>
         </div>
     </section>
 
@@ -3253,8 +3334,9 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         </div>
     </div>
 
-    <script src="js/explore.js"></script>
+    <script src="js/explore.js?v=5.4"></script>
     <script type="module" src="js/globe.js"></script>
+    <script type="module" src="js/planets-extra.js"></script>
     <script src="js/dual-craft.js"></script>
     <script type="module" src="js/viewer.js"></script>
     <script>
@@ -3669,7 +3751,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 startSeq(next, t + 0.1);
             }
 
-            const MOODS = { Moon: 9000, Mars: 5200, 'Asteroid belt': 12000 };
+            const MOODS = { Moon: 9000, Mars: 5200, 'Asteroid belt': 12000, Jupiter: 3400, Vesta: 11000, Ceres: 10400 };
             function mood(world) {
                 if (!ac) return;
                 const f = MOODS[world] || 9000;
@@ -4887,6 +4969,13 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 }
             } catch (e) { }
 
+            /* Same story as goTo(): where history refuses the move, the
+               fragment is set directly so the machine page still opens. */
+            const wanted = newUrl.replace(/^\/+/, '');
+            if ((location.hash || '').replace(/^#/, '') !== wanted) {
+                try { location.hash = '#' + wanted; } catch (e) { }
+            }
+
             clearInterval(missionTimer);
             clearTimeout(missionDelay);
             clearTimeout(revealDelay);
@@ -5000,7 +5089,12 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 
         function parseCurrentRoute() {
             let p = window.location.pathname.replace(/\/$/, '') || '/';
-            let h = (window.location.hash || '').replace(/^#/, '');
+            /* The site's other router writes fragments as '#/lectures', and a
+               fragment gets typed by hand now and then: a leading slash or a
+               capital should still land on the page it names, instead of
+               falling through to the home page at the end of this function. */
+            let h = (window.location.hash || '').replace(/^#/, '').replace(/^\/+/, '');
+            const key = h.toLowerCase();
 
             if (p.startsWith('/devices')) {
                 const slug = p.replace(/^\/devices\/?/, '');
@@ -5010,7 +5104,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                     isDeviceRoute: true
                 };
             }
-            if (h.startsWith('devices/') || h.startsWith('mission/')) {
+            if (key.startsWith('devices/') || key.startsWith('mission/')) {
                 const slug = h.replace(/^(devices|mission)\//, '');
                 return {
                     page: 'mission',
@@ -5018,13 +5112,13 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                     isDeviceRoute: true
                 };
             }
-            if (p === '/worlds' || h === 'worlds') return { page: 'worlds', deviceIndex: -1, isDeviceRoute: false };
-            if (p === '/game' || h === 'game') return { page: 'game', deviceIndex: -1, isDeviceRoute: false };
-            if (p === '/mission' || h === 'mission') return { page: 'mission', deviceIndex: currentVehicle, isDeviceRoute: true };
-            if (p === '/home' || h === 'home' || p === '/' || p === '/solvix' || p === '/index.html') {
+            if (p === '/worlds' || key === 'worlds') return { page: 'worlds', deviceIndex: -1, isDeviceRoute: false };
+            if (p === '/game' || key === 'game') return { page: 'game', deviceIndex: -1, isDeviceRoute: false };
+            if (p === '/mission' || key === 'mission') return { page: 'mission', deviceIndex: currentVehicle, isDeviceRoute: true };
+            if (p === '/home' || key === 'home' || p === '/' || p === '/solvix' || p === '/index.html') {
                 return { page: 'home', deviceIndex: -1, isDeviceRoute: false };
             }
-            return { page: pg[h] || 'home', deviceIndex: -1, isDeviceRoute: false };
+            return { page: pg[key] || 'home', deviceIndex: -1, isDeviceRoute: false };
         }
 
         // A refresh must open the device page at its top, not where the last visit
@@ -5187,6 +5281,20 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             window.SolvixNav.fly(h, id, function () { paintRoute(h, id); });
         }
 
+        /* Move to another page of the app. The fragment is the address, so it
+           has to end up right even where pushState is refused — a sandboxed
+           frame, a browser with history locked down. Without the second half
+           of this, the address never moves, parseCurrentRoute() reads the old
+           (or empty) fragment, and every link lands back on the home page. */
+        function goTo(target) {
+            const h = String(target || '').replace(/^#/, '').replace(/^\/+/, '');
+            if (!h) return;
+            try { history.pushState(null, '', '#' + h); } catch (err) { /* fall through */ }
+            if ((location.hash || '').replace(/^#/, '') !== h) {
+                try { location.hash = '#' + h; } catch (err) { /* nothing else to try */ }
+            }
+        }
+
         // Unified click navigation
         document.addEventListener('click', e => {
             const a = e.target.closest('a[href^="#"], a[href^="/"]');
@@ -5207,7 +5315,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             if (href === '/worlds' || href === '#worlds') {
                 e.preventDefault();
                 cur = 'worlds';
-                try { if (window.location.pathname !== '/worlds') history.pushState({ page: 'worlds' }, '', '/worlds'); } catch(err){}
+                goTo('worlds');
                 route();
                 return;
             }
@@ -5216,7 +5324,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             if (href === '/game' || href === '#game') {
                 e.preventDefault();
                 cur = 'game';
-                try { if (window.location.pathname !== '/game') history.pushState({ page: 'game' }, '', '/game'); } catch(err){}
+                goTo('game');
                 route();
                 return;
             }
@@ -5225,7 +5333,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             if (href === '/' || href === '#home' || href === '/#home') {
                 e.preventDefault();
                 cur = 'home';
-                try { if (window.location.pathname !== '/') history.pushState({ page: 'home' }, '', '/'); } catch(err){}
+                goTo('home');
                 route();
                 return;
             }
@@ -5233,10 +5341,10 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             // Other hash links
             if (href.startsWith('#')) {
                 e.preventDefault();
-                const h = href.slice(1);
+                const h = href.slice(1).replace(/^\/+/, '');
                 if (!h) return;
                 cur = h;
-                try { if (location.hash.slice(1) !== h) history.pushState(null, '', '#' + h); } catch (err) { }
+                goTo(h);
                 route();
             }
         });
@@ -5315,6 +5423,10 @@ body.sm-mode { --sm-ink: #e8f3ff; }
          without this the site is a dead end. It floats bottom-left, clear of the
          AI buttons parked bottom-right, and stays out of the header's ink-marker
          maths (which measures #nav a.on). -->
+    <div class="ee-fault" id="ee-fault" role="status" aria-live="polite" hidden>
+        <p id="ee-fault-text">The Space Wing hit a fault.</p>
+        <button class="ee-fault-x" id="ee-fault-x" type="button" aria-label="Dismiss this message">✕</button>
+    </div>
     <a class="ee-back" href="../" title="Everyday Engineering — back to the main site">
         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
             <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -5322,6 +5434,108 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         </svg>
         <span>Everyday Engineering</span>
     </a>
+    <!-- Space Wing integration · Everyday Engineering, v5.3.
+         Site-level chrome and navigation, injected rather than patched into the
+         delivered app. Everything here is additive: delete this block and the
+         wing is exactly the v5.0 build again. -->
+    <style>
+        /* ---- skip link (the main site has one; the wing had none) ---- */
+        .ee-skip {
+            position: fixed; left: 12px; top: -70px; z-index: 999;
+            padding: 11px 16px; border-radius: 10px;
+            background: var(--cy); color: #021018;
+            font: 600 13px/1 var(--font-ui); letter-spacing: .02em;
+            text-decoration: none; box-shadow: 0 10px 30px rgba(2, 6, 15, .6);
+            transition: top .18s ease;
+        }
+        .ee-skip:focus, .ee-skip:focus-visible { top: 12px; outline: 2px solid #fff; outline-offset: 2px; }
+        #ee-main:focus { outline: none; }
+
+        /* ---- where am I: the parent site, next to the mark ---- */
+        .ee-crumb {
+            display: inline-flex; align-items: center; gap: 7px; margin-left: 14px;
+            padding-left: 14px; border-left: 1px solid rgba(127, 216, 255, .26);
+            font-family: var(--font-ui); font-size: 11px; letter-spacing: .13em;
+            text-transform: uppercase; line-height: 1.2; white-space: nowrap;
+            pointer-events: none; color: rgba(232, 243, 255, .55);
+        }
+        .ee-crumb b { color: #fff; font-weight: 600; }
+        .ee-crumb-sep { color: rgba(127, 216, 255, .5); }
+
+        /* ---- the disclosure button (hidden above the breakpoint) ---- */
+        .ee-menu-btn {
+            display: none; align-items: center; justify-content: center;
+            width: 44px; height: 44px; padding: 0; flex: 0 0 auto;
+            border: 1px solid rgba(37, 182, 255, .42); border-radius: 50%;
+            background: rgba(6, 20, 42, .72); color: var(--cy2); cursor: pointer;
+            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+            transition: color .25s, border-color .25s, background .25s, box-shadow .25s;
+        }
+        .ee-menu-btn:hover {
+            color: #fff; border-color: var(--cy);
+            background: rgba(37, 182, 255, .18); box-shadow: 0 0 18px rgba(37, 182, 255, .5);
+        }
+        .ee-menu-btn:focus-visible { outline: 2px solid var(--cy); outline-offset: 3px; }
+        .ee-bars { position: relative; width: 18px; height: 12px; }
+        .ee-bars i {
+            position: absolute; left: 0; right: 0; height: 2px; border-radius: 2px;
+            background: currentColor;
+            transition: top .25s ease, transform .25s ease, opacity .2s ease;
+        }
+        .ee-bars i:nth-child(1) { top: 0 }
+        .ee-bars i:nth-child(2) { top: 5px }
+        .ee-bars i:nth-child(3) { top: 10px }
+        body[data-ee-nav="open"] .ee-bars i:nth-child(1) { top: 5px; transform: rotate(45deg) }
+        body[data-ee-nav="open"] .ee-bars i:nth-child(2) { opacity: 0 }
+        body[data-ee-nav="open"] .ee-bars i:nth-child(3) { top: 5px; transform: rotate(-45deg) }
+        @media (prefers-reduced-motion: reduce) {
+            .ee-bars i, .ee-skip { transition: none }
+        }
+
+        /* ---- the main site's collections, in the menu only ---- */
+        .ee-site-links { display: none; }
+        .ee-site-links .ee-site-label {
+            display: block; padding: 4px 14px 9px; color: rgba(232, 243, 255, .5);
+            font: 600 10.5px/1 var(--font-ui); letter-spacing: .16em; text-transform: uppercase;
+        }
+
+        /* ---- below the nav's own max-width (860px) the strip becomes a menu.
+                  Gated on [data-ee-nav], which the script sets: if the script
+                  never runs, the original strip stays and nothing is lost. ---- */
+        @media (max-width: 860px) {
+            body[data-ee-nav] header {
+                flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px;
+            }
+            body[data-ee-nav] .logo { font-size: 20px; text-align: left; }
+            body[data-ee-nav] .ee-crumb { display: none; }
+            body[data-ee-nav] .ee-menu-btn { display: inline-flex; margin-left: auto; }
+            body[data-ee-nav] nav { display: none; }
+            /* keep the bar where it is while the panel is open — it is the panel's anchor */
+            body[data-ee-nav="open"] header {
+                transform: none !important; opacity: 1 !important; pointer-events: auto !important;
+            }
+            body[data-ee-nav="open"] nav {
+                display: flex; flex-direction: column; align-items: stretch;
+                position: absolute; top: calc(100% + 6px); left: 10px; right: 10px;
+                max-width: none; max-height: 72vh; overflow: auto; overscroll-behavior: contain;
+                justify-content: flex-start; gap: 2px; padding: 10px; border-radius: 16px; z-index: 30;
+                background: rgba(3, 10, 24, .96); border: 1px solid rgba(37, 182, 255, .45);
+                box-shadow: 0 26px 60px rgba(0, 0, 0, .62), 0 0 30px rgba(37, 182, 255, .16);
+                -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+            }
+            body[data-ee-nav="open"] nav a {
+                flex: 0 0 auto; width: 100%; text-align: left; padding: 13px 14px;
+                border-radius: 10px; font-size: 15px; white-space: normal;
+            }
+            body[data-ee-nav="open"] nav a.on { background: rgba(37, 182, 255, .16); }
+            body[data-ee-nav="open"] #nav-ink { display: none; }
+            body[data-ee-nav="open"] .ee-site-links {
+                display: block; margin-top: 8px; padding-top: 8px;
+                border-top: 1px solid rgba(127, 216, 255, .18);
+            }
+            body[data-ee-nav="open"] .ee-site-links a { padding: 11px 14px; font-size: 14px; }
+        }
+    </style>
     <style>
         .ee-back {
             position: fixed; left: 18px; bottom: 20px; z-index: 902;
@@ -5337,10 +5551,170 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         .ee-back:hover { color: #fff; border-color: var(--cy); transform: translateY(-1px); }
         .ee-back:focus-visible { outline: 2px solid var(--cy); outline-offset: 3px; }
         .ee-back svg { flex: 0 0 auto; }
+        /* If something in the wing throws, say so in one quiet line rather than
+           leaving a dead page with no explanation. */
+        .ee-fault {
+            position: fixed; left: 16px; bottom: 64px; z-index: 120;
+            display: flex; align-items: flex-start; gap: 10px;
+            max-width: min(92vw, 460px); padding: 12px 12px 12px 14px;
+            border: 1px solid rgba(255, 138, 31, .55); border-radius: 12px;
+            background: rgba(12, 6, 2, .94); backdrop-filter: blur(8px);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, .55)
+        }
+        .ee-fault[hidden] { display: none }
+        .ee-fault p {
+            margin: 0; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5;
+            letter-spacing: .01em; color: #ffd9b0; word-break: break-word
+        }
+        .ee-fault-x {
+            flex: 0 0 auto; width: 22px; height: 22px; display: flex; align-items: center;
+            justify-content: center; border: 1px solid rgba(255, 138, 31, .45); border-radius: 50%;
+            background: transparent; color: #ffb37a; font-size: 10px; line-height: 1; cursor: pointer
+        }
+        .ee-fault-x:hover { background: rgba(255, 138, 31, .18) }
+        @media (max-width: 860px) { .ee-fault { bottom: 58px; left: 12px; right: 12px; max-width: none } }
         @media (max-width: 560px) {
             .ee-back { font-size: 11px; padding: 9px 12px 9px 9px; left: 12px; bottom: 14px; }
         }
     </style>
+    <!-- Space Wing integration · Everyday Engineering, v5.3: the wing's own
+         navigation, brought in line with the main site's masthead — a user who
+         learns one menu reads the other without thinking. -->
+    <script id="ee-wing-nav">
+    (function () {
+        'use strict';
+        var body = document.body;
+        var nav = document.getElementById('nav');
+        var btn = document.getElementById('ee-menu-btn');
+        if (!body || !nav || !btn) return;
+
+        /* 1 · the main site's collections, appended to the wing's own nav so the
+               menu carries both halves of the journey. Desktop hides the group. */
+        var group = document.createElement('div');
+        group.className = 'ee-site-links';
+        group.setAttribute('role', 'group');
+        group.setAttribute('aria-label', 'Everyday Engineering');
+        group.innerHTML =
+            '<span class="ee-site-label">Everyday Engineering</span>' +
+            '<a href="../">Main site</a>' +
+            '<a href="../#/lectures">Lectures</a>' +
+            '<a href="../#/heritage">Heritage collection</a>' +
+            '<a href="../#/robotics">Robotics collection</a>' +
+            '<a href="../#/lab">The Lab</a>';
+        nav.appendChild(group);
+
+        /* 2 · the disclosure, with the same contract as the main masthead */
+        function isOpen() { return body.getAttribute('data-ee-nav') === 'open'; }
+        function setOpen(open) {
+            body.setAttribute('data-ee-nav', open ? 'open' : 'closed');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            var label = open ? 'Close the sections menu' : 'Open the sections menu';
+            btn.setAttribute('aria-label', label);
+            btn.setAttribute('title', label);
+            if (!open) placeInk();
+        }
+        function placeInk() {
+            /* the sliding highlight measures the visible strip, so let it
+               re-measure once the panel has handed the width back */
+            try {
+                if (window.SolvixNav && window.SolvixNav.place) {
+                    requestAnimationFrame(function () { window.SolvixNav.place(); });
+                }
+            } catch (e) { /* the wing works without it */ }
+        }
+        body.setAttribute('data-ee-nav', 'closed');
+        btn.removeAttribute('hidden');
+        setOpen(false);
+        btn.addEventListener('click', function () { setOpen(!isOpen()); });
+        nav.addEventListener('click', function (e) {
+            if (e.target.closest('a')) setOpen(false);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape' || !isOpen()) return;
+            setOpen(false);
+            btn.focus();
+        });
+        var wide = window.matchMedia('(min-width: 861px)');
+        function onWide() { if (wide.matches) setOpen(false); }
+        if (wide.addEventListener) wide.addEventListener('change', onWide);
+        else if (wide.addListener) wide.addListener(onWide);
+
+        /* 3 · what to call this page: aria-current on the active tab, and a
+               title a browser history can actually be read from */
+        var PAGES = {
+            home: '', memory: 'Space Memory', journey: 'Journey', 'memory-worlds': 'Artifacts',
+            worlds: 'Explore', game: 'Games', quiz: 'Quiz', comic: 'Comic', mission: 'Mission'
+        };
+        function currentKey() {
+            var h = (location.hash || '').replace(/^#/, '');
+            if (h.indexOf('devices/') === 0) return 'devices';
+            return h || 'home';
+        }
+        function syncCurrent() {
+            var links = nav.querySelectorAll('a');
+            for (var i = 0; i < links.length; i++) {
+                if (links[i].classList.contains('on')) links[i].setAttribute('aria-current', 'page');
+                else links[i].removeAttribute('aria-current');
+            }
+        }
+        function syncTitle() {
+            var key = currentKey();
+            var name = key === 'devices' ? 'Spacecraft' : PAGES[key];
+            if (name === undefined) {
+                var on = nav.querySelector('a.on');
+                name = on ? on.textContent.trim() : '';
+            }
+            document.title = name
+                ? name + ' — Space Wing · Everyday Engineering'
+                : 'Space Wing · Everyday Engineering';
+        }
+        function sync() { syncCurrent(); syncTitle(); }
+        sync();
+        window.addEventListener('hashchange', sync);
+        window.addEventListener('popstate', sync);
+        /* Every route change in this app ends in a class toggle on #nav a —
+           from the SOLVIX router, from Space Memory's router, or from a
+           pushState that fires no event at all — so the nav's own class
+           attributes are the one signal all three share. */
+        if (window.MutationObserver) {
+            var queued = false;
+            new MutationObserver(function () {
+                if (queued) return;
+                queued = true;
+                setTimeout(function () { queued = false; sync(); }, 0);
+            }).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] });
+        }
+    })();
+    </script>
+
+    <!-- Space Wing · Everyday Engineering, v5.4.
+         A page that has broken should say what broke. One quiet line, twice at
+         most, dismissible; it never covers the header or the machine stage. -->
+    <script id="ee-fault-report">
+    (function () {
+        var box = document.getElementById('ee-fault');
+        var text = document.getElementById('ee-fault-text');
+        var close = document.getElementById('ee-fault-x');
+        if (!box || !text) return;
+        var shown = 0;
+        function report(message) {
+            if (!message || shown >= 2) return;
+            shown += 1;
+            var line = String(message).replace(/\s+/g, ' ').slice(0, 160);
+            text.textContent = 'The Space Wing hit a fault: ' + line;
+            box.hidden = false;
+        }
+        window.addEventListener('error', function (event) {
+            if (!event || !event.message) return;
+            report(event.message);
+        });
+        window.addEventListener('unhandledrejection', function (event) {
+            var reason = event && event.reason;
+            report((reason && (reason.message || reason)) || 'a promise was rejected');
+        });
+        if (close) close.addEventListener('click', function () { box.hidden = true; });
+    })();
+    </script>
 </body>
 
 </html>

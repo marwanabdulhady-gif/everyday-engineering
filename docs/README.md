@@ -127,5 +127,19 @@ site rather than in this folder:
   made relative; the router's root-absolute `pushState` URLs mapped onto the hash routes it already
   parses, so the wing never leaves `/space/` in the address bar; one hard-coded
   `href="/worlds"` → `#worlds`.
+- **Site chrome (v5.3):** one `<style>` + one `<script id="ee-wing-nav">` at the end of `<body>`
+  add the Everyday Engineering crumb, the sub-860px disclosure menu (same contract as the site
+  masthead), the main site's four collections inside that menu, `aria-current`, per-route titles,
+  a skip link and head metadata. The delivered app's own code is untouched, the CSS is gated on
+  `body[data-ee-nav]` so a script failure leaves the original strip in place, and deleting the
+  block restores v5.2 exactly. Details: `space/README.md` § *Site chrome*.
+- **Worlds (v5.4):** `space/js/planets-extra.js` (one ES module) adds Jupiter, Vesta and Ceres
+  to the globe by patching the bundle's class after it loads — a sphere per world copied from
+  the Moon's geometry, a map painted in the browser in the same equirectangular layout as the
+  NASA photographs, a starting turn and a halo colour each. `js/explore.js` gains the three
+  `WORLDS` blurbs (written since v5.0, never printed before), `visits` so Dawn stands on both
+  Vesta and Ceres, and a `FLYBYS` list whose amber pins open an encounter card instead of a
+  mission page. The nine mission pages, the asteroid belt and the hop between machines are
+  unchanged. Details: `space/README.md` § *Worlds*.
 - **Not imported:** `backups-original-sites.zip` (49 MB) stays in Drive as the untouched-originals
   archive; `README.md` and `index.html` at the folder root were superseded by the zip's copies.
