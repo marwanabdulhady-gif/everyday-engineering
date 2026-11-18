@@ -45,7 +45,11 @@ URI, so they open straight from disk with no server and no assets folder:
 
 - `v35-before-after.html` — the teardown pass, before/after.
 - `v36-before-after.html` — the CAD-detail pass, 43 comparisons plus isolated new parts.
-- `v43-quality-gallery.html` — 15 before/after pairs against v4.2, the most recent visual evidence.
+- `v43-quality-gallery.html` — 15 before/after pairs against v4.2.
+- `v52-rectangles-before-after.png` — the five retired shell recipes: lecture 23 (Earth behind
+  eight plates) and lecture 32 (a slab over the truss deck), each before and after v5.2. These
+  frames come from the offscreen software renderer, not the WebGL site, so the shading is
+  flatter than the app's — the geometry is what is being compared.
 
 ## QA captures
 

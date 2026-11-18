@@ -60,6 +60,8 @@ a PNG. That makes the model factories reviewable without a browser at all.
 - Lecture 32, before → grey deck slab over the truss plus black gusset debris. After → truss,
   deck, abutments with bolts.
 - All 36 lectures rendered and reviewed as a contact sheet: no shells left, no model lost.
+- Before/after for both models is committed as `docs/galleries/v52-rectangles-before-after.png`
+  so the change can be judged without opening the site.
 - A parts audit over **60 models / 462 tagged parts** confirms no part is left without geometry.
   The nine parts that report partial geometry are identical in the `?nocad=1` baseline, i.e. they
   were already like that in v3.5.
