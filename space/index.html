@@ -414,8 +414,15 @@
         }
         .snd-switch[aria-checked="true"] { background: rgba(37, 182, 255, .3); border-color: var(--cy); box-shadow: 0 0 16px rgba(37, 182, 255, .45) }
         .snd-switch[aria-checked="true"] i { transform: translateX(20px); background: #eaf7ff; box-shadow: 0 0 10px rgba(140, 225, 255, .9) }
+        @media (max-width: 860px) {
+            /* The phone masthead carries the sections menu at its right edge, so
+               the sound control has to stand next to it instead of on top of it:
+               44px button + 10px gaps. (It used to sit over the menu button and
+               swallow the tap, which left phones with no way to change section.) */
+            .snd { position: absolute; top: 8px; right: 62px }
+        }
         @media (max-width: 600px) {
-            .snd { position: absolute; top: 8px; right: 10px }
+            .snd { position: absolute; top: 8px; right: 62px }
             .snd-btn { width: 40px; height: 40px }
             .snd-panel { width: 216px }
         }
@@ -1329,14 +1336,14 @@
         /* GAME MODE MENU */
         .gm { max-width: 900px }
         .gm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 26px }
-        .gm-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 34px 22px; text-align: center; cursor: pointer; color: #fff; border: 2px solid var(--cy); border-radius: 22px; background: var(--panel); backdrop-filter: blur(8px); box-shadow: 0 0 30px rgba(37, 182, 255, .35), inset 0 0 24px rgba(37, 182, 255, .12); transition: .25s; font-family: inherit }
+        .gm-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 34px 22px; text-align: center; cursor: pointer; color: #fff; border: 1px solid rgba(37, 182, 255, .34); border-radius: var(--card-radius, 18px); background: linear-gradient(165deg, rgba(8, 28, 62, .82), rgba(3, 12, 30, .6)); backdrop-filter: blur(8px); box-shadow: 0 0 22px rgba(37, 182, 255, .16), inset 0 0 24px rgba(37, 182, 255, .07); transition: .25s; font-family: inherit }
         .gm-card .gm-ic { font-size: 64px; line-height: 1 }
         .gm-card b { font-family: var(--font-ui); font-size: clamp(24px, 3.6vw, 34px); line-height: 1.12; font-weight: var(--fw-bold); letter-spacing: .04em; text-shadow: 0 0 14px var(--cy) }
         .gm-card small { font-family: var(--font-body); font-size: 17px; line-height: 1.55; color: var(--cy2); max-width: 300px }
-        .gm-card:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 0 56px rgba(37, 182, 255, .8), inset 0 0 30px rgba(37, 182, 255, .25) }
-        .gm-card.hard { border-color: var(--or); background: linear-gradient(135deg, rgba(255, 138, 31, .2), rgba(6, 24, 56, .62)); box-shadow: 0 0 30px rgba(255, 138, 31, .4), inset 0 0 24px rgba(255, 138, 31, .14) }
+        .gm-card:hover { transform: translateY(-4px); border-color: rgba(37, 182, 255, .7); box-shadow: 0 18px 44px rgba(0, 0, 0, .45), 0 0 34px rgba(37, 182, 255, .42), inset 0 0 30px rgba(37, 182, 255, .14) }
+        .gm-card.hard { border-color: rgba(255, 138, 31, .42); background: linear-gradient(165deg, rgba(58, 26, 8, .82), rgba(12, 6, 2, .62)); box-shadow: 0 0 22px rgba(255, 138, 31, .16), inset 0 0 24px rgba(255, 138, 31, .07) }
         .gm-card.hard b { text-shadow: 0 0 14px var(--or) }
-        .gm-card.hard:hover { box-shadow: 0 0 60px rgba(255, 138, 31, .9), inset 0 0 30px rgba(255, 138, 31, .28) }
+        .gm-card.hard:hover { border-color: rgba(255, 138, 31, .8); box-shadow: 0 18px 44px rgba(0, 0, 0, .45), 0 0 34px rgba(255, 138, 31, .42), inset 0 0 30px rgba(255, 138, 31, .14) }
         .gm-back { margin-bottom: 14px }
         @media(max-width:640px) { .gm-grid { grid-template-columns: 1fr } }
 
@@ -1484,7 +1491,7 @@
         @media(max-width:900px) { .logo img { height: 34px } }
 
         /* ---------------- merge: Explore by Worlds ---------------- */
-        #worlds .wrap { max-width: 1080px; margin: 0 auto; padding: 132px 22px 90px; text-align: center }
+        #worlds .wrap { max-width: 1080px; margin: 0 auto; padding: 112px 22px 84px; text-align: center }
         #worlds h2 { font-family: var(--font-display); font-size: var(--fs-display); font-weight: var(--fw-regular); line-height: var(--lh-tight); letter-spacing: var(--ls-display); text-shadow: 0 0 22px rgba(37, 182, 255, .6) }
         #worlds .sub { color: var(--cy2); margin: 8px auto 0; max-width: 62ch; font-family: var(--font-body); font-size: var(--fs-lead); line-height: var(--lh-body) }
         .world-tabs { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; margin: 24px 0 0; padding: 6px; border: 1px solid rgba(37, 182, 255, .35); border-radius: 999px; background: var(--panel); backdrop-filter: blur(8px) }
@@ -1535,7 +1542,11 @@
             .globe-stage.is-shifting::after { animation: none }
         }
         .worlds-count { margin: 22px 0 0; font-family: var(--font-mono); font-size: var(--fs-micro); font-weight: 500; line-height: 1.4; letter-spacing: .14em; text-transform: uppercase; color: var(--cy) }
-        .globe-stage { position: relative; width: min(82vw, 540px); aspect-ratio: 1; margin: 6px auto 0 }
+        .globe-stage { position: relative; width: min(44vh, 82vw, 480px); aspect-ratio: 1; margin: 6px auto 0 }
+        /* Shorter laptops give the globe less room than the copy above it:
+           size it from the height left over so the sphere is never sliced by
+           the fold. */
+        @media (min-height: 900px) { .globe-stage { width: min(52vh, 82vw, 540px) } }
         #globe { display: block; width: 100%; height: 100%; border-radius: 50%; cursor: grab; touch-action: none }
         #globe:active { cursor: grabbing }
         #globe-points { position: absolute; inset: 0; pointer-events: none }
@@ -1627,7 +1638,7 @@
         /* ---------------- merge: the machine page ---------------- */
         .mis { max-width: none; padding: 0 0 60px }
         /* The machine holds the whole first screen; the pages follow it down. */
-        .mis-stage { position: relative; z-index: 1; width: 100%; height: 100vh; height: 100svh; margin: 0; border: 0; border-radius: 0; overflow: hidden; background: radial-gradient(60% 70% at 50% 40%, rgba(21, 74, 108, .55), rgba(4, 14, 30, .92)); box-shadow: 0 30px 80px rgba(0, 0, 0, .45), inset 0 0 60px rgba(37, 182, 255, .08) }
+        .mis-stage { position: relative; z-index: 1; width: 100%; height: calc(100vh - 64px); height: calc(100svh - 64px); margin: 0; border: 0; border-radius: 0; overflow: hidden; background: radial-gradient(60% 70% at 50% 40%, rgba(21, 74, 108, .55), rgba(4, 14, 30, .92)); box-shadow: 0 30px 80px rgba(0, 0, 0, .45), inset 0 0 60px rgba(37, 182, 255, .08) }
         #machine-host { position: absolute; inset: 0 }
         .machine-canvas { display: block; width: 100%; height: 100%; pointer-events: none }
         .machine-fallback { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; color: var(--cy2) }
@@ -2219,7 +2230,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 /* SM typography inside the SOLVIX type system */
 .sm-scope h2 {
     font-family: var(--font-display); font-weight: var(--fw-regular);
-    font-size: clamp(28px, 4.4vw, 52px); line-height: 1.06;
+    font-size: var(--fs-display); line-height: 1.06;
     letter-spacing: -.01em; color: #fff; margin: 0 0 14px;
     text-shadow: 0 0 26px rgba(37, 182, 255, .25);
 }
@@ -2604,7 +2615,6 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 
     </div>
 
-  </section></div>
                     </div>
                 </div>
 
@@ -3334,11 +3344,11 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         </div>
     </div>
 
-    <script src="js/explore.js?v=5.5"></script>
+    <script src="js/explore.js?v=5.6"></script>
     <script type="module" src="js/globe.js"></script>
     <script type="module" src="js/planets-extra.js"></script>
     <script src="js/dual-craft.js"></script>
-    <script type="module" src="js/viewer.js"></script>
+    <script type="module" src="js/viewer.js?v=5.6"></script>
     <script>
         const c = document.getElementById('st'), x = c.getContext('2d'); let W, H, S = [], SH = [];
         function rs() { W = c.width = innerWidth; H = c.height = innerHeight; S = Array.from({ length: Math.min(260, W * H / 6000 | 0) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.5 + .3, p: Math.random() * 6.28, v: Math.random() * .03 + .01, d: Math.random() * .15 + .03 })) }
@@ -5530,10 +5540,17 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             body[data-ee-nav="open"] nav a.on { background: rgba(37, 182, 255, .16); }
             body[data-ee-nav="open"] #nav-ink { display: none; }
             body[data-ee-nav="open"] .ee-site-links {
-                display: block; margin-top: 8px; padding-top: 8px;
+                /* two columns: five collection names at full width pushed each
+                   other onto second lines and read as running prose */
+                display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+                margin-top: 8px; padding-top: 8px;
                 border-top: 1px solid rgba(127, 216, 255, .18);
             }
-            body[data-ee-nav="open"] .ee-site-links a { padding: 11px 14px; font-size: 14px; }
+            body[data-ee-nav="open"] .ee-site-links .ee-site-label { grid-column: 1 / -1; }
+            body[data-ee-nav="open"] .ee-site-links a {
+                padding: 11px 14px; font-size: 14px; border-radius: 10px;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            }
         }
     </style>
     <style>
@@ -5651,6 +5668,21 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             return h || 'home';
         }
         function syncCurrent() {
+            /* A dossier is reached from Explore, so Explore is where the visitor
+               is: without this the masthead showed no active tab at all on
+               #devices/<id>, as if the page belonged to nothing. */
+            var explore = nav.querySelector('a[href="#worlds"]');
+            if (explore && currentKey() === 'devices') {
+                var onNow = nav.querySelectorAll('a.on');
+                var rival = false;
+                for (var k = 0; k < onNow.length; k++) {
+                    if (onNow[k] !== explore) { onNow[k].classList.remove('on'); rival = true; }
+                }
+                if (rival || !explore.classList.contains('on')) {
+                    explore.classList.add('on');
+                    if (window.SolvixNav && window.SolvixNav.place) window.SolvixNav.place();
+                }
+            }
             var links = nav.querySelectorAll('a');
             for (var i = 0; i < links.length; i++) {
                 if (links[i].classList.contains('on')) links[i].setAttribute('aria-current', 'page');
@@ -5715,6 +5747,58 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         if (close) close.addEventListener('click', function () { box.hidden = true; });
     })();
     </script>
+
+    <!-- Space Wing · one set of rules for the whole wing (v5.6)
+         Every page used to pick its own title size, its own card radius and its
+         own distance from the masthead, which is what made the wing feel like
+         nine different sites under one menu. These rules are the shared ones:
+         they are last in the cascade and they only ever tighten what a page
+         already does. -->
+    <style id="ee-wing-consistency">
+        :root {
+            --wing-top: clamp(96px, 11vh, 124px);   /* first breath under the masthead */
+            --wing-bottom: 84px;                    /* last breath above the footer chips */
+            --card-radius: 18px;
+            --card-border: rgba(37, 182, 255, .22);
+            --card-surface: linear-gradient(165deg, rgba(8, 28, 62, .82), rgba(3, 12, 30, .6));
+        }
+
+        /* 1 · the page frame: one top rhythm for every section of the wing */
+        .sm-scope { padding-top: var(--wing-top); padding-bottom: calc(var(--wing-bottom) + 36px); }
+        #worlds .wrap { padding-top: var(--wing-top); padding-bottom: var(--wing-bottom); }
+
+        /* 2 · room at the end of the page for the fixed back-chip and the
+               assistant button, so they never sit on top of the last row */
+        #ee-main { padding-bottom: 64px; }
+
+        /* 3 · one card, wherever a card appears */
+        .sm-rail a { border-radius: var(--card-radius); }
+        .world-card { border-radius: var(--card-radius); }
+
+        /* 4 · one eyebrow, on every section that has one */
+        .worlds-count {
+            font-family: var(--font-mono); font-size: var(--fs-micro); font-weight: 500;
+            letter-spacing: .22em; text-transform: uppercase; color: var(--cy2);
+        }
+        .sm-scope .sm-eyebrow { font-size: var(--fs-micro); letter-spacing: .22em; }
+
+        /* 5 · the worlds copy has to be read over a starfield: give it its own
+               weight and a floor of contrast rather than the dim grey it had */
+        #worlds .worlds-blurb {
+            max-width: 52ch; font-size: 15px; line-height: 1.55;
+            color: rgba(226, 240, 255, .9);
+            text-shadow: 0 1px 12px rgba(2, 6, 21, .9);
+        }
+        #worlds .sub { color: rgba(214, 236, 255, .86); text-shadow: 0 1px 12px rgba(2, 6, 21, .9); }
+
+        /* 6 · a tap target that is always a tap target */
+        .ee-back, .mis-tools a, .mis-tools button, .world-card-x, .world-tabs button { min-height: 44px; }
+        .world-card-x { min-width: 44px; min-height: 44px; }
+
+        @media (max-width: 600px) {
+            :root { --wing-top: 88px; --wing-bottom: 76px; }
+        }
+    </style>
 </body>
 
 </html>

@@ -6,6 +6,78 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v5.6 — 2026-11-17 — "The Space Wing is one site, and the hardware is on screen"
+
+The request: **"the ui ux consistency really bad, the space part of the site is really messy and not
+organized, the other space 3d models aren't present."** Both halves were true, and one bug was
+doing most of the damage.
+
+### The mess was one stray closing tag
+
+The astronaut on the Space Memory hub was written as `  </section></div>` — an extra `</section>`
+that closed `#memory` a few hundred lines early. Everything after it in that block, the four
+01 Story / 02 Archive / 03 Check / 04 Read cards and their two wrappers, was then re-parented
+into `#ee-main` as a **sibling of every page section**. Since `#ee-main` carries a scroll
+translate, those cards rendered pinned to the top of the viewport on *every* route — over the
+masthead, over the globe, over the 3D stage. That is what "messy and not organized" was:
+not a taste problem, a broken document tree. It is `</div></div>` now, and a depth scan of the
+section structure is part of the checks.
+
+### The other spacecraft were always there — behind the mess
+
+All nine dossier models exist and render: the lunar module (Eagle and Intrepid), Surveyor, Viking,
+Sojourner, Spirit and Opportunity, Phoenix and InSight, NEAR Shoemaker and Dawn. Two things hid
+them:
+
+- the cards overlaying the stage on every dossier, and
+- a fixed camera distance of 6.3 units that framed a wide machine like Dawn as a thin line in an
+  empty stage.
+
+The viewer now measures each model's box against the field of view it is actually seen through
+and places the camera at the distance that fits it, so every dossier is composed the same way and
+nothing is cut off. Ground scenes also lost some of their blown-out exposure, which had turned the
+lunar module's white ascent stage into a flat blob.
+
+### Consistency, page by page
+
+- **One page frame.** Every section takes its first breath from `--wing-top` and its last from
+  `--wing-bottom`; the two Space Memory section titles that were 52px are back on the 44px
+  display size the rest of the wing uses.
+- **One card.** `--card-radius`, `--card-border` and `--card-surface` are shared, and the Games
+  cards now sit on the same surface as everything else instead of their own two-pixel neon frame.
+- **One eyebrow.** The world name, the section kickers and the card labels share tracking and size.
+- **Room at the bottom.** `#ee-main` ends in 64px of clearance so the fixed back-chip never sits
+  on the last row of a page.
+
+### Three layout bugs found while measuring
+
+1. **Phones had no menu.** The sound button was `position: absolute; right: 10px` under 600px,
+   directly on top of the 44px sections menu, and swallowed the tap. It now stands beside it.
+2. **The globe was sliced by the fold.** `.globe-stage` was a fixed 540px under 132px of copy, so
+   the bottom of the sphere fell off the screen. It is sized from the height left over.
+3. **The machine stage pushed its own caption off screen.** `.mis-stage` was a full `100svh` *below*
+   the masthead, so the title, subtitle and Read-about-it button sat 64px past the bottom edge.
+   It is `calc(100svh - 64px)` now.
+
+Also: a dossier (`#devices/<id>`) now keeps **Explore** lit in the masthead instead of showing no
+active tab, and two machines that share a landing site (Surveyor and Intrepid) get label offsets
+that clear each other instead of merely overlapping less.
+
+### Checks
+- `page.test.cjs` 15/15 (five new: shared page frame, one title size, the phone masthead, the
+  dossier tab, and both stages fitting the fold), `worlds-assets.test.cjs` 10/10,
+  `planets-runtime.test.cjs` 14/14.
+- Screenshot pass at 1440×900 and 390×844 over all nine routes: no horizontal overflow, no
+  element left outside its section, every dossier photographed on its own world.
+
+### Still open
+1. `assets/mascot/mascot-*.png` and `assets/audio/manifest.json` do not exist; the page falls back
+   to the browser's speech voice and no cut-out astronaut is drawn. Both are optional assets.
+2. Two stale `rel=preload` hints in the globe bundle (`moon-dem.png`, `moon-lroc-color.jpg`).
+3. The explorer's pin labels still collide on a narrow phone when three machines share a face.
+
+---
+
 ## v5.5 — 2026-11-17 — "The worlds look like the worlds"
 
 The request: **"the worlds look disgusting, not even close to real things, search for 3d models

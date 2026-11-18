@@ -456,6 +456,10 @@
   // Where each label sits is decided once per world, so the globe can move
   // underneath without the names hopping from side to side.
   var layoutLocked = false;
+  // The locked layout is measured in the stage's own pixels, so it is only
+  // valid for the stage size it was taken at: a rotation or a window resize
+  // has to be allowed to lay the labels out again.
+  var layoutW = 0, layoutH = 0;
   var worldsVisible = false;
 
   /**
@@ -618,6 +622,15 @@
     var stage = pointsLayer.getBoundingClientRect();
     if (stage.width < 8 || stage.height < 8) return;
 
+    if (layoutLocked && (Math.abs(stage.width - layoutW) > 2 || Math.abs(stage.height - layoutH) > 2)) {
+      layoutLocked = false;
+      for (var r = 0; r < pointButtons.length; r += 1) {
+        pointButtons[r].fan = undefined;
+        pointButtons[r].w = 0;
+        pointButtons[r].h = 0;
+      }
+    }
+
     // A resize can be missed while the page is hidden: catch it by comparing
     // the drawing buffer with the space the globe actually has.
     var canvas = document.getElementById('globe');
@@ -690,8 +703,11 @@
             items[i].flipSide = (!!items[i].entry.side) === otherLeft;
             // Their names stack around the two dots instead of one running away.
             var apart = items[i].p.y >= items[j].p.y ? 1 : -1;
-            items[i].labelShift = apart * 15;
-            items[j].labelShift = -apart * 15;
+            // Half a label plus breathing room, so the two boxes clear each
+            // other instead of merely overlapping less.
+            var spread = Math.max(22, (items[i].entry.h || 34) / 2 + 8);
+            items[i].labelShift = apart * spread;
+            items[j].labelShift = -apart * spread;
           }
         }
       }
@@ -705,6 +721,8 @@
         };
       }
       layoutLocked = true;
+      layoutW = stage.width;
+      layoutH = stage.height;
     }
 
     var placed = [];
