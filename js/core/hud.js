@@ -173,9 +173,9 @@ export class ModelHUD {
         });
         /* Presets 5–7 stay reachable from the cycle control and number keys
            without crowding a narrow model sidebar with seven buttons. */
-        this.button(group, 'cycleview', '◱ Iso', 'Cycle camera view');
+        this.button(group, 'cycleview', '↻ Views', 'Cycle camera view — Back, Left, Right');
       } else {
-        this.button(group, 'cycleview', '◱ Iso', 'Cycle camera view');
+        this.button(group, 'cycleview', '↻ Views', 'Cycle camera view — Back, Left, Right');
       }
     }
     if (o.tour) this.button(tools, 'tour', o.compact ? 'Tour' : '▶ Tour parts', 'Walk through every part (T)', true);

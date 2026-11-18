@@ -95,43 +95,29 @@
   var maps = {};
   var mapLoading = {};
 
-  /* The photograph each world is wrapped in. The three drawn worlds (Jupiter,
-     Vesta, Ceres) have no photograph here: js/planets-extra.js paints them,
-     and hands the flat globe the same pixels the 3D one gets. */
+  /* The photograph each world is wrapped in. Every one of them is a real
+     mission mosaic — where the files come from, and who to credit, is in
+     README.md — and js/planets-extra.js wraps its 3D spheres in the same
+     pictures, so both paths show the same world. */
   var MAP_FILES = {
-    Moon: 'assets/moon-globe.jpg',
-    Mars: 'assets/mars-globe.jpg',
-    'Asteroid belt': 'textures/ceres-color.jpg',
-    Ceres: 'textures/ceres-color.jpg'
+    /* The Moon and Mars are the two maps the bundled globe loads by name, so
+       the file it already asks for is the file that gets fixed. */
+    Moon: 'textures/moon-lro-color.jpg',
+    Mars: 'textures/mars-globe.jpg',
+    'Asteroid belt': 'textures/worlds/ceres.jpg',
+    Jupiter: 'textures/worlds/jupiter.jpg',
+    Vesta: 'textures/worlds/vesta.jpg',
+    Ceres: 'textures/worlds/ceres.jpg'
   };
-
-  function paintedMap(world) {
-    var planets = window.SolvixPlanets;
-    if (!planets || !planets.sample) return null;
-    var w = 1024, h = 512;
-    try {
-      return planets.sample(world, w, h);
-    } catch (error) {
-      return null;
-    }
-  }
 
   function loadMap(world, done) {
     if (maps[world]) { done(maps[world]); return; }
     if (mapLoading[world]) { mapLoading[world].push(done); return; }
     mapLoading[world] = [done];
 
-    var file = MAP_FILES[world];
-    if (!file) {
-      var sample = paintedMap(world);
-      if (sample) {
-        maps[world] = sample;
-        mapLoading[world].forEach(function (fn) { fn(sample); });
-        mapLoading[world] = null;
-        return;
-      }
-      file = MAP_FILES.Moon;
-    }
+    /* A world without a file of its own still gets a globe: the Moon's map is
+       the one picture the archive always ships. */
+    var file = MAP_FILES[world] || MAP_FILES.Moon;
 
     var img = new Image();
     img.onload = function () {
@@ -470,6 +456,10 @@
   // Where each label sits is decided once per world, so the globe can move
   // underneath without the names hopping from side to side.
   var layoutLocked = false;
+  // The locked layout is measured in the stage's own pixels, so it is only
+  // valid for the stage size it was taken at: a rotation or a window resize
+  // has to be allowed to lay the labels out again.
+  var layoutW = 0, layoutH = 0;
   var worldsVisible = false;
 
   /**
@@ -632,6 +622,15 @@
     var stage = pointsLayer.getBoundingClientRect();
     if (stage.width < 8 || stage.height < 8) return;
 
+    if (layoutLocked && (Math.abs(stage.width - layoutW) > 2 || Math.abs(stage.height - layoutH) > 2)) {
+      layoutLocked = false;
+      for (var r = 0; r < pointButtons.length; r += 1) {
+        pointButtons[r].fan = undefined;
+        pointButtons[r].w = 0;
+        pointButtons[r].h = 0;
+      }
+    }
+
     // A resize can be missed while the page is hidden: catch it by comparing
     // the drawing buffer with the space the globe actually has.
     var canvas = document.getElementById('globe');
@@ -704,8 +703,11 @@
             items[i].flipSide = (!!items[i].entry.side) === otherLeft;
             // Their names stack around the two dots instead of one running away.
             var apart = items[i].p.y >= items[j].p.y ? 1 : -1;
-            items[i].labelShift = apart * 15;
-            items[j].labelShift = -apart * 15;
+            // Half a label plus breathing room, so the two boxes clear each
+            // other instead of merely overlapping less.
+            var spread = Math.max(22, (items[i].entry.h || 34) / 2 + 8);
+            items[i].labelShift = apart * spread;
+            items[j].labelShift = -apart * spread;
           }
         }
       }
@@ -719,6 +721,8 @@
         };
       }
       layoutLocked = true;
+      layoutW = stage.width;
+      layoutH = stage.height;
     }
 
     var placed = [];

@@ -6,6 +6,194 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v5.7 — 2026-11-17 — "One system for every control"
+
+The request: **"Continue on improving ui ux consistency of every single part in the site."**
+
+The site had a design system and an upgrade layer stacked on top of it, and every pass that added a
+control also added its own recipe. This pass measured the result across six routes and collapsed it.
+
+### What the measurement said
+
+Computed styles, six routes, 1440×900 (`docs/audits/AUDIT-v5.7-ui-system.md` has the table):
+
+- `.hud-btn` came in **four** variants — 26px/10px and 26px/11px, glass and ink.
+- A selected filter chip was ink; a selected layer chip was **orange**; a selected model chip was
+  ink again. The same "on" meant two different colours.
+- Micro-labels ran 10.5–12.5px with five different trackings (.10, .12, .14, .15, .16em).
+- Native `select`s were 8px rectangles sitting between 999px pills.
+- Focus was handled four ways, including `outline: none` on fields.
+
+### The one system (`css/consistency.css`, loaded last)
+
+One token block and five rules: **one selected state** (ink fill, cream text), **one hover** (orange
+outline, nothing moves), **one pill** in two sizes (32px, 26px), **one micro-label** (11px, .14em),
+**one focus ring** (2px orange, 3px off the edge).
+
+### Beyond the controls
+
+- **The model toolbar is one bar.** Twelve loose pills in two ragged rows floated over the hardware
+  on every model page, covering the machine. They are one glass trough now, hugging their content
+  and centred, with the status badge moved to the top of the frame. Same geometry in the lecture
+  sidebar, the heritage teaser, the Lab and both compare slots.
+- **The language switch is a two-cell control.** The 24px knob in a 74px pill left "EN" half on and
+  half off the dark knob; and in Arabic the knob crossed to the wrong cell. Both fixed.
+- **The phone menu is opaque.** 97% cream still let the hero headline read through it.
+- **The heritage teaser stops shouting.** Its part callouts collided with each other, with the model
+  and with the card edge; the teaser shows the machine, the model page shows the parts.
+- **Story mode loses its state glyphs.** "Narrate ●/○" and "Follow part ●/Whole model ○" said the
+  state twice; the ink fill says it once, on every page.
+- **The masthead stops being a window.** 78% opaque cream turned a scrolling photograph into a grey
+  slab with a visible corner wherever the backdrop blur was unavailable. 94%.
+- **Two strings that fell through Arabic** — the home stats line and the "stories finished" note were
+  built with numbers in them and missed the exact-match dictionary; they have dynamic patterns now,
+  and `Robotics Collection →` has an entry at all.
+
+### Checks
+Screenshot pass at 1440×900 and 390×844 over `#/`, `#/lectures`, `#/lecture/1`, `#/heritage`, `#/lab`,
+`#about`, story mode and Arabic mode: no console errors, no 4xx, no overflow. Space Wing suites
+unchanged: 15/15, 10/10, 14/14.
+
+### Still open
+1. Part chips keep their data casing (`Six systems` beside `STRUCTURE`); normalising it would rewrite
+   36 models' part names.
+2. `.btn` keeps two sizes on purpose — 50px for a page's primary action, 32px inside a panel.
+3. Arabic covers the chrome, not the long-form lecture prose.
+
+---
+
+## v5.6 — 2026-11-17 — "The Space Wing is one site, and the hardware is on screen"
+
+The request: **"the ui ux consistency really bad, the space part of the site is really messy and not
+organized, the other space 3d models aren't present."** Both halves were true, and one bug was
+doing most of the damage.
+
+### The mess was one stray closing tag
+
+The astronaut on the Space Memory hub was written as `  </section></div>` — an extra `</section>`
+that closed `#memory` a few hundred lines early. Everything after it in that block, the four
+01 Story / 02 Archive / 03 Check / 04 Read cards and their two wrappers, was then re-parented
+into `#ee-main` as a **sibling of every page section**. Since `#ee-main` carries a scroll
+translate, those cards rendered pinned to the top of the viewport on *every* route — over the
+masthead, over the globe, over the 3D stage. That is what "messy and not organized" was:
+not a taste problem, a broken document tree. It is `</div></div>` now, and a depth scan of the
+section structure is part of the checks.
+
+### The other spacecraft were always there — behind the mess
+
+All nine dossier models exist and render: the lunar module (Eagle and Intrepid), Surveyor, Viking,
+Sojourner, Spirit and Opportunity, Phoenix and InSight, NEAR Shoemaker and Dawn. Two things hid
+them:
+
+- the cards overlaying the stage on every dossier, and
+- a fixed camera distance of 6.3 units that framed a wide machine like Dawn as a thin line in an
+  empty stage.
+
+The viewer now measures each model's box against the field of view it is actually seen through
+and places the camera at the distance that fits it, so every dossier is composed the same way and
+nothing is cut off. Ground scenes also lost some of their blown-out exposure, which had turned the
+lunar module's white ascent stage into a flat blob.
+
+### Consistency, page by page
+
+- **One page frame.** Every section takes its first breath from `--wing-top` and its last from
+  `--wing-bottom`; the two Space Memory section titles that were 52px are back on the 44px
+  display size the rest of the wing uses.
+- **One card.** `--card-radius`, `--card-border` and `--card-surface` are shared, and the Games
+  cards now sit on the same surface as everything else instead of their own two-pixel neon frame.
+- **One eyebrow.** The world name, the section kickers and the card labels share tracking and size.
+- **Room at the bottom.** `#ee-main` ends in 64px of clearance so the fixed back-chip never sits
+  on the last row of a page.
+
+### Three layout bugs found while measuring
+
+1. **Phones had no menu.** The sound button was `position: absolute; right: 10px` under 600px,
+   directly on top of the 44px sections menu, and swallowed the tap. It now stands beside it.
+2. **The globe was sliced by the fold.** `.globe-stage` was a fixed 540px under 132px of copy, so
+   the bottom of the sphere fell off the screen. It is sized from the height left over.
+3. **The machine stage pushed its own caption off screen.** `.mis-stage` was a full `100svh` *below*
+   the masthead, so the title, subtitle and Read-about-it button sat 64px past the bottom edge.
+   It is `calc(100svh - 64px)` now.
+
+Also: a dossier (`#devices/<id>`) now keeps **Explore** lit in the masthead instead of showing no
+active tab, and two machines that share a landing site (Surveyor and Intrepid) get label offsets
+that clear each other instead of merely overlapping less.
+
+### Checks
+- `page.test.cjs` 15/15 (five new: shared page frame, one title size, the phone masthead, the
+  dossier tab, and both stages fitting the fold), `worlds-assets.test.cjs` 10/10,
+  `planets-runtime.test.cjs` 14/14.
+- Screenshot pass at 1440×900 and 390×844 over all nine routes: no horizontal overflow, no
+  element left outside its section, every dossier photographed on its own world.
+
+### Still open
+1. `assets/mascot/mascot-*.png` and `assets/audio/manifest.json` do not exist; the page falls back
+   to the browser's speech voice and no cut-out astronaut is drawn. Both are optional assets.
+2. Two stale `rel=preload` hints in the globe bundle (`moon-dem.png`, `moon-lroc-color.jpg`).
+3. The explorer's pin labels still collide on a narrow phone when three machines share a face.
+
+---
+
+## v5.5 — 2026-11-17 — "The worlds look like the worlds"
+
+The request: **"the worlds look disgusting, not even close to real things, search for 3d models
+online and use them."**
+
+It was fair. v5.4 did not photograph Jupiter, Vesta and Ceres, it **drew** them: the belts were
+sine curves wrapped round a table of latitudes, the craters were a seeded random scatter of
+radial gradients, and Rheasilvia was a circle of darkening at the south pole. No amount of tuning
+that gets near a real photograph, because none of it is one.
+
+### The drawing code is gone
+
+`js/planets-extra.js` no longer contains a single painter — no band table, no seeded scatter, no
+`paint(w, h)`. A world is now a file plus the turn it opens on (the asteroid belt's no-WebGL
+fallback still draws its two rocks as silhouettes — objects in a scene, not a world's surface):
+
+| World | Map | Relief |
+|---|---|---|
+| The Moon | `textures/moon-lro-color.jpg` (replaced in place) | the bundle's own LOLA bump |
+| Mars | `textures/mars-globe.jpg` (replaced in place) | — |
+| Jupiter | `textures/worlds/jupiter.jpg` | — |
+| Vesta | `textures/worlds/vesta.jpg` | `worlds/vesta-normal.png` |
+| Ceres | `textures/worlds/ceres.jpg` | `worlds/ceres-normal.png` |
+
+- **Real Jupiter.** Cassini and Hubble OPAL imagery (the Great Red Spot, the festoons along the
+  equator, the white ovals south of it) instead of a colour table.
+- **Real Vesta.** Dawn's framing camera: the Rheasilvia basin and the troughs that ring the
+  equator are where they are because the spacecraft flew over them.
+- **Real Ceres.** Dawn's albedo, stretched out of the noise, times shaded relief from Dawn's own
+  DTM. Occator's bright salt lands at 19.8°N, 120.7°W — because that is where it is.
+- **Real relief.** Where a mission mapped the ground in 3D, the DTM's normals are worn as a
+  **normal map**, so the globe's own light catches the crater walls instead of sliding over a
+  decal. This is what turns a photograph of the Moon into a world with mountains on it.
+- **The Moon and Mars too.** Both kept their photographs but not their files. The Moon's globe
+  map was washed out and banded where it had been resampled; Mars' read purple and flat. Both are
+  rebuilt from the same mission mosaics, tone-matched to the globe's key light, and **replaced in
+  place** — the two files `js/globe-viewer.js` loads by name (`textures/moon-lro-color.jpg`,
+  `textures/mars-globe.jpg`) — so the 3D globe picks them up without a line of new code and
+  without a fifth patch to a build artefact.
+- **One table, one truth.** `js/explore.js` names the same files in `MAP_FILES`, so the flat
+  canvas fallback (no WebGL) draws the same world the 3D globe does. The `SolvixPlanets.sample()`
+  painter bridge is removed with the painters.
+
+### Credits
+
+`space/README.md` now carries a **Where the maps come from** table: NASA/GSFC/ASU (LRO), NASA/JPL/
+USGS (MOLA, Viking), Cassini (NASA/JPL/SSI) and Hubble OPAL via Askaniy Anpilogov (**CC BY-3.0**),
+and Dawn (NASA/JPL-Caltech/UCLA/MPS/DLR/IDA, USGS Astrogeology) with the PDS citation the USGS
+asks for. The limb maps come from the Celestia Content project (GPL-2.0-or-later over public-domain
+NASA data). Nothing in `textures/worlds/` is invented.
+
+### Checked
+
+- Every map is 2:1, 2048×1024, and measurably a photograph rather than a flat fill.
+- `js/planets-extra.js` and `js/explore.js` parse; every `<script>` block in `index.html` still
+  parses as one unit; no `paint(`/`sample(` painter path is left.
+- The six tabs, the pins, the encounter card and the dossiers are untouched by this change.
+
+---
+
 ## v5.4 — 2026-11-18 — "More worlds"
 
 The request: **"Explore by Worlds … we need to add more planets and astronomical worlds."**

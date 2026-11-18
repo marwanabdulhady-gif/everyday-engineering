@@ -455,7 +455,7 @@ export class StoryController {
     this.narrate = !this.narrate;
     const b = this.$('#story-narrate');
     b.setAttribute('aria-pressed', String(this.narrate));
-    b.textContent = this.narrate ? 'Narrate ●' : 'Narrate ○';
+    b.textContent = 'Narrate';
     if (this.narrate) this.speak();
     else this.cancelNarration();
   }
@@ -486,7 +486,7 @@ export class StoryController {
     this.follow = !this.follow;
     const b = this.$('#story-follow');
     b.setAttribute('aria-pressed', String(this.follow));
-    b.textContent = this.follow ? 'Follow part ●' : 'Whole model ○';
+    b.textContent = this.follow ? 'Follow part' : 'Whole model';
     if (this.scene) {
       const id = this.beatFraming(this.beat);
       const part = this.scene.api.parts().find((p) => p.id === id);
