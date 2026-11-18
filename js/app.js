@@ -505,8 +505,8 @@ function renderLecture(n) {
         <div class="story-top">
           <span class="story-count" id="story-count">Beat 01</span>
           <div class="story-tools">
-            <button class="story-play" id="story-follow" aria-pressed="true" title="Camera follows the part (F)">Follow part ●</button>
-            <button class="story-play" id="story-narrate" aria-pressed="false" title="Read the beat aloud (N)">Narrate ○</button>
+            <button class="story-play" id="story-follow" aria-pressed="true" title="Camera follows the part (F)">Follow part</button>
+            <button class="story-play" id="story-narrate" aria-pressed="false" title="Read the beat aloud (N)">Narrate</button>
             <button class="story-play speed" id="story-speed" title="Playback speed">1×</button>
             <button class="story-play" id="story-play" aria-pressed="false" title="Autoplay (P)">Play ▸</button>
             <button class="story-play" id="story-explore" title="Back to the model">Explore ⤢</button>
@@ -1149,6 +1149,9 @@ ${referencePlates()}
 
   mountModel($('#heritage-hero-model'), 101, { hotspots: false, hud: {
     tooltip: true, leader: false, views: true, tour: false, xray: false,
+    /* No labels on the teaser: at 500px wide the callouts overlap each other
+       and the model. They are on, in full, one click away on the model page. */
+    labels: false,
     pause: true, snapshot: false, fullscreen: false, compact: false
   } });
   setupReveal();

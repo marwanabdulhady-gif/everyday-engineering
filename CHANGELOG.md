@@ -6,6 +6,62 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v5.7 — 2026-11-17 — "One system for every control"
+
+The request: **"Continue on improving ui ux consistency of every single part in the site."**
+
+The site had a design system and an upgrade layer stacked on top of it, and every pass that added a
+control also added its own recipe. This pass measured the result across six routes and collapsed it.
+
+### What the measurement said
+
+Computed styles, six routes, 1440×900 (`docs/audits/AUDIT-v5.7-ui-system.md` has the table):
+
+- `.hud-btn` came in **four** variants — 26px/10px and 26px/11px, glass and ink.
+- A selected filter chip was ink; a selected layer chip was **orange**; a selected model chip was
+  ink again. The same "on" meant two different colours.
+- Micro-labels ran 10.5–12.5px with five different trackings (.10, .12, .14, .15, .16em).
+- Native `select`s were 8px rectangles sitting between 999px pills.
+- Focus was handled four ways, including `outline: none` on fields.
+
+### The one system (`css/consistency.css`, loaded last)
+
+One token block and five rules: **one selected state** (ink fill, cream text), **one hover** (orange
+outline, nothing moves), **one pill** in two sizes (32px, 26px), **one micro-label** (11px, .14em),
+**one focus ring** (2px orange, 3px off the edge).
+
+### Beyond the controls
+
+- **The model toolbar is one bar.** Twelve loose pills in two ragged rows floated over the hardware
+  on every model page, covering the machine. They are one glass trough now, hugging their content
+  and centred, with the status badge moved to the top of the frame. Same geometry in the lecture
+  sidebar, the heritage teaser, the Lab and both compare slots.
+- **The language switch is a two-cell control.** The 24px knob in a 74px pill left "EN" half on and
+  half off the dark knob; and in Arabic the knob crossed to the wrong cell. Both fixed.
+- **The phone menu is opaque.** 97% cream still let the hero headline read through it.
+- **The heritage teaser stops shouting.** Its part callouts collided with each other, with the model
+  and with the card edge; the teaser shows the machine, the model page shows the parts.
+- **Story mode loses its state glyphs.** "Narrate ●/○" and "Follow part ●/Whole model ○" said the
+  state twice; the ink fill says it once, on every page.
+- **The masthead stops being a window.** 78% opaque cream turned a scrolling photograph into a grey
+  slab with a visible corner wherever the backdrop blur was unavailable. 94%.
+- **Two strings that fell through Arabic** — the home stats line and the "stories finished" note were
+  built with numbers in them and missed the exact-match dictionary; they have dynamic patterns now,
+  and `Robotics Collection →` has an entry at all.
+
+### Checks
+Screenshot pass at 1440×900 and 390×844 over `#/`, `#/lectures`, `#/lecture/1`, `#/heritage`, `#/lab`,
+`#about`, story mode and Arabic mode: no console errors, no 4xx, no overflow. Space Wing suites
+unchanged: 15/15, 10/10, 14/14.
+
+### Still open
+1. Part chips keep their data casing (`Six systems` beside `STRUCTURE`); normalising it would rewrite
+   36 models' part names.
+2. `.btn` keeps two sizes on purpose — 50px for a page's primary action, 32px inside a panel.
+3. Arabic covers the chrome, not the long-form lecture prose.
+
+---
+
 ## v5.6 — 2026-11-17 — "The Space Wing is one site, and the hardware is on screen"
 
 The request: **"the ui ux consistency really bad, the space part of the site is really messy and not

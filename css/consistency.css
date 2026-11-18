@@ -1,0 +1,445 @@
+/* Everyday Engineering — the one system layer (v5.7)
+   ---------------------------------------------------------------------------
+   style.css built the design system; upgrades.css added to it, pass by pass.
+   That left the same *kind* of control drawn three different ways depending on
+   which page it landed on: a selected filter chip was ink, a selected layer chip
+   was orange, a selected model chip was ink again; the little uppercase labels
+   ran from 10.5px to 12.5px with five different letter-spacings; and the model
+   toolbar was twelve loose pills floating over the hardware.
+
+   This file is loaded last and does one job: make every control, label and
+   panel of the same rank look like the same thing.
+
+   Rules of the house:
+     · one selected state — ink fill, cream text, everywhere;
+     · one hover — orange outline, no movement;
+     · one pill — same radius, same border, two sizes (32px, 26px);
+     · one micro-label — 11px, .14em tracking, uppercase;
+     · one focus ring — 2px orange, 3px off the edge.
+   ------------------------------------------------------------------------- */
+
+:root {
+  /* control scale */
+  --ctl-h: 32px;          /* filter rows, layer rows */
+  --ctl-h-sm: 26px;       /* model toolbar, meta pills, tags */
+  --ctl-font: 13px;
+  --ctl-font-sm: 11px;
+  /* the micro-label */
+  --label-size: 11px;
+  --label-track: 0.14em;
+  --ring: 2px solid var(--orange);
+}
+
+/* ------------------------------------------------------------- focus ring */
+/* Every interactive thing answers the keyboard the same way. Chrome's default
+   ring disappears against the cream paper, and three components had invented
+   their own; this is the one they all use now. */
+a:focus-visible,
+button:focus-visible,
+[role='button']:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: var(--ring);
+  outline-offset: 3px;
+}
+/* fields sit inside a bordered pill of their own; the ring would double it */
+.search input:focus-visible,
+.parts-filter:focus-visible {
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------------ pills */
+/* One recipe … */
+.chip,
+.chips button,
+.hud-btn,
+.model-card .canvas .tool,
+.beat-play,
+.live-tag,
+.lec-hero .meta .pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 0.16s var(--ease), border-color 0.16s var(--ease),
+              background 0.16s var(--ease);
+}
+
+/* … three sizes. */
+.chip,
+.chips button {
+  min-height: var(--ctl-h);
+  font-size: var(--ctl-font);
+  padding: 0 15px;
+}
+.hud-btn,
+.model-card .canvas .tool {
+  min-height: var(--ctl-h-sm);
+  font-size: var(--ctl-font-sm);
+  padding: 0 11px;
+  background: var(--glass);
+  letter-spacing: 0.01em;
+}
+.beat-play,
+.live-tag,
+.lec-hero .meta .pill {
+  min-height: var(--ctl-h-sm);
+  font-size: var(--ctl-font-sm);
+  padding: 0 11px;
+}
+
+/* … one hover: outline goes orange, nothing moves. */
+/* the compact HUD (a narrow sidebar) used to drop to 10px: one size, less
+   padding, so the row still fits */
+.hud-layer.compact .hud-btn {
+  font-size: var(--ctl-font-sm);
+  padding: 0 9px;
+}
+
+.chip:hover,
+.chips button:hover,
+.hud-btn:hover,
+.model-card .canvas .tool:hover,
+.beat-play:hover,
+.live-tag:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+  transform: none;
+}
+
+/* … and one selected state, whichever page it is on. */
+.chip[aria-pressed='true'],
+.chips button[aria-pressed='true'],
+.hud-btn[aria-pressed='true'],
+.model-card .canvas .tool[aria-pressed='true'],
+.hud-btn.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--cream);
+}
+.chip[aria-pressed='true']:hover,
+.chips button[aria-pressed='true']:hover,
+.hud-btn[aria-pressed='true']:hover,
+.hud-btn.on:hover {
+  border-color: var(--ink);
+  color: var(--cream);
+}
+
+/* Story mode's own toolbar joins the family: same pill, and "on" means the
+   same thing it means everywhere else — ink. */
+.story-play,
+.story-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ctl-h-sm);
+  min-width: 0;
+  padding: 0 12px;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: var(--ctl-font-sm);
+  letter-spacing: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 254, 248, 0.92);
+  color: var(--ink);
+  cursor: pointer;
+  transition: color 0.16s var(--ease), border-color 0.16s var(--ease),
+              background 0.16s var(--ease);
+}
+.story-play:hover,
+.story-close:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+  background: rgba(255, 254, 248, 0.92);
+}
+.story-play[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--cream);
+}
+.story-play[aria-pressed='true']:hover {
+  color: var(--cream);
+  border-color: var(--ink);
+}
+
+/* The lab's layer chips used to turn orange when pressed while the lecture
+   filters turned ink; the pressed colour is the same ink now, so the orange
+   stays where it belongs: as the accent and the hover. */
+.chips button[aria-pressed='true'] .n,
+.chips button .n {
+  color: inherit;
+  opacity: 0.6;
+}
+
+/* ----------------------------------------------------------------- fields */
+.search input,
+.parts-filter {
+  min-height: var(--ctl-h);
+  padding: 0 15px;
+  font-size: 13.5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.parts-filter {
+  width: 100%;
+  margin: 0 0 10px;
+}
+.search input:focus,
+.parts-filter:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(233, 107, 66, 0.13);
+  outline: none;
+}
+
+/* ------------------------------------------------------- the model toolbar */
+/* Twelve loose pills used to float over the hardware in two ragged rows. They
+   are one bar now: a glass trough at the foot of the stage, so the model has a
+   floor and the controls have a home. */
+.hud-tools {
+  /* A bar that hugs its buttons and centres itself, instead of stretching the
+     full width of whatever stage it lands in. */
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 20px);
+  bottom: 34px;
+  padding: 5px;
+  gap: 3px;
+  justify-content: center;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: rgba(255, 254, 248, 0.86);
+  -webkit-backdrop-filter: blur(10px) saturate(1.05);
+  backdrop-filter: blur(10px) saturate(1.05);
+  box-shadow: 0 8px 22px rgba(37, 50, 43, 0.12);
+}
+.hud-group {
+  gap: 3px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.hud-btn {
+  border-color: rgba(37, 50, 43, 0.12);
+  box-shadow: none;
+}
+:fullscreen .hud-tools {
+  bottom: 18px;
+  max-width: min(92vw, 780px);
+}
+/* Every stage puts its bar in the same place: centred, clear of the frame's
+   edge, never a content-sized bar overflowing its own corners. */
+.heritage-hero-art .hud-tools,
+.cmp-canvas .hud-tools,
+.lab-main .hud-tools {
+  bottom: 12px;
+}
+/* The teaser's part callouts are unreadable at card size — they collide with
+   each other, with the model and with the frame's edge — so the teaser shows
+   the machine, and the model page shows the parts. */
+.heritage-hero-art .hud-tag,
+.heritage-hero-art .hud-dot {
+  display: none;
+}
+/* …and the status badge moves out of the toolbar's way, to the top of the
+   frame where a status belongs. */
+.heritage-hero-art .live-tag {
+  top: 12px;
+  bottom: auto;
+}
+/* the story stage keeps its tools out of the caption's way */
+.story-stage .hud-tools {
+  left: auto;
+  right: 14px;
+  bottom: 46px;
+  transform: none;
+}
+
+/* ---------------------------------------------------------------- selects */
+/* Native selects were 8px rectangles among 999px pills. Same field, same pill,
+   with a chevron of our own so it still reads as a menu. */
+select,
+.compare-bar select {
+  min-height: var(--ctl-h);
+  padding: 0 34px 0 14px;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2325322b' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+html[dir='rtl'] select {
+  padding: 0 14px 0 34px;
+  background-position: left 13px center;
+}
+select:hover {
+  border-color: var(--orange);
+}
+.compare-bar .btn {
+  min-height: var(--ctl-h);
+  font-size: var(--ctl-font);
+  padding: 0 16px;
+}
+
+/* --------------------------------------------------------- language switch */
+/* Two cells, one knob each — it used to be a 24px knob in a 74px pill with the
+   two labels centred over the seam, which read as a rendering mistake. */
+.lang-switch {
+  width: 78px;
+  height: 32px;
+}
+.lang-knob {
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  height: calc(100% - 6px);
+  border-radius: 999px;
+}
+.lang-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 11.5px;
+}
+html[data-lang='ar'] .lang-switch .lang-knob {
+  transform: translateX(100%);
+}
+/* In Arabic the pill is laid out right-to-left, so the cells swap sides and the
+   knob has to travel the other way. */
+html[dir='rtl'] .lang-switch .lang-knob {
+  transform: translateX(100%);
+}
+html[dir='rtl'][data-lang='ar'] .lang-switch .lang-knob {
+  transform: none;
+}
+
+/* The "0/36" counter: the total is a footnote to the count, not a second
+   headline. */
+.hero-meta b small {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------- micro labels */
+/* Every small uppercase label in the product, on one setting. */
+.card .domain,
+.pick-card .k,
+.cite-grid .k,
+.pager a span,
+.live-tag,
+.model-card .canvas .badge,
+.lec-hero .meta {
+  font-size: var(--label-size);
+  letter-spacing: var(--label-track);
+  text-transform: uppercase;
+}
+.lec-hero .meta {
+  gap: 12px;
+}
+.lec-hero .meta .pill {
+  letter-spacing: 0.06em;
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+}
+
+/* ------------------------------------------------------- the phone panel */
+/* The disclosure panel is 97% cream, which still showed the hero's headline
+   through the menu. Opaque, with the corners of the bar it hangs from. */
+@media (max-width: 900px) {
+  .masthead nav {
+    background: var(--cream);
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 26px 48px -22px rgba(37, 50, 43, 0.55);
+  }
+  .masthead[data-nav-open='true'] nav {
+    padding-top: 8px;
+  }
+  .masthead nav a,
+  .masthead nav a:not(.cta) {
+    border-bottom-color: var(--line-soft);
+  }
+}
+
+/* Story mode on a phone: the beat chips wrap into two rows and land on top of
+   the callout card, and the model tools land on top of the chips. One row of
+   chips that scrolls sideways instead, and the secondary tools step aside. */
+.story-bars button {
+  min-height: var(--ctl-h-sm);
+  padding: 0 11px;
+  font-size: var(--ctl-font-sm);
+}
+@media (max-width: 760px) {
+  .story-bars {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .story-bars::-webkit-scrollbar {
+    display: none;
+  }
+  .story-bars button {
+    flex: 0 0 auto;
+  }
+  .story-stage .hud-tools {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------ decoration */
+/* The hero diagram's two captions are inside an aria-hidden block: they name
+   what the rings mean, they are not links. Both are muted now, so neither one
+   wears the accent colour that means "this goes somewhere". */
+.hero-art .label-a,
+.hero-art .label-b {
+  font-size: var(--label-size);
+  letter-spacing: var(--label-track);
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------ the masthead */
+/* Frosted glass only where the browser really frosted it. Without a backdrop
+   filter the 78% bar let whatever photograph sat behind it bleed through as a
+   grey slab, so the fallback bar is nearly solid. */
+.masthead {
+  /* Was 78% opaque with a blur behind it. Where the blur is unavailable — and
+     in every screenshot this pass took — a photograph scrolling underneath
+     showed through the bar as a grey slab with a visible corner. 94% still
+     reads as glass and never shows the page through it. */
+  background: rgba(246, 245, 236, 0.94);
+}
+
+/* ------------------------------------------------------------- footnotes */
+/* The live-model tag sits on a canvas, so it gets the shadow the other pills
+   on paper do not need. */
+.live-tag {
+  box-shadow: var(--shadow-sm);
+}
