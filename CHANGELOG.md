@@ -6,6 +6,96 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v5.8 — 2026-11-17 — "The Space Wing joins the control system"
+
+The request: **"Continue on improving ui ux consistency of every single part in the site especially the
+space part, open pr."**
+
+v5.7 gave the main site one control vocabulary. The Space Wing, which lives in its own document with
+its own stylesheet, kept the vocabulary it had grown — and it had grown a different word for every
+idea. This pass measured the wing the same way, then made it read from the same dictionary.
+`docs/audits/AUDIT-v5.8-space-wing-system.md` has the full table.
+
+### What the measurement said
+
+Computed styles, ten routes, 1440×900:
+
+- Buttons came in **55px, 48px, 44px and 39px**, all with the same job.
+- Three tab strips: the nav's 14px-radius box, a 999px world strip, and Space Memory's own 16px box —
+  and three different ways of drawing "selected" (a translucent wash with a ring, a 30% blue wash,
+  and a Tailwind `bg-nasa-blue` class rewritten from JavaScript).
+- Micro-labels ran **9.5, 10, 10.5 and 11px** with trackings from `.02em` to `.22em`.
+- Page titles came in two sizes with **opposite** letter-spacing (+.44px on Explore, −.44px on the
+  Quiz) and one in Bangers, a comic face, on a page whose controls were all Michroma.
+
+### The wing's half of the system (`<style id="ee-wing-consistency">`)
+
+Not a new idea — the main site's rules in the wing's colours:
+
+- **One pill** in three sizes: 48px page action, 40px control, 32px chip; 999px radius, one border.
+- **One row** at 12px radius for answers, map tags and sensor labels; **one card** at 18px.
+- **One selected state**: the accent fill with the ink flipped out of it — nav tab, world tab, world
+  switch, puzzle segments and chips all draw it the same way.
+- **One hover**: outline and glow, never movement (`.sm-btn`, chips and the back link stopped lifting).
+- **One micro-label**: 11px mono, `.14em` — eyebrows, rail captions, map tags, telemetry, the
+  breadcrumb and the menu's collection labels.
+- **One page title**: Michroma, `clamp(26px, 3.2vw, 40px)`, no tracking, on every page.
+- **One focus ring**: 2px accent, 3px off the edge, on everything focusable.
+
+### The wing's own defects, found while measuring
+
+1. **The floating back chip was sitting on the pages.** On Journey it covered a chapter heading; on
+   Artifacts a page's own back pill sat beside it in the same corner. Above the menu breakpoint the
+   breadcrumb beside the mark is the link to the parent site now and the chip stands down; below it
+   the crumb is hidden with the nav, so the script moves the chip into the bar as one 40px round
+   button. One way back at a time, and nothing floats over content.
+2. **Page actions were half-cut at the fold.** The end-of-page row is centred now (`.sm-actions-end`,
+   replacing an inline `justify-content: space-between`) and `#ee-main` ends in 96px of clearance, so
+   neither fixed corner can land on the last row.
+3. **Space Memory's world switch did nothing.** Its three buttons had been mangled into
+   `data-sm-world="'moon')"` by an earlier splice — no handler at all — so "Mars" and "Deep Space"
+   were inert. They call `switchWorld()` again, and `switchWorld` toggles a class instead of
+   rewriting `className` with Tailwind utilities.
+4. **Three CTAs pointed at a route that does not exist.** "Explore by worlds", "Explore the worlds →"
+   and the hub's Archive card all linked `#explore`; the section is `#worlds`.
+5. **The quiz was the last page outside the system.** Answer rows were Tailwind defaults and their
+   right/wrong states were utility colours swapped from JavaScript. They are `.quiz-opt` rows with
+   `.is-ok` / `.is-bad` / `.is-dim`, the same semantic green and red as the rest of the wing, and the
+   feedback line, "Next question" and "Try again" are pills.
+6. **Journey's chapter headings outshouted the page.** Set in the UI face at 48px — louder than any
+   page title on the wing — they are 32px Michroma now, one step below the page title, with the
+   chapter number in the same chip the rest of the site uses.
+7. **The Games menu was top-heavy and left-aligned** against cards that were themselves centred.
+   Centred, vertically composed, and its card titles come down from 34px to 24px so the page has one
+   loudest thing instead of two.
+8. **The comic keeps Bangers where the comedy is** — the frames and the "coming soon" panels — and
+   stops using it for the page title.
+
+### On phones
+
+- The three tab strips scroll sideways instead of wrapping their labels onto two lines.
+- The hero's three actions stack as one full-width column instead of a ragged 2 + 1.
+- The open menu's current page carries the same solid fill it carries in the strip; with the sliding
+  ink hidden, its dark text had been sitting on a dark wash.
+
+### Checks
+
+Screenshot pass at 1440×900 and 390×844 over `#home`, `#memory`, `#journey`, `#memory-worlds`
+(both Moon and Mars), `#worlds`, `#mission`, `#devices/eagle`, `#game`, `#quiz` (idle and answered),
+`#comic` and the phone menu: no console errors, no layout overflow, no fixed control on top of
+another. Structure suite: **54/54** (`page.test.cjs`). The only requests that fail are the wing's
+own missing mascot PNGs and audio manifest — unchanged since v5.6.
+
+### Still open
+
+1. The puzzle and hangar boards keep some of their own Tailwind utilities inside the board itself;
+   their shells, buttons and segments are on the system now, the play surfaces are next.
+2. The worlds globe's map tags can sit flush with the screen edge on a 390px phone when a point is
+   near the limb of the sphere.
+3. Part chips keep their data casing on the main site (`Six systems` beside `STRUCTURE`).
+
+---
+
 ## v5.7 — 2026-11-17 — "One system for every control"
 
 The request: **"Continue on improving ui ux consistency of every single part in the site."**

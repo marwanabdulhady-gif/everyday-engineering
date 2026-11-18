@@ -243,18 +243,20 @@
     /* ---------- WORLD MAP (Space Memory's own, beside SOLVIX's globe) ---------- */
     function mountWorlds() {
       const $ = id => document.getElementById(id);
-      const BTN = 'px-4 sm:px-6 py-2.5 rounded-full font-nasa font-bold text-sm tracking-wide transition-all duration-300';
+      /* One selected state, as everywhere else in the wing: the accent fill
+         with the ink flipped out of it. The world's own colour lives on the
+         status dot, which reports state rather than inviting a press. */
       const WORLDS = {
-        moon: { text: 'CURRENT TARGET: LUNAR SURFACE', dot: 'bg-slate-300', on: 'bg-nasa-blue', ground: '#334155', crater: '#1e293b' },
-        mars: { text: 'CURRENT TARGET: MARS DESERT TERRAIN', dot: 'bg-nasa-red animate-pulse', on: 'bg-nasa-red', ground: '#9A3412', crater: '#7C2D12' },
-        deep: { text: 'CURRENT TARGET: DEEP SPACE', dot: 'bg-violet-400 animate-pulse', on: 'bg-violet-600' }
+        moon: { text: 'CURRENT TARGET: LUNAR SURFACE', dot: 'bg-slate-300', ground: '#334155', crater: '#1e293b' },
+        mars: { text: 'CURRENT TARGET: MARS DESERT TERRAIN', dot: 'bg-nasa-red animate-pulse', ground: '#9A3412', crater: '#7C2D12' },
+        deep: { text: 'CURRENT TARGET: DEEP SPACE', dot: 'bg-violet-400 animate-pulse' }
       };
       const DEEP_BG = 'radial-gradient(ellipse at 25% 30%,#4c1d9555,transparent 55%),radial-gradient(ellipse at 80% 70%,#0b3d9166,transparent 55%),#020514';
       window.switchWorld = function (w) {
         for (const k in WORLDS) {
           const on = k === w, K = k[0].toUpperCase() + k.slice(1), o = $(k + 'Objects');
           const b = $('btn' + K);
-          if (b) b.className = BTN + (on ? ' ' + WORLDS[k].on + ' text-white shadow-lg' : ' text-gray-400 hover:text-white');
+          if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
           if (o) { o.classList.toggle('opacity-0', !on); o.classList.toggle('pointer-events-none', !on); }
         }
         const c = WORLDS[w], space = w === 'deep';
@@ -365,8 +367,9 @@
         const box = $('quizOptions'); box.innerHTML = '';
         q.o.forEach((o, i) => {
           const b = document.createElement('button');
-          b.className = 'w-full p-4 rounded-xl bg-slate-900/80 hover:bg-nasa-blue/20 border border-slate-700 hover:border-nasa-blue text-left transition-all text-sm font-medium flex items-center justify-between group';
-          b.innerHTML = `<span>${o}</span><i class="fa-regular fa-circle text-gray-500 group-hover:text-nasa-lightBlue"></i>`;
+          b.type = 'button';
+          b.className = 'quiz-opt';
+          b.innerHTML = `<span>${o}</span><i class="fa-regular fa-circle quiz-opt-mark" aria-hidden="true"></i>`;
           b.onclick = () => check(b, i === q.a);
           box.appendChild(b);
         });
@@ -382,21 +385,27 @@
         if (answered) return; answered = true;
         const kids = [...$('quizOptions').children];
         const fb = $('quizFeedback'), q = QS[cur];
-        kids.forEach(b => { b.disabled = true; b.classList.add('opacity-50'); });
+        kids.forEach(b => { b.disabled = true; b.classList.add('is-dim'); });
         if (ok) {
           score++;
-          btn.classList.remove('opacity-50', 'bg-slate-900/80', 'border-slate-700');
-          btn.classList.add('bg-emerald-500/20', 'border-emerald-500', 'text-emerald-300');
-          fb.className = 'p-4 rounded-xl text-sm font-mono text-center bg-emerald-500/20 border border-emerald-500 text-emerald-300';
+          btn.classList.remove('is-dim');
+          btn.classList.add('is-ok');
+          btn.querySelector('.quiz-opt-mark').className = 'fa-solid fa-circle-check quiz-opt-mark';
+          fb.className = 'quiz-fb is-ok';
           fb.innerHTML = '<i class="fa-solid fa-circle-check mr-2"></i><b>CORRECT!</b> Great job, Explorer.';
         } else {
           wrong++; wrongQs.push(q);
-          btn.classList.remove('opacity-50', 'bg-slate-900/80', 'border-slate-700');
-          btn.classList.add('bg-nasa-red/20', 'border-nasa-red', 'text-nasa-red');
+          btn.classList.remove('is-dim');
+          btn.classList.add('is-bad');
+          btn.querySelector('.quiz-opt-mark').className = 'fa-solid fa-circle-xmark quiz-opt-mark';
           kids.forEach((b, i) => {
-            if (i === q.a) { b.classList.remove('opacity-50', 'bg-slate-900/80', 'border-slate-700'); b.classList.add('bg-emerald-500/10', 'border-emerald-500/60', 'text-emerald-300'); }
+            if (i === q.a) {
+              b.classList.remove('is-dim');
+              b.classList.add('is-ok');
+              b.querySelector('.quiz-opt-mark').className = 'fa-solid fa-circle-check quiz-opt-mark';
+            }
           });
-          fb.className = 'p-4 rounded-xl text-sm font-mono text-center bg-nasa-red/20 border border-nasa-red text-nasa-red';
+          fb.className = 'quiz-fb is-bad';
           fb.innerHTML = `<i class="fa-solid fa-circle-xmark mr-2"></i><b>INCORRECT.</b> ${q.h}`;
         }
         $('quizScore').textContent = score;
