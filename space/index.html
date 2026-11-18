@@ -5310,6 +5310,37 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             if (SM_ROUTES[boot]) showMerged(SM_ROUTES[boot]);
         });
 </script>
+    <!-- Space Wing integration · Everyday Engineering, v5.1.
+         A persistent way back. The wing's own nav only walks its own pages, so
+         without this the site is a dead end. It floats bottom-left, clear of the
+         AI buttons parked bottom-right, and stays out of the header's ink-marker
+         maths (which measures #nav a.on). -->
+    <a class="ee-back" href="../" title="Everyday Engineering — back to the main site">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+            <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Everyday Engineering</span>
+    </a>
+    <style>
+        .ee-back {
+            position: fixed; left: 18px; bottom: 20px; z-index: 902;
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 14px 10px 11px; border-radius: 999px;
+            font: 600 12px/1 var(--font-ui); letter-spacing: .04em;
+            color: var(--tx); background: var(--panel);
+            border: 1px solid rgba(127, 216, 255, 0.38);
+            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+            text-decoration: none; box-shadow: 0 10px 26px rgba(2, 6, 15, 0.5);
+            transition: color .18s ease, border-color .18s ease, transform .18s ease;
+        }
+        .ee-back:hover { color: #fff; border-color: var(--cy); transform: translateY(-1px); }
+        .ee-back:focus-visible { outline: 2px solid var(--cy); outline-offset: 3px; }
+        .ee-back svg { flex: 0 0 auto; }
+        @media (max-width: 560px) {
+            .ee-back { font-size: 11px; padding: 9px 12px 9px 9px; left: 12px; bottom: 14px; }
+        }
+    </style>
 </body>
 
 </html>

@@ -770,3 +770,100 @@ html[dir='rtl'] .hero-meta > div { text-align: right; }
 @media (max-width: 900px) {
   .space-teaser .space-art { aspect-ratio: 16 / 10; }
 }
+
+/* ------------------------------------------------------------------------
+   v5.1 · Masthead navigation
+   The bar carried seven items with no mobile affordance at all: below 660px
+   every link but the CTA was display:none, so a phone had no navigation.
+   This replaces that with a disclosure menu, marks the current page, and
+   makes the whole bar RTL-correct with logical properties.
+   ------------------------------------------------------------------------ */
+
+/* current page — the same orange rule the hover state uses, held steady */
+.masthead nav a.is-current { color: var(--ink); border-color: var(--orange); }
+.masthead nav a.is-current.cta { border-color: var(--ink); }
+
+/* anchor targets must clear the sticky bar (it is 66px tall) */
+#lectures, #about { scroll-margin-top: 84px; }
+
+/* the disclosure button only exists below the breakpoint */
+.nav-toggle { display: none; }
+
+/* logical margin so the nav sits right in LTR and left in RTL */
+.masthead nav { margin-inline-start: auto; }
+
+@media (max-width: 1040px) {
+  .masthead .wrap { gap: 18px; }
+  .masthead nav { gap: 16px; }
+  .masthead nav a { font-size: 14px; }
+}
+
+@media (max-width: 900px) {
+  .masthead .wrap { height: 60px; gap: 12px; }
+  #lectures, #about { scroll-margin-top: 76px; }
+
+  .nav-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-inline-start: auto;
+    width: 42px; height: 42px; flex: 0 0 auto; padding: 0;
+    border: 1px solid var(--line); border-radius: 11px;
+    background: rgba(255, 255, 255, 0.55); color: var(--ink); cursor: pointer;
+    transition: border-color 0.18s var(--ease), background 0.18s var(--ease);
+  }
+  .nav-toggle:hover { border-color: var(--orange); background: rgba(233, 107, 66, 0.08); }
+  .nav-toggle-icon { position: relative; display: block; width: 18px; height: 12px; }
+  .nav-toggle-icon > span {
+    position: absolute; left: 0; width: 100%; height: 1.8px; border-radius: 2px;
+    background: currentColor;
+    transition: top 0.22s var(--ease), transform 0.22s var(--ease), opacity 0.16s var(--ease);
+  }
+  .nav-toggle-icon > span:nth-child(1) { top: 0; }
+  .nav-toggle-icon > span:nth-child(2) { top: 5px; }
+  .nav-toggle-icon > span:nth-child(3) { top: 10px; }
+  .masthead[data-nav-open='true'] .nav-toggle-icon > span:nth-child(1) { top: 5px; transform: rotate(45deg); }
+  .masthead[data-nav-open='true'] .nav-toggle-icon > span:nth-child(2) { opacity: 0; }
+  .masthead[data-nav-open='true'] .nav-toggle-icon > span:nth-child(3) { top: 5px; transform: rotate(-45deg); }
+
+  /* the bar becomes a panel under the masthead */
+  .masthead nav {
+    position: absolute; top: 100%; left: 0; right: 0;
+    display: none; flex-direction: column; align-items: stretch;
+    gap: 0; margin: 0; padding: 4px 18px 16px;
+    background: rgba(246, 245, 236, 0.97);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    backdrop-filter: blur(14px) saturate(1.1);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 20px 44px -18px rgba(37, 50, 43, 0.45);
+    max-height: calc(100vh - 60px);
+    max-height: calc(100dvh - 60px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .masthead[data-nav-open='true'] nav { display: flex; }
+
+  .masthead nav a,
+  .masthead nav a:not(.cta) {
+    display: block; width: 100%; box-sizing: border-box;
+    padding: 13px 2px; font-size: 16px; border-radius: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .masthead nav a:hover,
+  .masthead nav a.is-current { border-bottom-color: var(--orange); border-bottom-width: 1px; }
+  .masthead nav #lang-toggle { align-self: flex-start; margin: 14px 0 0; }
+  .masthead nav a.cta {
+    margin-top: 14px; padding: 12px 16px; text-align: center;
+    justify-content: center; border: 1px solid var(--ink);
+  }
+}
+
+/* v5.1 · the footer's counts and links used five inline styles between them;
+   they are now two rules, and the links sit in a nav landmark so screen
+   readers can jump straight to them. */
+.foot-counts { margin: 0 0 10px; }
+.foot-links a {
+  color: var(--ink);
+  border-bottom: 1px solid var(--orange);
+  transition: color 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+.foot-links a:hover,
+.foot-links a:focus-visible { color: var(--orange); border-bottom-color: var(--ink); }

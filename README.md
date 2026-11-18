@@ -2,6 +2,8 @@
 
 **Seventy-four interactive 3D models in one static site — plus a Space Wing of thirteen spacecraft.** Thirty-six lectures about the engineered world you already live in — houses, water, power, networks, machines, roads and systems — plus a **Heritage Collection** of fourteen inventions from *1001 Inventions: Muslim Heritage in Our World*, a **Robotics Collection** of twenty-four lectures from TTC's *Robotics* course (Dr John Long), and the **Space Wing** (`space/`): SOLVIX and Space Memory merged into a second document that ships beside this one. Every record has a written story, an explorable 3D model, sliders, a cinematic story mode and a quiz.
 
+**v5.1 gives the site a navigation that works everywhere.** The masthead used to hide every link but the CTA below 660px — a phone had no menu at all. It now collapses at 900px into a disclosure menu (bar-to-X button, Escape closes, focus returns), every nav item marks the current page with `aria-current`, *Lectures*/*About* scroll instead of re-rendering the index, anchors clear the sticky bar, and the footer links became one rule inside a landmark. The Space Wing also gained a persistent **← Everyday Engineering** chip — until now it was a dead end. See `CHANGELOG.md`.
+
 **v5.0 opens the Space Wing.** A fourth nav entry, `Space ✳`, leaves this document for `space/` — the SOLVIX mission viewer and the Space Memory archive delivered as one app, untouched apart from the three path changes subfolder hosting needs (see below). Thirteen spacecraft in Draco-compressed glTF over ten planetary maps, nine narrated devices, eight talking machines on an artifact map, a launch-to-separation narrative, a fifteen-page flip-book comic and a five-question mission check, all on the same offline-first footing: no CDN, no build step, self-hosted fonts. The front page gained a fourth teaser panel, the masthead and footer a link, and the Arabic dictionary the strings for both. `space/README.md` documents the app itself.
 
 **v3.2 adds an Arabic toggle in the top masthead.** It switches the whole interface to RTL, persists the choice in `localStorage`, and translates the UI chrome, all 50 model titles, slider labels, part vocabulary, story headings, quiz prompts, 3D canvas callouts, page titles and the search snippet. Arabic uses the operating system's Arabic font stack — no external font or CDN. Long-form lecture prose and part descriptions deliberately remain the original English source text; Arabic story narration speaks a short Arabic caption instead.
@@ -79,6 +81,8 @@ view gains a fourth teaser panel with a poster from `space/assets/spaceship.webp
    stays inside the wing and every page survives a reload.
 3. The one hard-coded `href="/worlds"` became `href="#worlds"`.
 
+A fixed **← Everyday Engineering** chip floats bottom-left inside the wing, so the site is never a dead end: the wing's own nav only walks its own eight pages. It sits at `z-index: 902`, clear of the wing's AI buttons (900/901), and outside `#nav` so it cannot disturb the wing's ink marker.
+
 `space/README.md` is the delivery's own README — run notes, contents, and two known pre-existing
 gaps it documents: `assets/mascot/*` and `assets/audio/manifest.json` were never deployed on the
 original site and fail gracefully (craft preview hides, voice falls back to speech synthesis).
@@ -146,7 +150,7 @@ docs/                      guidebooks, audits, sync manifests, galleries, QA cap
 | Heritage sliders | `motion` runs the mechanism · `cutaway` opens it up · `Then → Now` crossfades in a modern descendant |
 | Story mode | `← →` beats · `1–9` jump · `Home`/`End` · `Space` next · `P` autoplay · `F` camera follow · `N` narration · `Esc` close |
 | Story tools | Follow part · Narrate · `1× / 1.5× / 2×` speed · Play/Pause · Explore · Close |
-| Masthead | `EN / ع` switch toggles Arabic RTL; the choice survives a reload |
+| Masthead | links mark the current page; below 900px the bar collapses into a menu button (`Esc` closes it) · `EN / ع` switch toggles Arabic RTL; the choice survives a reload |
 | Heritage catalog | search all 103 rows; 14 link to a model, the rest are a visible backlog |
 | The Lab | four featured models, all 36 loadable, plus a two-up comparison bench with linked cameras |
 

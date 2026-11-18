@@ -776,7 +776,8 @@ input[type='range']::-moz-range-thumb {
   .hero { padding: 50px 0 34px; }
   .hero-meta { grid-template-columns: 1fr 1fr; }
   .numbers { grid-template-columns: 1fr; }
-  .masthead nav a:not(.cta) { display: none; }
+  /* v5.1 · the old hide-everything rule lived here; the masthead now
+     collapses into a disclosure menu in css/upgrades.css instead. */
   .thinking { padding: 24px; }
   .pager a { min-width: 0; flex: 1; }
 }

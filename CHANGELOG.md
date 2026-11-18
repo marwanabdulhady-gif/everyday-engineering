@@ -6,6 +6,72 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v5.1 — 2026-11-18 — "Navigation and UI consistency"
+
+The request: **"improve the navigation and the ui ux consistency."**
+
+### The masthead, rebuilt
+
+- **There was no mobile navigation at all.** Below 660px one rule hid every link except the CTA
+  (`.masthead nav a:not(.cta) { display: none }`), so a phone offered *Start with 01* and nothing
+  else — no Heritage, no Robotics, no Space Wing, no Lab, no About. The rule is gone; the bar now
+  collapses at **900px** into a disclosure menu: a 42px button with a bar-to-X icon, a panel under
+  the sticky bar (`100dvh` cap, own scroll, `overscroll-behavior: contain`), and a real open/closed
+  contract — `aria-expanded`, `aria-controls`, `aria-label` that flips between *Menu* and *Close
+  menu*, Escape to close with focus returned to the button, any link press closes it, crossing back
+  above 900px resets it, and the label is bilingual.
+- **The current page is now marked.** Every nav item carries `data-nav`, the router sets
+  `aria-current="page"` plus `.is-current` (the same orange rule the hover state uses), and the
+  mapping follows the collection: lectures 101–114 mark *Heritage*, 201–224 mark *Robotics*,
+  1–36 mark *Lectures*, and the index marks *Lectures* too.
+- **Section anchors stop re-rendering the page.** *Lectures* and *About* are in-page anchors, so
+  every press used to re-run `renderIndex()` — remounting both live mini-models — just to scroll.
+  When the index is already on screen the press now moves the URL with `pushState` (no
+  `hashchange`) and scrolls smoothly; from any other view the normal hash navigation still renders
+  the index first. Repeat presses do not stack history entries.
+- **Anchors clear the sticky bar.** `#lectures` and `#about` get `scroll-margin-top` (84px, 76px on
+  the compact bar) so a heading no longer lands under the masthead.
+
+### Consistency fixes around it
+
+- **RTL.** The nav used `margin-left: auto`; it now uses `margin-inline-start`, so the bar mirrors
+  correctly in Arabic instead of pinning the links to the right in both directions.
+- **Footer.** Four links carried the same inline `color`/`border-bottom` four times over. They are
+  one `.foot-links` rule with a hover and focus state, inside a `nav[aria-label="Collections"]`
+  landmark — no pixels changed, one source of truth added.
+- **Skip link** now actually moves focus: `<main id="view">` gained `tabindex="-1"`.
+- **Buttons.** The Space Wing call to action read *Enter the Space Wing →* while every other
+  collection reads *Open …*. It is now *Open the Space Wing →* (English and Arabic).
+- **Labels.** The masthead item is *Space Wing ✳* rather than *Space ✳*, matching the footer, the
+  teaser and the docs.
+- **Arabic** — five new dictionary entries (*Space Wing ✳*, *Main navigation*, *Menu*,
+  *Close menu*, *Collections*), one removed (*Space ✳*), one retitled (*Open the Space Wing →*).
+
+### The Space Wing gets a way out
+
+Its own nav walks eight pages of the wing and nothing else, so arriving there was a dead end.
+A fixed **← Everyday Engineering** chip now sits bottom-left at `z-index: 902` — clear of the AI
+buttons parked bottom-right at 900/901, and deliberately outside `#nav`, because the wing's ink
+marker measures `#nav a.on` and would have been thrown off by an extra child.
+
+### Verification
+
+- **Functional tests in a real DOM.** `jsdom` loads the shipped `index.html`, the nav block is
+  lifted verbatim from `js/app.js`, and 36 assertions cover: open/close, the label flip, Escape
+  restoring focus, a link press closing the panel, `aria-current` for all eleven hash cases with
+  exactly one active item, the section-anchor path (`defaultPrevented`, URL moved, element
+  scrolled, **no** `hashchange`), and deep views keeping normal hash navigation. 36/36 pass.
+- **CSS parsed, not eyeballed.** `css-tree` reports 0 parse errors across both stylesheets and
+  confirms the eight rules that carry this pass (hidden toggle, panel open state, X icon, current
+  page, `dvh` cap, scroll margin…).
+- `index.html` tags balance, all 55 relative module imports resolve, every new dictionary key is
+  present in the shipped sources, and the served pages still answer 200.
+- **Still not rendered in a browser** — no headless Chromium here and the browser CDNs are out of
+  reach. The layout was reasoned from the cascade, not seen. Please eyeball the 900px breakpoint,
+  the open panel, and the wing chip in the live preview before merging.
+
+---
+
 ## v5.0 — 2026-11-18 — "The Space Wing"
 
 The request: **"add this space part to our site"**, pointing at the SOLVIX + Space Memory merged

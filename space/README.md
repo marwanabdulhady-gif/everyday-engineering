@@ -13,6 +13,8 @@
 >    routes the router already understands (`#home`, `#worlds`, `#game`, `#mission`,
 >    `#devices/<id>`), so the URL stays inside `/space/` and survives a reload.
 > 3. The one hard-coded `href="/worlds"` became `href="#worlds"`.
+> 4. A fixed **← Everyday Engineering** chip (bottom-left) links back to the main site, because
+>    this app's own nav only walks its own pages.
 >
 > Everything else is the delivered app, unmodified. The run/deploy notes below still apply —
 > only the folder name differs (`space/` here, `merged/` in the delivery).
