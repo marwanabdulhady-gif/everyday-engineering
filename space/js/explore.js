@@ -24,6 +24,18 @@
     'Asteroid belt': {
       label: 'Asteroid belt',
       blurb: 'Two travellers between the planets: the first spacecraft to orbit and land on an asteroid, and the first to circle two worlds beyond Earth.'
+    },
+    Jupiter: {
+      label: 'Jupiter',
+      blurb: 'No machine has ever landed here: three flew past the cloud tops on their way out of the solar system — Pioneer 10 in 1973, then Voyager 1 and 2 in 1979. The pins show where each encounter sits on the globe, because on a gas giant there is nothing to stand on.'
+    },
+    Vesta: {
+      label: 'Vesta',
+      blurb: 'A lump of rock 525 km across with an impact basin nearly as wide as the world itself. Dawn circled it for a year before leaving for Ceres.'
+    },
+    Ceres: {
+      label: 'Ceres',
+      blurb: 'The largest body in the asteroid belt: bright salt left behind by water welling up through the crust, in a crater Dawn photographed from 385 km above it.'
     }
   };
 
@@ -37,7 +49,43 @@
     { id: 'spirit-opportunity', name: 'Spirit & Opportunity', world: 'Mars', lat: -14.57, lon: 175.47, model: 'mer', group: 5, where: 'Gusev · Meridiani' },
     { id: 'phoenix-insight', name: 'Phoenix & InSight', world: 'Mars', lat: 68.22, lon: -125.75, model: 'phoenix', group: 6, where: 'Vastitas Borealis · Elysium' },
     { id: 'near', name: 'NEAR Shoemaker', world: 'Asteroid belt', lat: 21.4, lon: -47.6, model: 'near', group: 7, where: '433 Eros' },
-    { id: 'dawn', name: 'Dawn', world: 'Asteroid belt', lat: -11.8, lon: 62.9, model: 'dawn', group: 8, where: 'Vesta & Ceres' }
+    /* Dawn is the one machine with two addresses: it spent a year at Vesta and
+       three and a half years at Ceres, so the same mission turns up in both
+       worlds, with the ground it was over at the time. */
+    {
+      id: 'dawn', name: 'Dawn', world: 'Asteroid belt', lat: -11.8, lon: 62.9, model: 'dawn', group: 8, where: 'Vesta & Ceres',
+      visits: [
+        { world: 'Vesta', lat: -72.0, lon: -59.0, where: 'Rheasilvia basin' },
+        { world: 'Ceres', lat: 19.8, lon: -120.7, where: 'Occator crater' }
+      ]
+    }
+  ];
+
+  /* Machines that passed a world without landing on it. They have no mission
+     page of their own, so their pins open the encounter instead. */
+  var FLYBYS = [
+    {
+      id: 'pioneer',
+      name: 'Pioneer 10',
+      world: 'Jupiter',
+      lat: 18.0,
+      lon: -42.0,
+      where: '3 December 1973',
+      kicker: 'Encounter · 3 December 1973',
+      title: 'Pioneer 10 at Jupiter',
+      text: 'The first machine ever to reach Jupiter passed 132,000 km above the cloud tops, sent back the first close-up pictures of the planet, and came through the radiation belts badly bruised but still working. It went on out of the solar system.'
+    },
+    {
+      id: 'voyager',
+      name: 'Voyager 1 & 2',
+      world: 'Jupiter',
+      lat: -22.0,
+      lon: 70.0,
+      where: '5 March · 9 July 1979',
+      kicker: 'Encounter · 1979',
+      title: 'The Voyagers at Jupiter',
+      text: 'Voyager 1 crossed 349,000 km from the cloud tops in March 1979; Voyager 2 followed at 721,000 km that July. Between them they found volcanoes on Io, a faint ring around the planet, and a Great Red Spot wide enough to swallow the Earth.'
+    }
   ];
 
   /* ------------------------------------------------------------------ */
@@ -47,12 +95,44 @@
   var maps = {};
   var mapLoading = {};
 
+  /* The photograph each world is wrapped in. The three drawn worlds (Jupiter,
+     Vesta, Ceres) have no photograph here: js/planets-extra.js paints them,
+     and hands the flat globe the same pixels the 3D one gets. */
+  var MAP_FILES = {
+    Moon: 'assets/moon-globe.jpg',
+    Mars: 'assets/mars-globe.jpg',
+    'Asteroid belt': 'textures/ceres-color.jpg',
+    Ceres: 'textures/ceres-color.jpg'
+  };
+
+  function paintedMap(world) {
+    var planets = window.SolvixPlanets;
+    if (!planets || !planets.sample) return null;
+    var w = 1024, h = 512;
+    try {
+      return planets.sample(world, w, h);
+    } catch (error) {
+      return null;
+    }
+  }
+
   function loadMap(world, done) {
     if (maps[world]) { done(maps[world]); return; }
     if (mapLoading[world]) { mapLoading[world].push(done); return; }
     mapLoading[world] = [done];
-    var file = world === 'Mars' ? 'assets/mars-globe.jpg'
-      : (world === 'Asteroid belt' ? 'textures/ceres-color.jpg' : 'assets/moon-globe.jpg');
+
+    var file = MAP_FILES[world];
+    if (!file) {
+      var sample = paintedMap(world);
+      if (sample) {
+        maps[world] = sample;
+        mapLoading[world].forEach(function (fn) { fn(sample); });
+        mapLoading[world] = null;
+        return;
+      }
+      file = MAP_FILES.Moon;
+    }
+
     var img = new Image();
     img.onload = function () {
       // Sample from a fixed-size buffer so the per-pixel loop stays cheap.
@@ -428,17 +508,73 @@
     if (worldsVisible) { if (globe.resize) globe.resize(); globe.start(); globe.draw(); }
   }
 
+  /* ------------------------------------------------------------------ */
+  /* The encounter card                                                 */
+  /* ------------------------------------------------------------------ */
+
+  /* A machine that flew past a world has no mission page to open, so its pin
+     opens this instead: what happened, and on what date. */
+  var card = null;
+  var cardReturn = null;
+
+  function openCard(flyby) {
+    if (!card) card = document.getElementById('world-card');
+    if (!card) return;
+    var kicker = document.getElementById('world-card-kicker');
+    var title = document.getElementById('world-card-title');
+    var text = document.getElementById('world-card-text');
+    if (kicker) kicker.textContent = flyby.kicker;
+    if (title) title.textContent = flyby.title;
+    if (text) text.textContent = flyby.text;
+    cardReturn = document.activeElement;
+    card.hidden = false;
+    var close = card.querySelector('.world-card-x');
+    if (close) close.focus();
+  }
+
+  function closeCard() {
+    if (!card) return;
+    card.hidden = true;
+    if (cardReturn && cardReturn.focus) cardReturn.focus();
+    cardReturn = null;
+  }
+
+  /* Where a machine stands on a given world: its home world, or one of the
+     worlds it visited later in the mission. */
+  function placeOf(vehicle, world) {
+    if (vehicle.world === world) {
+      return { lat: vehicle.lat, lon: vehicle.lon, where: vehicle.where };
+    }
+    var visits = vehicle.visits || [];
+    for (var i = 0; i < visits.length; i += 1) {
+      if (visits[i].world === world) return visits[i];
+    }
+    return null;
+  }
+
   function buildPoints() {
     if (!pointsLayer) return;
     pointsLayer.innerHTML = '';
     pointButtons = [];
     layoutLocked = false;
-    VEHICLES.filter(function (v) { return v.world === activeWorld; }).forEach(function (v) {
+
+    var pins = [];
+    VEHICLES.forEach(function (v) {
+      var at = placeOf(v, activeWorld);
+      if (!at) return;
+      pins.push({ id: v.id, name: v.name, where: at.where, lat: at.lat, lon: at.lon, group: v.group });
+    });
+    FLYBYS.forEach(function (f) {
+      if (f.world !== activeWorld) return;
+      pins.push({ id: f.id, name: f.name, where: f.where, lat: f.lat, lon: f.lon, flyby: f });
+    });
+
+    pins.forEach(function (pin) {
       var button = document.createElement('button');
       button.type = 'button';
-      button.className = 'g-point';
+      button.className = 'g-point' + (pin.flyby ? ' is-encounter' : '');
       button.innerHTML =
-        '<span class="g-dot"></span><span class="g-tag"><b>' + v.name + '</b><i>' + v.where + '</i></span>';
+        '<span class="g-dot"></span><span class="g-tag"><b>' + pin.name + '</b><i>' + pin.where + '</i></span>';
       // Hold the globe still while a point is under the cursor, so a slow turn
       // never moves the target out from under the click.
       button.addEventListener('pointerenter', function () {
@@ -448,14 +584,15 @@
         if (globe && globe.held !== null) { globe.spin = globe.held; globe.held = null; }
       });
       button.addEventListener('click', function () {
-        if (onPick) onPick(v.group);
+        if (pin.flyby) { openCard(pin.flyby); return; }
+        if (onPick) onPick(pin.group);
       });
       // Two machines that landed on almost the same spot (Apollo 12 came down
       // beside Surveyor 3) keep their dots on the real coordinates, and one
       // label slides down so both names stay readable.
       var tag = button.querySelector('.g-tag');
       pointsLayer.appendChild(button);
-      pointButtons.push({ el: button, tag: tag, stacked: false, vehicle: v });
+      pointButtons.push({ el: button, tag: tag, stacked: false, vehicle: pin });
     });
     // Machines sharing a landing site (Apollo 12 came down beside Surveyor 3)
     // both keep a short label, so each name stays beside its own dot.
@@ -684,6 +821,8 @@
 
     var moving = world !== activeWorld;
     activeWorld = world;
+    // A card about the world we are leaving would be a lie on the new one.
+    if (moving) closeCard();
     // A world change is a small journey: one whoosh and a shift in the pad.
     if (moving && window.SolvixAudio) window.SolvixAudio.env(world);
 
@@ -722,6 +861,15 @@
     document.querySelectorAll('#worlds .world-tabs button').forEach(function (b) {
       b.addEventListener('click', function () { setWorld(b.dataset.w); });
     });
+    // The encounter card closes on its own terms, and on Escape.
+    card = document.getElementById('world-card');
+    if (card) {
+      var dismiss = card.querySelector('.world-card-x');
+      if (dismiss) dismiss.addEventListener('click', closeCard);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && card && !card.hidden) closeCard();
+      });
+    }
     // The 3D globe arrives with its module: swap it in over the drawn one.
     window.addEventListener('solvix:globe-ready', createGlobe);
     // Label sizes change with the viewport, so measure them again.
@@ -741,6 +889,7 @@
 
   function hideWorlds() {
     worldsVisible = false;
+    closeCard();
     if (globe) globe.stop();
   }
 
@@ -1208,6 +1357,7 @@
 
   window.SolvixExplore = {
     vehicles: VEHICLES,
+    flybys: FLYBYS,
     init: initWorlds,
     show: showWorlds,
     hide: hideWorlds,

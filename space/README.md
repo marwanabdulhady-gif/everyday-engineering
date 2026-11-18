@@ -49,13 +49,52 @@ of `merged/`, not the folder itself. `<base href="./">` means it also works from
 | `#memory` | **Space Memory** hub — story, archive, quiz, comic doors | Space Memory |
 | `#journey` | Launch → hardware separation narrative | Space Memory |
 | `#memory-worlds` | Artifact map — 8 talking machines, discovery counter | Space Memory |
-| `#worlds` | 3D globes with live mission pins | SOLVIX |
+| `#worlds` | Explore by Worlds: six globes with live mission pins | SOLVIX |
 | `#game` | Jigsaw (easy) + spacecraft builder expedition (hard) | SOLVIX |
 | `#quiz` | 5-question mission check + AI help | Space Memory |
 | `#comic` | Marv's comic — flip-book reader, 15 pages | Space Memory |
 | `#mission` / `#devices/<id>` | 3D mission dossier (9 vehicles) | SOLVIX |
 
 The merged nav lists all eight, in story order.
+
+## Worlds (v5.4)
+
+*Explore by Worlds* used to hold three globes — the Moon, Mars and the asteroid belt — because
+the archive's nine machines only ever reached three places. v5.4 adds **Jupiter, Vesta and
+Ceres**, so the atlas now runs from a gas giant nothing has landed on to the two rocks Dawn
+circled for four years.
+
+| World | On the globe | Where its map comes from |
+|---|---|---|
+| The Moon | Eagle, Intrepid, Surveyor | `assets/moon-globe.jpg` (+ the elevation bump) |
+| Mars | Viking, Sojourner, Spirit & Opportunity, Phoenix & InSight | `assets/mars-globe.jpg` |
+| Asteroid belt | NEAR Shoemaker, Dawn | `textures/ceres-color.jpg` |
+| **Jupiter** | Pioneer 10, Voyager 1 & 2 — encounters, not landings | painted in the browser |
+| **Vesta** | Dawn over Rheasilvia | painted in the browser |
+| **Ceres** | Dawn over Occator | `textures/ceres-color.jpg`, painted map until the photograph loads |
+
+Three pieces make that work:
+
+- **`js/planets-extra.js`** — the globe in `js/globe-viewer.js` is a bundle built around two
+  spheres. Rather than unpick it, this module patches the class after it loads: one more sphere
+  per world, copied from the Moon's geometry so every world is the same size on screen, carrying
+  a map it paints into a canvas in the same equirectangular layout NASA's photographs use.
+  Because the new spheres are children of the same spinner, the globe's turn, its drag and the
+  pin projection carry them with no further changes. Ceres swaps its painted map for Dawn's
+  photograph as soon as the image arrives.
+- **`js/explore.js`** — a world is a `WORLDS` entry (label and blurb) that the tab strip, the
+  heading and the new one-line blurb under it all read. A machine can carry `visits`, so Dawn
+  stands on Vesta and on Ceres, with the same mission page behind it and a different piece of
+  ground under it. Machines that only passed by live in a separate `FLYBYS` list: their pins are
+  amber, they open an encounter card instead of a mission page, and Jupiter's blurb says plainly
+  that nothing has landed there.
+- **`space/index.html`** — three more tabs with 12×12 pixel icons, the blurb line, the encounter
+  card, per-world wave colours and a sound scene for each new world.
+
+Adding a seventh world takes three things: a `WORLDS` entry, a `.world-tabs` button carrying
+`data-w`, and either a `PLANETS` entry in `js/planets-extra.js` (a `paint(w, h)` function that
+returns a 2:1 canvas) or a line in `MAP_FILES` in `js/explore.js` if there is a photograph. No
+other code in the page checks the name of a world.
 
 ## Site chrome (v5.3)
 

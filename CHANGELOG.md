@@ -6,6 +6,72 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v5.4 — 2026-11-18 — "More worlds"
+
+The request: **"Explore by Worlds … we need to add more planets and astronomical worlds."**
+
+The atlas held three globes — the Moon, Mars and the asteroid belt — because the archive's nine
+machines only ever reached three places. That is right about the machines and thin for a page
+called *Explore by Worlds*: a visitor looking for planets found one, and the map stopped at the
+edge of the inner solar system.
+
+### Three more worlds, and the first ones with nothing on the ground
+
+- **Jupiter.** Pioneer 10 crossed in December 1973, Voyager 1 and 2 in 1979 — three machines that
+  flew past the cloud tops and kept going. Nothing has landed there and nothing can, so their
+  pins are **amber** and they open an **encounter card** (what happened, on what date, how close)
+  instead of a mission page. The world's own blurb says so on the page, and the card repeats it.
+- **Vesta and Ceres.** Dawn is the one machine with two addresses: a year at Vesta, three and a
+  half at Ceres. Its pin now stands on both, at Rheasilvia and at Occator, opening the same
+  mission page from either. Vesta is a *blurb* worth of world made of shattered rock; Ceres is the
+  largest body in the belt, with salt in the crater floor.
+- **The line under the name.** Each world now says what it is in one sentence — the `WORLDS`
+  blurbs existed since v5.0 but nothing had ever printed them, because the element they were
+  written for was never in the markup. Six worlds and a sentence each is the difference between a
+  tab strip and an atlas.
+
+### How the globe learned three new worlds without being rewritten
+
+`js/globe-viewer.js` is a 3,800-line bundle wrapped around two spheres, the Moon and Mars, each
+with a NASA photograph stretched over it. Teaching that bundle about every planet would mean
+editing a build artefact; instead **`js/planets-extra.js`** patches the class once it has loaded.
+
+- One more sphere per world, **copied from the Moon's geometry**, so every world is the same size
+  on screen and the pins land on drawn ground at the same coordinates.
+- The map is **painted in the browser** into a canvas in the same equirectangular layout the
+  photographs use: Jupiter's belts and the Great Red Spot, Vesta's craters, troughs and southern
+  basin, Ceres' grey ground and salt. Each world is turned to open on the thing it is known for —
+  the spot, Rheasilvia, Occator.
+- The new spheres join the **same spinner** as the Moon, so the globe's turn, the drag and the pin
+  projection carry them for free; only visibility, halo colour and starting turn needed wiring.
+- Ceres begins on its painted map and **swaps in Dawn's photograph** when the image arrives.
+- The flat canvas fallback (`js/explore.js`, for browsers without WebGL) reads the same painted
+  maps at its own size, so both globes agree.
+
+Belt behaviour, the hop between machines and the nine mission pages are untouched.
+
+### Verification
+
+- `.tmp/spacetest/worlds.test.cjs` — **41 assertions** against the real page and the real
+  `explore.js` in jsdom: six tabs in order, six pixel icons, the blurb, three pins on the Moon,
+  four on Mars, two encounters on Jupiter, Dawn on Vesta and on Ceres opening mission page 8, the
+  encounter card opening on a date and closing on Escape, a card left open closing when the world
+  changes or the page is left.
+- `.tmp/spacetest/planets.test.cjs` — **27 assertions** with the real bundle imported and the real
+  module patched in: three spheres added once and only once, hidden until chosen, materials
+  carrying painted maps and no lunar height map, Jupiter alone with the Moon and Mars stood down,
+  halo colour and starting turn per world, the asteroid belt still owning its rocks, the Moon
+  restored.
+- `.tmp/spacetest/nav.test.cjs` — **23 passed / 0 failed** (v5.3 chrome still intact);
+  `css.test.cjs` — **0 parse errors**.
+- The maps were looked at before shipping: `.tmp/render/globe-preview.py` projects them onto a lit
+  sphere at the size a visitor sees, which is how the moiré in the first rock surface and the
+  Great Red Spot facing the wrong way were caught.
+- HTTP sweep on the local server: `/`, `/space/`, `/space/index.html`,
+  `/space/js/planets-extra.js`, `js/explore.js`, `textures/ceres-color.jpg` — all **200**.
+
+---
+
 ## v5.3 — 2026-11-18 — "The Space Wing joins the site"
 
 The request: **"improve the space wing ui ux consistency and organizing and navigation with the
