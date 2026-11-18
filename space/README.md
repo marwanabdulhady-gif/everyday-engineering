@@ -15,6 +15,12 @@
 > 3. The one hard-coded `href="/worlds"` became `href="#worlds"`.
 > 4. A fixed **← Everyday Engineering** chip (bottom-left) links back to the main site, because
 >    this app's own nav only walks its own pages.
+> 5. The header carries an **Everyday Engineering › Space Wing** crumb beside the mark, so the
+>    wing says which site it belongs to instead of relying on the chip alone.
+> 6. Below **860px** — the nav's own `max-width` — the eight-link strip collapses into a
+>    **disclosure menu** with the same contract as the main site's masthead (see below).
+> 7. The wing's head declares the site: per-route `document.title`, description, `theme-color`
+>    and Open Graph tags, plus a skip link and `aria-current` on the active tab.
 >
 > Everything else is the delivered app, unmodified. The run/deploy notes below still apply —
 > only the folder name differs (`space/` here, `merged/` in the delivery).
@@ -50,6 +56,32 @@ of `merged/`, not the folder itself. `<base href="./">` means it also works from
 | `#mission` / `#devices/<id>` | 3D mission dossier (9 vehicles) | SOLVIX |
 
 The merged nav lists all eight, in story order.
+
+## Site chrome (v5.3)
+
+Everything in this section is injected at the end of `<body>`, in one `<style>` and one
+`<script id="ee-wing-nav">`; delete that block and the app is the v5.0 build again.
+
+- **Mobile menu.** Below 860px the strip becomes a button + panel: 42px bar-to-X icon,
+  `aria-expanded` / `aria-controls`, a label that flips between *Open the sections menu* and
+  *Close the sections menu*, Escape closing it with focus returned to the button, any link press
+  closing it, and an automatic reset when the viewport crosses back above 860px. The panel is
+  anchored to the header, which is pinned open while the menu is up (the wing normally slides
+  its header away on scroll).
+- **Graceful degradation.** The CSS is gated on `body[data-ee-nav]`, which the script sets, and
+  the button ships with `hidden`. If the script never runs, the original strip is still there.
+- **The main site, inside the menu.** A second group at the foot of the panel links to the main
+  site and its four collections (`../`, `../#/lectures`, `../#/heritage`, `../#/robotics`,
+  `../#/lab`). It is hidden above 860px, where the strip and the ← chip already do that job.
+- **Current page.** The active tab is marked visually by a sliding highlight and, now, for
+  assistive tech too: `aria-current="page"` is mirrored from the routers' own `.on` class by a
+  `MutationObserver`, because three separate routers (SOLVIX's, Space Memory's, and bare
+  `pushState` calls) all signal "the page changed" by toggling that class and nothing else.
+- **Titles.** `Space Memory — Space Wing · Everyday Engineering`, `Quiz — …`,
+  `Spacecraft — Space Wing · Everyday Engineering` for `#devices/<id>`, and
+  `Space Wing · Everyday Engineering` for the hero.
+- **Skip link** to `#ee-main` (the `<main>` now carries `tabindex="-1"`), so a keyboard user can
+  bypass the header — the main site has had one since v5.1.
 
 ## What changed vs. the originals
 

@@ -127,5 +127,11 @@ site rather than in this folder:
   made relative; the router's root-absolute `pushState` URLs mapped onto the hash routes it already
   parses, so the wing never leaves `/space/` in the address bar; one hard-coded
   `href="/worlds"` → `#worlds`.
+- **Site chrome (v5.3):** one `<style>` + one `<script id="ee-wing-nav">` at the end of `<body>`
+  add the Everyday Engineering crumb, the sub-860px disclosure menu (same contract as the site
+  masthead), the main site's four collections inside that menu, `aria-current`, per-route titles,
+  a skip link and head metadata. The delivered app's own code is untouched, the CSS is gated on
+  `body[data-ee-nav]` so a script failure leaves the original strip in place, and deleting the
+  block restores v5.2 exactly. Details: `space/README.md` § *Site chrome*.
 - **Not imported:** `backups-original-sites.zip` (49 MB) stays in Drive as the untouched-originals
   archive; `README.md` and `index.html` at the folder root were superseded by the zip's copies.

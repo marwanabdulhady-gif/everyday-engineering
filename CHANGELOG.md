@@ -6,6 +6,62 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v5.3 — 2026-11-18 — "The Space Wing joins the site"
+
+The request: **"improve the space wing ui ux consistency and organizing and navigation with the
+main site."**
+
+The wing arrived as a complete app with its own identity, and nothing in it said where it lived.
+Its header was a SOLVIX mark, eight links and a sound button; the only sign of the parent site
+was a chip floating in the corner; on a phone those eight links shrank to 13px and wrapped; the
+active tab was indicated by a glowing highlight and nothing else; ten routes shared one
+`document.title`; and there was no skip link. Meanwhile the main site had just rebuilt its
+masthead around a disclosure menu, `aria-current`, per-page titles and a skip link.
+
+### The wing now answers "where am I" and "where can I go"
+
+- **A crumb beside the mark** — *Everyday Engineering › Space Wing* — so the header itself
+  declares the parent site rather than leaving it to the floating chip.
+- **The main site's menu, in the wing.** Below **860px** — the point where the nav's own
+  `max-width` runs out — the strip becomes a button and a panel with the same contract as the
+  masthead: `aria-expanded` / `aria-controls`, a label that flips *Open / Close the sections
+  menu*, bar-to-X icon, Escape closing with focus returned, any link press closing it, reset when
+  the viewport crosses back, and the header pinned open while the panel is up (the wing normally
+  slides its header away on scroll).
+- **The site's collections travel with the menu.** A group at the foot of the panel links to the
+  main site, Lectures, Heritage, Robotics and the Lab. Above 860px it is hidden, because there
+  the strip and the ← chip already do that job.
+- **`aria-current="page"`** on the active tab. Three routers (SOLVIX's, Space Memory's and bare
+  `pushState` calls) all signal a route change by toggling the same class on the same links and
+  nothing else, so a `MutationObserver` on those classes is the one hook that covers all three.
+- **Per-route titles**: `Space Memory — Space Wing · Everyday Engineering`, `Quiz — …`,
+  `Spacecraft — Space Wing · Everyday Engineering` for `#devices/<id>`, `Space Wing ·
+  Everyday Engineering` for the hero.
+- **Skip link** to `#ee-main` (`<main tabindex="-1">`), matching the main site.
+- **Head parity**: description, `theme-color`, Open Graph tags, and a title that names the site.
+
+### How it is built (and how to remove it)
+
+One `<style>` and one `<script id="ee-wing-nav">` at the end of `<body>`; nothing in the delivered
+app was rewritten. The CSS is gated on `body[data-ee-nav]`, which the script sets, and the button
+ships `hidden`, so **if the script never runs the original strip is still there** — the failure
+mode is the old app, not a wing without navigation. Deleting the block restores v5.2 exactly.
+
+### Verification
+
+- **23 jsdom assertions** on the shipped header markup with the injected script: initial state,
+  the label flip, open/close, Escape closing and returning focus, a link press closing, the
+  breakpoint reset, the five site links and their hrefs, `aria-current` following a router class
+  change (exactly one current tab), and all four title cases including `#devices/<id>`.
+- **`css-tree`: 0 parse errors** across all three stylesheets in the document, plus 13 assertions
+  that every rule this pass depends on exists (menu hidden at base, nav hidden and shown in the
+  860px block, button reveal, header row, site group, ink hidden in panel mode, skip link, chip).
+- The document's tag structure parses **identically** to before the change (same 8 pre-existing
+  quirks, nothing new, nothing unclosed).
+- **Not rendered in a browser** — no headless Chromium here. The layout is reasoned from the
+  cascade: the button takes `margin-left: auto`, the panel is absolutely positioned against the
+  fixed header, and the panel scrolls itself at `72vh`. Worth one look at ~400px wide.
+
 ## v5.2 — 2026-11-18 — "The grey rectangles are gone"
 
 The report, with a screenshot of lecture 23: **"remove these weird rectangle things that cover
