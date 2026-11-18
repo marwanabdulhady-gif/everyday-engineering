@@ -1251,20 +1251,20 @@ function renderRobotics() {
 }
 
 /* ---------------------------------------------------------------- router */
+/* v5.1 · document.title is set in one place only — syncChrome(), which knows
+   the current language. This function used to write an English title first and
+   have it overwritten a line later, so every page had two title mappings to
+   keep in step. */
 function renderRoute() {
   const hash = location.hash.replace(/^#\/?/, '');
   if (hash.startsWith('lecture/')) {
-    const n = Number(hash.split('/')[1]);
-    renderLecture(n);
-    const rec = lec(n);
-    document.title = `${rec && (rec.heritage || rec.robotics) ? pad(rec.index) : pad(n)} ${rec ? rec.title : ''} — Everyday Engineering`;
+    renderLecture(Number(hash.split('/')[1]));
     return;
   }
-  if (hash === 'heritage') { renderHeritage(); document.title = 'Heritage Collection — 1001 Inventions in 3D'; return; }
-  if (hash === 'robotics') { renderRobotics(); document.title = 'Robotics Collection — TTC Robotics in 3D'; return; }
-  if (hash === 'lab') { renderLab(); document.title = 'The Lab — Everyday Engineering'; return; }
+  if (hash === 'heritage') { renderHeritage(); return; }
+  if (hash === 'robotics') { renderRobotics(); return; }
+  if (hash === 'lab') { renderLab(); return; }
   renderIndex();
-  document.title = 'Everyday Engineering — the extraordinary in the ordinary';
   if (location.hash === '#lectures') setTimeout(() => $('#lectures')?.scrollIntoView(), 60);
   if (location.hash === '#about') setTimeout(() => $('#about')?.scrollIntoView(), 60);
 }

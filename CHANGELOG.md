@@ -40,6 +40,7 @@ The request: **"improve the navigation and the ui ux consistency."**
   one `.foot-links` rule with a hover and focus state, inside a `nav[aria-label="Collections"]`
   landmark — no pixels changed, one source of truth added.
 - **Skip link** now actually moves focus: `<main id="view">` gained `tabindex="-1"`.
+- **Page titles have one source of truth.** `renderRoute()` wrote an English title and `syncChrome()` immediately overwrote it with the same string in the current language — two mappings to keep in step, and the first one was always dead. Only `syncChrome()` sets it now.
 - **Buttons.** The Space Wing call to action read *Enter the Space Wing →* while every other
   collection reads *Open …*. It is now *Open the Space Wing →* (English and Arabic).
 - **Labels.** The masthead item is *Space Wing ✳* rather than *Space ✳*, matching the footer, the
