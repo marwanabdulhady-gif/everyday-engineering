@@ -77,8 +77,9 @@ set directly, and machine pages get the same fallback.
   carrying painted maps and no lunar height map, Jupiter alone with the Moon and Mars stood down,
   halo colour and starting turn per world, the asteroid belt still owning its rocks, the Moon
   restored.
-- `.tmp/spacetest/route.test.cjs` — **15 assertions** on the ways into Explore by Worlds,
-  six of which fail against the previous build (both failure modes above).
+- `.tmp/spacetest/route.test.cjs` — **17 assertions** on the ways into Explore by Worlds,
+  seven of which fail against the previous build (both failure modes above, and the machine
+  page that opened with an empty address).
 - `.tmp/spacetest/nav.test.cjs` — **23 passed / 0 failed** (v5.3 chrome still intact);
   `css.test.cjs` — **0 parse errors**.
 - The maps were looked at before shipping: `.tmp/render/globe-preview.py` projects them onto a lit
