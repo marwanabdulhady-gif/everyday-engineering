@@ -57,47 +57,81 @@ of `merged/`, not the folder itself. `<base href="./">` means it also works from
 
 The merged nav lists all eight, in story order.
 
-## Worlds (v5.4)
+## Worlds (v5.5)
 
 *Explore by Worlds* used to hold three globes — the Moon, Mars and the asteroid belt — because
-the archive's nine machines only ever reached three places. v5.4 adds **Jupiter, Vesta and
+the archive's nine machines only ever reached three places. v5.4 added **Jupiter, Vesta and
 Ceres**, so the atlas now runs from a gas giant nothing has landed on to the two rocks Dawn
 circled for four years.
 
-| World | On the globe | Where its map comes from |
-|---|---|---|
-| The Moon | Eagle, Intrepid, Surveyor | `assets/moon-globe.jpg` (+ the elevation bump) |
-| Mars | Viking, Sojourner, Spirit & Opportunity, Phoenix & InSight | `assets/mars-globe.jpg` |
-| Asteroid belt | NEAR Shoemaker, Dawn | `textures/ceres-color.jpg` |
-| **Jupiter** | Pioneer 10, Voyager 1 & 2 — encounters, not landings | painted in the browser |
-| **Vesta** | Dawn over Rheasilvia | painted in the browser |
-| **Ceres** | Dawn over Occator | `textures/ceres-color.jpg`, painted map until the photograph loads |
+v5.4 drew Jupiter, Vesta and Ceres in the browser: bands and storm ovals generated from a table
+of latitudes, craters scattered by a seeded random number. They looked like it. **v5.5 throws
+all of that away** and wraps every world in the picture a mission actually took, with the relief
+the mission actually measured worn as a normal map so the globe's own light catches the crater
+walls. No planet surface is drawn any more: a world is a file. (The asteroid belt's no-WebGL
+fallback still draws its two rocks as silhouettes — objects in a scene, not a world's surface.)
+
+| World | On the globe | Map | Relief |
+|---|---|---|---|
+| The Moon | Eagle, Intrepid, Surveyor | `textures/moon-lro-color.jpg` — LRO albedo | `textures/moon-lro-elevation.jpg` (LOLA), the bundle's own |
+| Mars | Viking, Sojourner, Spirit & Opportunity, Phoenix & InSight | `textures/mars-globe.jpg` — Viking/MOLA albedo | — |
+| Asteroid belt | NEAR Shoemaker, Dawn | `textures/worlds/ceres.jpg` | `worlds/ceres-normal.png` |
+| **Jupiter** | Pioneer 10, Voyager 1 & 2 — encounters, not landings | `textures/worlds/jupiter.jpg` — Cassini + Hubble OPAL | none: a gas giant has no ground to shade |
+| **Vesta** | Dawn over Rheasilvia | `textures/worlds/vesta.jpg` — Dawn framing camera | `worlds/vesta-normal.png` |
+| **Ceres** | Dawn over Occator | `textures/worlds/ceres.jpg` — Dawn albedo × DTM relief | `worlds/ceres-normal.png` |
+
+The Moon and Mars are the two maps `js/globe-viewer.js` loads **by name**, so v5.5 replaces those
+two files in place rather than adding a fifth patch to the bundle: the file the globe already asks
+for is the file that got fixed. Everything else lives in `textures/worlds/`.
 
 Three pieces make that work:
 
 - **`js/planets-extra.js`** — the globe in `js/globe-viewer.js` is a bundle built around two
   spheres. Rather than unpick it, this module patches the class after it loads: one more sphere
-  per world, copied from the Moon's geometry so every world is the same size on screen, carrying
-  a map it paints into a canvas in the same equirectangular layout NASA's photographs use.
-  Because the new spheres are children of the same spinner, the globe's turn, its drag and the
-  pin projection carry them with no further changes. Ceres swaps its painted map for Dawn's
-  photograph as soon as the image arrives. The module announces itself with
-  `solvix:planets-ready`, and `js/explore.js` hands the worlds to **the globe already on the
-  page** (`installWorlds()`) — it never builds a second one, because two WebGL contexts in a row
-  is how a phone loses the first.
+  per world, copied from the Moon's geometry so every world is the same size on screen, wearing
+  the JPEG in `textures/worlds/` and, where there is one, a normal map of the real terrain. A
+  world shows a flat tint only for the frame before its photograph decodes. Because the new
+  spheres are children of the same spinner, the globe's turn, its drag and the pin projection
+  carry them with no further changes. The module announces itself with `solvix:planets-ready`,
+  and `js/explore.js` hands the worlds to **the globe already on the page** (`installWorlds()`)
+  — it never builds a second one, because two WebGL contexts in a row is how a phone loses the
+  first.
 - **`js/explore.js`** — a world is a `WORLDS` entry (label and blurb) that the tab strip, the
-  heading and the new one-line blurb under it all read. A machine can carry `visits`, so Dawn
-  stands on Vesta and on Ceres, with the same mission page behind it and a different piece of
-  ground under it. Machines that only passed by live in a separate `FLYBYS` list: their pins are
-  amber, they open an encounter card instead of a mission page, and Jupiter's blurb says plainly
-  that nothing has landed there.
+  heading and the one-line blurb under it all read, plus one line in `MAP_FILES` naming its
+  photograph; the flat canvas fallback loads that same JPEG, so both paths draw the same world.
+  A machine can carry `visits`, so Dawn stands on Vesta and on Ceres, with the same mission page
+  behind it and a different piece of ground under it. Machines that only passed by live in a
+  separate `FLYBYS` list: their pins are amber, they open an encounter card instead of a mission
+  page, and Jupiter's blurb says plainly that nothing has landed there.
 - **`space/index.html`** — three more tabs with 12×12 pixel icons, the blurb line, the encounter
   card, per-world wave colours and a sound scene for each new world.
 
 Adding a seventh world takes three things: a `WORLDS` entry, a `.world-tabs` button carrying
-`data-w`, and either a `PLANETS` entry in `js/planets-extra.js` (a `paint(w, h)` function that
-returns a 2:1 canvas) or a line in `MAP_FILES` in `js/explore.js` if there is a photograph. No
-other code in the page checks the name of a world.
+`data-w`, and a 2:1 map in `textures/worlds/` named in `MAP_FILES` in `js/explore.js` and in the
+world table in `js/planets-extra.js`. No other code in the page checks the name of a world.
+
+### Where the maps come from
+
+Every map is a real mosaic, resampled to 2048×1024 (equirectangular, 2:1, north up, longitude
+running 180°W → 180°E) and tone-matched to the brightness of the globe's key light. Nothing is
+drawn by code. Two of the files are composites — Vesta blends two Dawn mosaics of the same
+ground, Ceres multiplies Dawn's albedo by shaded relief from Dawn's own DTM — and every pixel in
+both still comes from the mission. Credit is due, and this is where it is given:
+
+| File | Body | Source and credit |
+|---|---|---|
+| `textures/moon-lro-color.jpg` | The Moon | NASA / GSFC / Arizona State University, **LRO** camera albedo via the **Celestia Content** project (`github.com/CelestiaProject/CelestiaContent`) |
+| `textures/mars-globe.jpg` | Mars | NASA / JPL / USGS **MGS MOLA** and **Viking** mosaics, via Celestia Content |
+| `worlds/jupiter.jpg` | Jupiter | **Cassini** (NASA/JPL/SSI) and **Hubble OPAL** imagery, composed by Askaniy Anpilogov, via Celestia Content — **CC BY-3.0** |
+| `worlds/vesta.jpg`, `worlds/vesta-normal.png` | Vesta | NASA / JPL-Caltech / UCLA / MPS / DLR / IDA, **Dawn** framing camera, USGS Astrogeology; relief from the Dawn shape model (NASA 3D Resources) |
+| `worlds/ceres.jpg`, `worlds/ceres-normal.png` | Ceres | NASA / JPL-Caltech / UCLA / MPS / DLR / IDA, **Dawn** framing camera and DTM, USGS Astrogeology (`Ceres_Dawn_FC_DLR_global_20ppd`) |
+
+Celestia Content is distributed under **GPL-2.0-or-later**; the planetary imagery inside it is
+public-domain NASA/USGS data and the Jupiter map is **CC BY-3.0**, credited above. The USGS
+Dawn mosaics ask to be cited: Roatsch, T., Kersten, E., Matz, K.-D., Preusker, F., Scholten,
+F., Elgner, S., Schroeder, S.E., Jaumann, R., Raymond, C.A., Russell, C.T., *Dawn FC2 Derived
+Vesta Global Mosaics V1.0*, NASA PDS, 2015. Occator's bright salt in `ceres.jpg` sits at 19.8°N,
+120.7°W, exactly where Dawn photographed it.
 
 ## Site chrome (v5.3)
 
@@ -151,7 +185,8 @@ Nothing from either site's content, copy, audio, models or images was removed.
 index.html          the whole app (SOLVIX + Space Memory, one document)
 js/                SOLVIX engine (explore, viewer, globe, globe-viewer, detail-viewer,
                    dual-craft) + Space Memory runtime (sm-v2, sm-journey, sm-worlds-data, sm-comic)
-models/            13 glTF spacecraft          textures/  10 planetary maps
+models/            13 glTF spacecraft          textures/  planetary maps and DEMs
+                                               textures/worlds/  the six globe maps + relief
 draco/             3 mesh decoders             assets/missions/  43 mission photos
 audio/             9 narration clips           images/    15 comic pages
 css/               fonts.css, tailwind.css, fa.css

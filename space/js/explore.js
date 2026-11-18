@@ -95,43 +95,29 @@
   var maps = {};
   var mapLoading = {};
 
-  /* The photograph each world is wrapped in. The three drawn worlds (Jupiter,
-     Vesta, Ceres) have no photograph here: js/planets-extra.js paints them,
-     and hands the flat globe the same pixels the 3D one gets. */
+  /* The photograph each world is wrapped in. Every one of them is a real
+     mission mosaic — where the files come from, and who to credit, is in
+     README.md — and js/planets-extra.js wraps its 3D spheres in the same
+     pictures, so both paths show the same world. */
   var MAP_FILES = {
-    Moon: 'assets/moon-globe.jpg',
-    Mars: 'assets/mars-globe.jpg',
-    'Asteroid belt': 'textures/ceres-color.jpg',
-    Ceres: 'textures/ceres-color.jpg'
+    /* The Moon and Mars are the two maps the bundled globe loads by name, so
+       the file it already asks for is the file that gets fixed. */
+    Moon: 'textures/moon-lro-color.jpg',
+    Mars: 'textures/mars-globe.jpg',
+    'Asteroid belt': 'textures/worlds/ceres.jpg',
+    Jupiter: 'textures/worlds/jupiter.jpg',
+    Vesta: 'textures/worlds/vesta.jpg',
+    Ceres: 'textures/worlds/ceres.jpg'
   };
-
-  function paintedMap(world) {
-    var planets = window.SolvixPlanets;
-    if (!planets || !planets.sample) return null;
-    var w = 1024, h = 512;
-    try {
-      return planets.sample(world, w, h);
-    } catch (error) {
-      return null;
-    }
-  }
 
   function loadMap(world, done) {
     if (maps[world]) { done(maps[world]); return; }
     if (mapLoading[world]) { mapLoading[world].push(done); return; }
     mapLoading[world] = [done];
 
-    var file = MAP_FILES[world];
-    if (!file) {
-      var sample = paintedMap(world);
-      if (sample) {
-        maps[world] = sample;
-        mapLoading[world].forEach(function (fn) { fn(sample); });
-        mapLoading[world] = null;
-        return;
-      }
-      file = MAP_FILES.Moon;
-    }
+    /* A world without a file of its own still gets a globe: the Moon's map is
+       the one picture the archive always ships. */
+    var file = MAP_FILES[world] || MAP_FILES.Moon;
 
     var img = new Image();
     img.onload = function () {

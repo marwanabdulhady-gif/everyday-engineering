@@ -6,6 +6,66 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v5.5 — 2026-11-17 — "The worlds look like the worlds"
+
+The request: **"the worlds look disgusting, not even close to real things, search for 3d models
+online and use them."**
+
+It was fair. v5.4 did not photograph Jupiter, Vesta and Ceres, it **drew** them: the belts were
+sine curves wrapped round a table of latitudes, the craters were a seeded random scatter of
+radial gradients, and Rheasilvia was a circle of darkening at the south pole. No amount of tuning
+that gets near a real photograph, because none of it is one.
+
+### The drawing code is gone
+
+`js/planets-extra.js` no longer contains a single painter — no band table, no seeded scatter, no
+`paint(w, h)`. A world is now a file plus the turn it opens on (the asteroid belt's no-WebGL
+fallback still draws its two rocks as silhouettes — objects in a scene, not a world's surface):
+
+| World | Map | Relief |
+|---|---|---|
+| The Moon | `textures/moon-lro-color.jpg` (replaced in place) | the bundle's own LOLA bump |
+| Mars | `textures/mars-globe.jpg` (replaced in place) | — |
+| Jupiter | `textures/worlds/jupiter.jpg` | — |
+| Vesta | `textures/worlds/vesta.jpg` | `worlds/vesta-normal.png` |
+| Ceres | `textures/worlds/ceres.jpg` | `worlds/ceres-normal.png` |
+
+- **Real Jupiter.** Cassini and Hubble OPAL imagery (the Great Red Spot, the festoons along the
+  equator, the white ovals south of it) instead of a colour table.
+- **Real Vesta.** Dawn's framing camera: the Rheasilvia basin and the troughs that ring the
+  equator are where they are because the spacecraft flew over them.
+- **Real Ceres.** Dawn's albedo, stretched out of the noise, times shaded relief from Dawn's own
+  DTM. Occator's bright salt lands at 19.8°N, 120.7°W — because that is where it is.
+- **Real relief.** Where a mission mapped the ground in 3D, the DTM's normals are worn as a
+  **normal map**, so the globe's own light catches the crater walls instead of sliding over a
+  decal. This is what turns a photograph of the Moon into a world with mountains on it.
+- **The Moon and Mars too.** Both kept their photographs but not their files. The Moon's globe
+  map was washed out and banded where it had been resampled; Mars' read purple and flat. Both are
+  rebuilt from the same mission mosaics, tone-matched to the globe's key light, and **replaced in
+  place** — the two files `js/globe-viewer.js` loads by name (`textures/moon-lro-color.jpg`,
+  `textures/mars-globe.jpg`) — so the 3D globe picks them up without a line of new code and
+  without a fifth patch to a build artefact.
+- **One table, one truth.** `js/explore.js` names the same files in `MAP_FILES`, so the flat
+  canvas fallback (no WebGL) draws the same world the 3D globe does. The `SolvixPlanets.sample()`
+  painter bridge is removed with the painters.
+
+### Credits
+
+`space/README.md` now carries a **Where the maps come from** table: NASA/GSFC/ASU (LRO), NASA/JPL/
+USGS (MOLA, Viking), Cassini (NASA/JPL/SSI) and Hubble OPAL via Askaniy Anpilogov (**CC BY-3.0**),
+and Dawn (NASA/JPL-Caltech/UCLA/MPS/DLR/IDA, USGS Astrogeology) with the PDS citation the USGS
+asks for. The limb maps come from the Celestia Content project (GPL-2.0-or-later over public-domain
+NASA data). Nothing in `textures/worlds/` is invented.
+
+### Checked
+
+- Every map is 2:1, 2048×1024, and measurably a photograph rather than a flat fill.
+- `js/planets-extra.js` and `js/explore.js` parse; every `<script>` block in `index.html` still
+  parses as one unit; no `paint(`/`sample(` painter path is left.
+- The six tabs, the pins, the encounter card and the dossiers are untouched by this change.
+
+---
+
 ## v5.4 — 2026-11-18 — "More worlds"
 
 The request: **"Explore by Worlds … we need to add more planets and astronomical worlds."**

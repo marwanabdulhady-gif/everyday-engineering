@@ -3334,7 +3334,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         </div>
     </div>
 
-    <script src="js/explore.js?v=5.4"></script>
+    <script src="js/explore.js?v=5.5"></script>
     <script type="module" src="js/globe.js"></script>
     <script type="module" src="js/planets-extra.js"></script>
     <script src="js/dual-craft.js"></script>
@@ -4739,7 +4739,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 world = destination;
                 const place = world === 'moon' ? 'the Moon' : world === 'mars' ? 'Mars' : 'deep space';
                 $('hb-arrival-title').textContent = 'You’ve arrived at ' + place + '!';
-                $('hb-world-image').src = world === 'moon' ? 'assets/moon-globe.jpg' : world === 'mars' ? 'assets/mars-globe.jpg' : 'assets/missions/m7-1.jpg';
+                $('hb-world-image').src = world === 'moon' ? 'textures/moon-lro-color.jpg' : world === 'mars' ? 'textures/mars-globe.jpg' : 'assets/missions/m7-1.jpg';
                 $('hb-world-image').alt = world === 'moon' ? 'The Moon’s surface' : world === 'mars' ? 'The surface of Mars' : 'A spacecraft exploring an asteroid in deep space';
                 $('hb-arrival-copy').textContent = world === 'space'
                     ? craftName + ' has reached deep space. Your exploration starts now, commander.'
