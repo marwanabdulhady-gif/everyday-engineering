@@ -81,7 +81,10 @@ Three pieces make that work:
   a map it paints into a canvas in the same equirectangular layout NASA's photographs use.
   Because the new spheres are children of the same spinner, the globe's turn, its drag and the
   pin projection carry them with no further changes. Ceres swaps its painted map for Dawn's
-  photograph as soon as the image arrives.
+  photograph as soon as the image arrives. The module announces itself with
+  `solvix:planets-ready`, and `js/explore.js` hands the worlds to **the globe already on the
+  page** (`installWorlds()`) — it never builds a second one, because two WebGL contexts in a row
+  is how a phone loses the first.
 - **`js/explore.js`** — a world is a `WORLDS` entry (label and blurb) that the tab strip, the
   heading and the new one-line blurb under it all read. A machine can carry `visits`, so Dawn
   stands on Vesta and on Ceres, with the same mission page behind it and a different piece of

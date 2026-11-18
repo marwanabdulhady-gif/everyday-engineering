@@ -872,11 +872,33 @@
     }
     // The 3D globe arrives with its module: swap it in over the drawn one.
     window.addEventListener('solvix:globe-ready', createGlobe);
+    // Three more worlds arrive after that: they join the globe in place.
+    window.addEventListener('solvix:planets-ready', upgradeGlobe);
     // Label sizes change with the viewport, so measure them again.
     window.addEventListener('resize', function () {
       pointButtons.forEach(function (e) { e.w = 0; e.h = 0; });
       placePoints();
     });
+  }
+
+  /* js/planets-extra.js has patched the globe class, so the class now knows
+     Jupiter, Vesta and Ceres. Hand them to the globe that is already on the
+     page: building a second one means two WebGL contexts in a row, which is
+     how a phone loses the first and how the whole page stops globe-making. */
+  function upgradeGlobe() {
+    var Ctor = window.SolvixGlobe;
+    if (globe && Ctor && globe instanceof Ctor) {
+      try {
+        if (globe.installWorlds) globe.installWorlds();
+        if (globe.applyWorld) globe.applyWorld();
+        if (globe.draw) globe.draw();
+        return;
+      } catch (error) {
+        console.warn('The new worlds could not be added to the globe.', error);
+        return;
+      }
+    }
+    createGlobe();
   }
 
   function showWorlds() {
@@ -1358,6 +1380,9 @@
   window.SolvixExplore = {
     vehicles: VEHICLES,
     flybys: FLYBYS,
+    /* The globe that is actually on the page, so js/planets-extra.js can give
+       it the new worlds without a second one being built. */
+    globe: function () { return globe; },
     init: initWorlds,
     show: showWorlds,
     hide: hideWorlds,

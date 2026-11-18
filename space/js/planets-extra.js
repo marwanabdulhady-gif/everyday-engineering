@@ -467,11 +467,24 @@ function warm(globe) {
 const applyWorld = GlobeView.prototype.applyWorld;
 GlobeView.prototype.applyWorld = function () {
   applyWorld.call(this);
-  install(this);
-  const worlds = this.__eeWorlds;
+  /* Nothing in here may take the globe down with it: if a world cannot be
+     added, the Moon and Mars still turn exactly as they did before. */
+  try {
+    showThisWorld(this);
+  } catch (error) {
+    if (!this.__eeComplained) {
+      this.__eeComplained = true;
+      console.warn('The extra worlds could not be drawn:', error);
+    }
+  }
+};
+
+function showThisWorld(globe) {
+  install(globe);
+  const worlds = globe.__eeWorlds;
   if (!worlds) return;
 
-  const current = this.world;
+  const current = globe.world;
   Object.keys(worlds).forEach((world) => {
     worlds[world].mesh.visible = world === current;
   });
@@ -480,16 +493,23 @@ GlobeView.prototype.applyWorld = function () {
   if (!def) return;
   /* The Moon and Mars step aside, and the halo takes the colour of this
      world's sky instead of the Moon's blue or Mars' rust. */
-  this.moon.visible = false;
-  this.mars.visible = false;
-  if (this.atmosphere && this.atmosphere.material) this.atmosphere.material.opacity = 0;
-  if (this.halo) {
-    this.halo.visible = true;
-    if (this.halo.material && this.halo.material.color) this.halo.material.color.set(def.halo);
+  globe.moon.visible = false;
+  globe.mars.visible = false;
+  if (globe.atmosphere && globe.atmosphere.material) globe.atmosphere.material.opacity = 0;
+  if (globe.halo) {
+    globe.halo.visible = true;
+    if (globe.halo.material && globe.halo.material.color) globe.halo.material.color.set(def.halo);
   }
-  if (this.rim) this.rim.intensity = 0.55;
-  paintWorld(this, current);
-  warm(this);
+  if (globe.rim) globe.rim.intensity = 0.55;
+  paintWorld(globe, current);
+  warm(globe);
+}
+
+/* What the page calls on the globe it already has, instead of building
+   another one: add the spheres here, then show the world it is on. */
+GlobeView.prototype.installWorlds = function () {
+  install(this);
+  this.applyWorld();
 };
 
 /* Each new world starts turned to its own face: Jupiter to the Great Red
@@ -524,6 +544,7 @@ window.SolvixPlanets = {
 };
 
 window.SolvixGlobe = GlobeView;
-/* The globe may already be on the page: ask for it again, so the new worlds
-   are there from the first frame. */
-window.dispatchEvent(new Event('solvix:globe-ready'));
+/* The globe is already on the page. This tells js/explore.js that the class
+   has learned three more worlds, so it can hand them to that globe — not ask
+   for a new one. */
+window.dispatchEvent(new Event('solvix:planets-ready'));

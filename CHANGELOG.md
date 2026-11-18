@@ -50,6 +50,28 @@ editing a build artefact; instead **`js/planets-extra.js`** patches the class on
 
 Belt behaviour, the hop between machines and the nine mission pages are untouched.
 
+### One globe, not two
+
+The first cut of this had `js/planets-extra.js` announce the new worlds with the same event
+`js/globe.js` uses — `solvix:globe-ready` — and `js/explore.js` answers that event by building a
+globe. So every page load built **two**: one when the bundle arrived, another when the worlds
+did, the first disposed underneath its own render loop. Two WebGL contexts in a row is how a
+phone loses the first, and how a page ends up with a globe that never draws.
+
+- The worlds now announce themselves separately, as `solvix:planets-ready`.
+- `js/explore.js` exposes the globe it holds (`SolvixExplore.globe()`) and, on that event, hands
+  the new worlds to **the globe already on the page** (`installWorlds()`) instead of asking for
+  another one. Only if there is no 3D globe yet — the flat fallback — is one built, and by then
+  the class already knows the new worlds.
+- Everything the module adds to a globe is wrapped: if a world cannot be added, the globe and the
+  rest of the page behave exactly as they did in v5.3.
+
+### If it breaks, it says so
+
+The wing had no way to report a fault: a thrown error left a dead page and a silent console. It
+now carries one quiet line, bottom-left, dismissible, at most twice a page load — the error's own
+message and nothing else. `space/index.html` § `#ee-fault`.
+
 ### Getting in was too fragile
 
 Clicking **Explore by Worlds** could leave you on the wing's home page. Two ways in
@@ -77,6 +99,9 @@ set directly, and machine pages get the same fallback.
   carrying painted maps and no lunar height map, Jupiter alone with the Moon and Mars stood down,
   halo colour and starting turn per world, the asteroid belt still owning its rocks, the Moon
   restored.
+- `.tmp/spacetest/globe-upgrade.test.cjs` — **13 assertions** on the globe's life: one globe per
+  page load, the new worlds joining it in place, a repeated announcement changing nothing, and a
+  world that throws leaving navigation, pins and the page intact.
 - `.tmp/spacetest/route.test.cjs` — **17 assertions** on the ways into Explore by Worlds,
   seven of which fail against the previous build (both failure modes above, and the machine
   page that opened with an empty address).
