@@ -727,7 +727,18 @@ const RECIPES = {
   chassisDetail, ventSlots, nodeDetail, hopperDetail
 };
 
+/* v5.2 · retired shell recipes.
+   These five wrap a part's whole bounding box in opaque plates: ribs + end
+   flanges (ribbedHousing), laminae (layeredPanel), ribs + gate (hopperDetail),
+   or two crossing boxes / I-beam flanges (structuralSection). On a stylised
+   diorama that reads as a stack of grey rectangles dropped over the model —
+   they cannot be selected, carry no label, and hide the part they were meant
+   to enrich (the Earth in lecture 23, the bridge deck in 32). The recipes stay
+   in the file and the rules stay in MODEL_RULES, so this is one line to undo. */
+const RETIRED_RECIPES = new Set(['ribbedHousing', 'layeredPanel', 'hopperDetail', 'structuralSection', 'bridgeJoints']);
+
 function applyRecipe(parent, name, opts, ctx) {
+  if (RETIRED_RECIPES.has(name)) return parent;
   const fn = RECIPES[name] || boltRing;
   try { return fn(parent, opts || {}, ctx); }
   catch (e) {
@@ -770,7 +781,7 @@ const MODEL_RULES = {
   26: { rules: [['block','ribbedHousing',{count:7}], ['bore','vesselBands',{count:2}], ['crank','crankDetail',{}], ['intake','valveSpring',{}], ['exhaust','valveSpring',{}]],
         add: [
           { id:'piston-rings', title:'Piston rings', text:'Three compression rings seal the piston against the bore while letting it slide.', ar:'حلقات المكبس', textAr:'ثلاث حلقات ضغط تمنع تسرب الغاز حول المكبس مع السماح بحركته.', anchor:'bore', recipe:'pistonRings', opts:{size:[1.0,0.5,1.0], radius:0.48} },
-          { id:'conrod', title:'Connecting rod', text:'An I-section rod carries the piston load to the crankshaft pin.', ar:'ذراع التوصيل', textAr:'ذراع بمقطع على شكل حرف I تنقل حمل المكبس إلى محور الكرنك.', anchor:'crank', recipe:'structuralSection', opts:{size:[0.18,1.2,0.18], height:0.22, flange:0.18} }
+          { id:'conrod', title:'Connecting rod', text:'A collared rod carries the piston load to the crankshaft pin.', ar:'ذراع التوصيل', textAr:'ذراع بأطواق تنقل حمل المكبس إلى محور الكرنك.', anchor:'crank', recipe:'flangedPipe', opts:{size:[0.18,1.2,0.18], radius:0.075} }
         ] },
   27: { rules: [['driven','gearDetail',{teeth:30}], ['driver','gearDetail',{teeth:12}], ['torque','graduatedDial',{ticks:20}], ['speed','graduatedDial',{ticks:20}]],
         add: [
@@ -865,7 +876,10 @@ export function enhanceModel(n, root, api) {
     });
   }
 
-  (cfg.add || []).forEach((def) => {
+  /* An added part whose recipe is retired would be an invisible clickable
+     nothing, so it is skipped with its geometry (the explosion step that names
+     it simply has nothing to move for that id). */
+  (cfg.add || []).filter((def) => !RETIRED_RECIPES.has(def.recipe)).forEach((def) => {
     const g = detailGroup();
     g.userData.pick = { id: def.id, title: def.title, text: def.text };
     if (def.opts && def.opts.size) g.userData.cadSize = v3(def.opts.size);
@@ -898,7 +912,7 @@ export function enhanceModel(n, root, api) {
   }
 
   if (!applied.length && tagged.length && cfg.fallback !== false) {
-    applyRecipe(tagged[0], 'ribbedHousing', { count: 4 }, ctx);
+    applyRecipe(tagged[0], 'boltRing', { count: 12 }, ctx);
     applied.push(`${tagged[0].userData.pick.id}:fallback`);
   }
   root.userData.cadEnhanced = true;

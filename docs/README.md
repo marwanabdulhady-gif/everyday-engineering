@@ -69,7 +69,7 @@ have been the v4.3 source):
 
 | File | Repo copy | Zip copy was |
 | --- | --- | --- |
-| `js/models/cad-detail.js` | v4.2 (heritage rules 101–114 corrected in v4.1/v4.2) | v3.6 rule set |
+| `js/models/cad-detail.js` | v5.2 (five shell recipes retired: ribs, laminae, hopper ribs, section boxes, gusset plates; heritage rules 101–114 corrected in v4.1/v4.2) | v3.6 rule set |
 | `js/models/index.js` | wraps robotics factories with `enhanceRobot` | pre-v3.8 registry |
 | `js/models/rob-detail.js` | v3.9 detail layer — **missing from the zip entirely** | absent |
 | `js/models/rob-a.js` … `rob-f.js` | v4.0 (cycle counters, TCP speed, allocation-free frustum) | v3.8-era |

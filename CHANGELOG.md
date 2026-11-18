@@ -6,6 +6,66 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v5.2 — 2026-11-18 — "The grey rectangles are gone"
+
+The report, with a screenshot of lecture 23: **"remove these weird rectangle things that cover
+all the 3d models, they look ugly and weird and don't have any function."**
+
+### What they were
+
+Not the model — the **v3.6 CAD-detail layer**. Each of its recipes drew a shell sized from the
+part's own bounding box, in a dark steel that reads as grey card:
+
+- `ribbedHousing` — six full-size ribs plus two end flanges plus a bolt ring. On lecture 23's
+  Earth (a 4.8-unit sphere) that is a stack of 4.8-unit plates standing in front of the planet;
+  the debris on top of it in the report is the bolt ring.
+- `layeredPanel` — four laminae at 98% of the part's footprint: a solid slab where a wall, a deck
+  or a panel should be. It is what turned the truss bridge's deck into a grey sheet covering the
+  truss in lecture 32.
+- `hopperDetail` — ribs again, plus a gate bar.
+- `structuralSection` — on a group, two crossing boxes the size of the whole part.
+- `bridgeJoints` — gusset plates whose bolt rings came out as columns of blobs.
+
+None of it was selectable, none of it carried a label, and all of it sat between the camera and
+the part it was meant to enrich. That is why it read as "no function": in the app it had none.
+
+### What changed
+
+`js/models/cad-detail.js` now retires those five recipes at the dispatcher, so every
+`MODEL_RULES` entry stays in the file and the change is one line to undo. Everything that reads
+as *detail* rather than *packaging* is kept: bolt rings, fastener grids, flanged pipes, vessel
+bands and manway hatches, gear teeth, piston rings, valve springs, crank throws, graduated dials,
+meridian bands, vent slots, chassis/axle detail, blade hubs and bound pages — plus all five parts
+the layer promotes to selectable objects (piston rings, connecting rod, gear shaft, bearing caps,
+bridge bolts).
+
+Three follow-ons:
+
+- The **connecting rod** (lecture 26) was built by `structuralSection`; it is now a flanged rod,
+  so the part stays visible, selectable and true to its description.
+- Lecture 32's explosion step read *"Remove gusset plates and bolts"*. With no gusset plates to
+  remove it now reads **"Remove the connection bolts"** (Arabic updated in step).
+- The last-resort fallback for a model whose rules match nothing asked for a rib housing; it asks
+  for a bolt ring instead.
+
+### Verification — and how it was seen
+
+There is no headless browser in this environment and the browser CDNs are unreachable, so a
+**software renderer** was written for the occasion: `three` is already vendored, `jsdom` stands in
+for the DOM, and a z-buffered triangle rasteriser projects each factory's world-space geometry to
+a PNG. That makes the model factories reviewable without a browser at all.
+
+- Lecture 23, before → the Earth buried behind eight grey plates. After → Earth, two orbit rings,
+  satellite, land patches, ground station.
+- Lecture 32, before → grey deck slab over the truss plus black gusset debris. After → truss,
+  deck, abutments with bolts.
+- All 36 lectures rendered and reviewed as a contact sheet: no shells left, no model lost.
+- A parts audit over **60 models / 462 tagged parts** confirms no part is left without geometry.
+  The nine parts that report partial geometry are identical in the `?nocad=1` baseline, i.e. they
+  were already like that in v3.5.
+- `?nocad=1` still renders the plain build, and now also serves as the "no detail at all"
+  comparison.
+
 ## v5.1 — 2026-11-18 — "Navigation and UI consistency"
 
 The request: **"improve the navigation and the ui ux consistency."**
