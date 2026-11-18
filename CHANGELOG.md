@@ -50,6 +50,21 @@ editing a build artefact; instead **`js/planets-extra.js`** patches the class on
 
 Belt behaviour, the hop between machines and the nine mission pages are untouched.
 
+### Getting in was too fragile
+
+Clicking **Explore by Worlds** could leave you on the wing's home page. Two ways in
+ended there:
+
+- a fragment in the site's other style — **`#/worlds`**, the form the main site's router
+  uses — was read as an unknown page, and in this app an unknown page is the home page;
+- where the frame refuses `history.pushState` (a sandboxed preview, a browser with history
+  locked down) the fragment never moved, so the router kept reading the old, empty one and
+  painted home again.
+
+The router now accepts a leading slash and a stray capital in a fragment, and moves by
+fragment first: if `pushState` is refused — or silently does nothing — `location.hash` is
+set directly, and machine pages get the same fallback.
+
 ### Verification
 
 - `.tmp/spacetest/worlds.test.cjs` — **41 assertions** against the real page and the real
@@ -62,6 +77,8 @@ Belt behaviour, the hop between machines and the nine mission pages are untouche
   carrying painted maps and no lunar height map, Jupiter alone with the Moon and Mars stood down,
   halo colour and starting turn per world, the asteroid belt still owning its rocks, the Moon
   restored.
+- `.tmp/spacetest/route.test.cjs` — **15 assertions** on the ways into Explore by Worlds,
+  six of which fail against the previous build (both failure modes above).
 - `.tmp/spacetest/nav.test.cjs` — **23 passed / 0 failed** (v5.3 chrome still intact);
   `css.test.cjs` — **0 parse errors**.
 - The maps were looked at before shipping: `.tmp/render/globe-preview.py` projects them onto a lit

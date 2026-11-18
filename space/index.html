@@ -4969,6 +4969,13 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 }
             } catch (e) { }
 
+            /* Same story as goTo(): where history refuses the move, the
+               fragment is set directly so the machine page still opens. */
+            const wanted = newUrl.replace(/^\/+/, '');
+            if ((location.hash || '').replace(/^#/, '') !== wanted) {
+                try { location.hash = '#' + wanted; } catch (e) { }
+            }
+
             clearInterval(missionTimer);
             clearTimeout(missionDelay);
             clearTimeout(revealDelay);
@@ -5082,7 +5089,12 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 
         function parseCurrentRoute() {
             let p = window.location.pathname.replace(/\/$/, '') || '/';
-            let h = (window.location.hash || '').replace(/^#/, '');
+            /* The site's other router writes fragments as '#/lectures', and a
+               fragment gets typed by hand now and then: a leading slash or a
+               capital should still land on the page it names, instead of
+               falling through to the home page at the end of this function. */
+            let h = (window.location.hash || '').replace(/^#/, '').replace(/^\/+/, '');
+            const key = h.toLowerCase();
 
             if (p.startsWith('/devices')) {
                 const slug = p.replace(/^\/devices\/?/, '');
@@ -5092,7 +5104,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                     isDeviceRoute: true
                 };
             }
-            if (h.startsWith('devices/') || h.startsWith('mission/')) {
+            if (key.startsWith('devices/') || key.startsWith('mission/')) {
                 const slug = h.replace(/^(devices|mission)\//, '');
                 return {
                     page: 'mission',
@@ -5100,13 +5112,13 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                     isDeviceRoute: true
                 };
             }
-            if (p === '/worlds' || h === 'worlds') return { page: 'worlds', deviceIndex: -1, isDeviceRoute: false };
-            if (p === '/game' || h === 'game') return { page: 'game', deviceIndex: -1, isDeviceRoute: false };
-            if (p === '/mission' || h === 'mission') return { page: 'mission', deviceIndex: currentVehicle, isDeviceRoute: true };
-            if (p === '/home' || h === 'home' || p === '/' || p === '/solvix' || p === '/index.html') {
+            if (p === '/worlds' || key === 'worlds') return { page: 'worlds', deviceIndex: -1, isDeviceRoute: false };
+            if (p === '/game' || key === 'game') return { page: 'game', deviceIndex: -1, isDeviceRoute: false };
+            if (p === '/mission' || key === 'mission') return { page: 'mission', deviceIndex: currentVehicle, isDeviceRoute: true };
+            if (p === '/home' || key === 'home' || p === '/' || p === '/solvix' || p === '/index.html') {
                 return { page: 'home', deviceIndex: -1, isDeviceRoute: false };
             }
-            return { page: pg[h] || 'home', deviceIndex: -1, isDeviceRoute: false };
+            return { page: pg[key] || 'home', deviceIndex: -1, isDeviceRoute: false };
         }
 
         // A refresh must open the device page at its top, not where the last visit
@@ -5269,6 +5281,20 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             window.SolvixNav.fly(h, id, function () { paintRoute(h, id); });
         }
 
+        /* Move to another page of the app. The fragment is the address, so it
+           has to end up right even where pushState is refused — a sandboxed
+           frame, a browser with history locked down. Without the second half
+           of this, the address never moves, parseCurrentRoute() reads the old
+           (or empty) fragment, and every link lands back on the home page. */
+        function goTo(target) {
+            const h = String(target || '').replace(/^#/, '').replace(/^\/+/, '');
+            if (!h) return;
+            try { history.pushState(null, '', '#' + h); } catch (err) { /* fall through */ }
+            if ((location.hash || '').replace(/^#/, '') !== h) {
+                try { location.hash = '#' + h; } catch (err) { /* nothing else to try */ }
+            }
+        }
+
         // Unified click navigation
         document.addEventListener('click', e => {
             const a = e.target.closest('a[href^="#"], a[href^="/"]');
@@ -5289,7 +5315,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             if (href === '/worlds' || href === '#worlds') {
                 e.preventDefault();
                 cur = 'worlds';
-                try { if (window.location.pathname !== '/worlds') history.pushState({ page: 'worlds' }, '', '/worlds'); } catch(err){}
+                goTo('worlds');
                 route();
                 return;
             }
@@ -5298,7 +5324,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             if (href === '/game' || href === '#game') {
                 e.preventDefault();
                 cur = 'game';
-                try { if (window.location.pathname !== '/game') history.pushState({ page: 'game' }, '', '/game'); } catch(err){}
+                goTo('game');
                 route();
                 return;
             }
@@ -5307,7 +5333,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             if (href === '/' || href === '#home' || href === '/#home') {
                 e.preventDefault();
                 cur = 'home';
-                try { if (window.location.pathname !== '/') history.pushState({ page: 'home' }, '', '/'); } catch(err){}
+                goTo('home');
                 route();
                 return;
             }
@@ -5315,10 +5341,10 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             // Other hash links
             if (href.startsWith('#')) {
                 e.preventDefault();
-                const h = href.slice(1);
+                const h = href.slice(1).replace(/^\/+/, '');
                 if (!h) return;
                 cur = h;
-                try { if (location.hash.slice(1) !== h) history.pushState(null, '', '#' + h); } catch (err) { }
+                goTo(h);
                 route();
             }
         });
