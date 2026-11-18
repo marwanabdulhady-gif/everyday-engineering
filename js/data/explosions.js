@@ -360,7 +360,7 @@ export const EXPLOSIONS = {
       { label: "Fan out the diagonals", parts: ["diag-0-b","diag-1-b","diag-2-b","diag-3-b","diag-4-a","diag-5-a","diag-6-a","diag-7-a"], dir: [0.0,0.0,1.0], travel: 0.8, fan: true },
       { label: "Split the verticals and posts", parts: ["vertical-0-b","vertical-1-b","vertical-2-b","vertical-3-b","vertical-4-b","vertical-5-b","vertical-6-b","vertical-7-b","vertical-0-a","vertical-1-a","vertical-2-a","vertical-3-a","vertical-4-a","vertical-5-a","vertical-6-a","vertical-7-a","post-0-b","post-1-b","post-2-b","post-3-b","post-4-b","post-5-b","post-6-b","post-7-b","post-0-a","post-1-a","post-2-a","post-3-a","post-4-a","post-5-a","post-6-a","post-7-a"], dir: [0.0,0.0,-1.0], travel: 0.75, fan: true },
       { label: "Expose the abutments", parts: ["abutment-a","abutment-b"], dir: [-1.0,0.0,0.0], travel: 0.7, fan: true },
-      { label: "Remove gusset plates and bolts", parts: ["gusset-plates","bridge-bolts"], dir: [0.0,0.0,1.0], travel: 0.65, fan: false },
+      { label: "Remove the connection bolts", parts: ["bridge-bolts"], dir: [0.0,0.0,1.0], travel: 0.65, fan: false },
     ]
   },
   33: {

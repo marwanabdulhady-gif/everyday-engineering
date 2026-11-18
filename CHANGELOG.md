@@ -6,6 +6,201 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v5.2 — 2026-11-18 — "The grey rectangles are gone"
+
+The report, with a screenshot of lecture 23: **"remove these weird rectangle things that cover
+all the 3d models, they look ugly and weird and don't have any function."**
+
+### What they were
+
+Not the model — the **v3.6 CAD-detail layer**. Each of its recipes drew a shell sized from the
+part's own bounding box, in a dark steel that reads as grey card:
+
+- `ribbedHousing` — six full-size ribs plus two end flanges plus a bolt ring. On lecture 23's
+  Earth (a 4.8-unit sphere) that is a stack of 4.8-unit plates standing in front of the planet;
+  the debris on top of it in the report is the bolt ring.
+- `layeredPanel` — four laminae at 98% of the part's footprint: a solid slab where a wall, a deck
+  or a panel should be. It is what turned the truss bridge's deck into a grey sheet covering the
+  truss in lecture 32.
+- `hopperDetail` — ribs again, plus a gate bar.
+- `structuralSection` — on a group, two crossing boxes the size of the whole part.
+- `bridgeJoints` — gusset plates whose bolt rings came out as columns of blobs.
+
+None of it was selectable, none of it carried a label, and all of it sat between the camera and
+the part it was meant to enrich. That is why it read as "no function": in the app it had none.
+
+### What changed
+
+`js/models/cad-detail.js` now retires those five recipes at the dispatcher, so every
+`MODEL_RULES` entry stays in the file and the change is one line to undo. Everything that reads
+as *detail* rather than *packaging* is kept: bolt rings, fastener grids, flanged pipes, vessel
+bands and manway hatches, gear teeth, piston rings, valve springs, crank throws, graduated dials,
+meridian bands, vent slots, chassis/axle detail, blade hubs and bound pages — plus all five parts
+the layer promotes to selectable objects (piston rings, connecting rod, gear shaft, bearing caps,
+bridge bolts).
+
+Three follow-ons:
+
+- The **connecting rod** (lecture 26) was built by `structuralSection`; it is now a flanged rod,
+  so the part stays visible, selectable and true to its description.
+- Lecture 32's explosion step read *"Remove gusset plates and bolts"*. With no gusset plates to
+  remove it now reads **"Remove the connection bolts"** (Arabic updated in step).
+- The last-resort fallback for a model whose rules match nothing asked for a rib housing; it asks
+  for a bolt ring instead.
+
+### Verification — and how it was seen
+
+There is no headless browser in this environment and the browser CDNs are unreachable, so a
+**software renderer** was written for the occasion: `three` is already vendored, `jsdom` stands in
+for the DOM, and a z-buffered triangle rasteriser projects each factory's world-space geometry to
+a PNG. That makes the model factories reviewable without a browser at all.
+
+- Lecture 23, before → the Earth buried behind eight grey plates. After → Earth, two orbit rings,
+  satellite, land patches, ground station.
+- Lecture 32, before → grey deck slab over the truss plus black gusset debris. After → truss,
+  deck, abutments with bolts.
+- All 36 lectures rendered and reviewed as a contact sheet: no shells left, no model lost.
+- Before/after for both models is committed as `docs/galleries/v52-rectangles-before-after.png`
+  so the change can be judged without opening the site.
+- A parts audit over **60 models / 462 tagged parts** confirms no part is left without geometry.
+  The nine parts that report partial geometry are identical in the `?nocad=1` baseline, i.e. they
+  were already like that in v3.5.
+- `?nocad=1` still renders the plain build, and now also serves as the "no detail at all"
+  comparison.
+
+## v5.1 — 2026-11-18 — "Navigation and UI consistency"
+
+The request: **"improve the navigation and the ui ux consistency."**
+
+### The masthead, rebuilt
+
+- **There was no mobile navigation at all.** Below 660px one rule hid every link except the CTA
+  (`.masthead nav a:not(.cta) { display: none }`), so a phone offered *Start with 01* and nothing
+  else — no Heritage, no Robotics, no Space Wing, no Lab, no About. The rule is gone; the bar now
+  collapses at **900px** into a disclosure menu: a 42px button with a bar-to-X icon, a panel under
+  the sticky bar (`100dvh` cap, own scroll, `overscroll-behavior: contain`), and a real open/closed
+  contract — `aria-expanded`, `aria-controls`, `aria-label` that flips between *Menu* and *Close
+  menu*, Escape to close with focus returned to the button, any link press closes it, crossing back
+  above 900px resets it, and the label is bilingual.
+- **The current page is now marked.** Every nav item carries `data-nav`, the router sets
+  `aria-current="page"` plus `.is-current` (the same orange rule the hover state uses), and the
+  mapping follows the collection: lectures 101–114 mark *Heritage*, 201–224 mark *Robotics*,
+  1–36 mark *Lectures*, and the index marks *Lectures* too.
+- **Section anchors stop re-rendering the page.** *Lectures* and *About* are in-page anchors, so
+  every press used to re-run `renderIndex()` — remounting both live mini-models — just to scroll.
+  When the index is already on screen the press now moves the URL with `pushState` (no
+  `hashchange`) and scrolls smoothly; from any other view the normal hash navigation still renders
+  the index first. Repeat presses do not stack history entries.
+- **Anchors clear the sticky bar.** `#lectures` and `#about` get `scroll-margin-top` (84px, 76px on
+  the compact bar) so a heading no longer lands under the masthead.
+
+### Consistency fixes around it
+
+- **RTL.** The nav used `margin-left: auto`; it now uses `margin-inline-start`, so the bar mirrors
+  correctly in Arabic instead of pinning the links to the right in both directions.
+- **Footer.** Four links carried the same inline `color`/`border-bottom` four times over. They are
+  one `.foot-links` rule with a hover and focus state, inside a `nav[aria-label="Collections"]`
+  landmark — no pixels changed, one source of truth added.
+- **Skip link** now actually moves focus: `<main id="view">` gained `tabindex="-1"`.
+- **Page titles have one source of truth.** `renderRoute()` wrote an English title and `syncChrome()` immediately overwrote it with the same string in the current language — two mappings to keep in step, and the first one was always dead. Only `syncChrome()` sets it now.
+- **Buttons.** The Space Wing call to action read *Enter the Space Wing →* while every other
+  collection reads *Open …*. It is now *Open the Space Wing →* (English and Arabic).
+- **Labels.** The masthead item is *Space Wing ✳* rather than *Space ✳*, matching the footer, the
+  teaser and the docs.
+- **Arabic** — five new dictionary entries (*Space Wing ✳*, *Main navigation*, *Menu*,
+  *Close menu*, *Collections*), one removed (*Space ✳*), one retitled (*Open the Space Wing →*).
+
+### The Space Wing gets a way out
+
+Its own nav walks eight pages of the wing and nothing else, so arriving there was a dead end.
+A fixed **← Everyday Engineering** chip now sits bottom-left at `z-index: 902` — clear of the AI
+buttons parked bottom-right at 900/901, and deliberately outside `#nav`, because the wing's ink
+marker measures `#nav a.on` and would have been thrown off by an extra child.
+
+### Verification
+
+- **Functional tests in a real DOM.** `jsdom` loads the shipped `index.html`, the nav block is
+  lifted verbatim from `js/app.js`, and 36 assertions cover: open/close, the label flip, Escape
+  restoring focus, a link press closing the panel, `aria-current` for all eleven hash cases with
+  exactly one active item, the section-anchor path (`defaultPrevented`, URL moved, element
+  scrolled, **no** `hashchange`), and deep views keeping normal hash navigation. 36/36 pass.
+- **CSS parsed, not eyeballed.** `css-tree` reports 0 parse errors across both stylesheets and
+  confirms the eight rules that carry this pass (hidden toggle, panel open state, X icon, current
+  page, `dvh` cap, scroll margin…).
+- `index.html` tags balance, all 55 relative module imports resolve, every new dictionary key is
+  present in the shipped sources, and the served pages still answer 200.
+- **Still not rendered in a browser** — no headless Chromium here and the browser CDNs are out of
+  reach. The layout was reasoned from the cascade, not seen. Please eyeball the 900px breakpoint,
+  the open panel, and the wing chip in the live preview before merging.
+
+---
+
+## v5.0 — 2026-11-18 — "The Space Wing"
+
+The request: **"add this space part to our site"**, pointing at the SOLVIX + Space Memory merged
+build in Drive (folder `1rAak0ulYb2_QU5-LAecgENk_reI7t-1E`).
+
+### What landed
+
+- **`space/`** — the delivered merged app (147 files, 30 MB) vendored whole: `index.html` (579 KB,
+  styles and router inline), the SOLVIX engine (`explore`, `viewer`, `globe`, `globe-viewer`,
+  `detail-viewer`, `dual-craft`), the Space Memory runtime (`sm-v2`, `sm-journey`,
+  `sm-worlds-data`, `sm-comic`), 13 glTF spacecraft, 10 planetary maps, 43 mission photos,
+  9 narration clips, 15 comic pages, 3 Draco decoders, and self-hosted Tailwind, Font Awesome and
+  26 font faces. No CDN and no build step, like the rest of the site.
+- **Masthead** — a fourth wing: `Space ✳` → `space/` (plain `href`, because it is a full document
+  load, not a hash route). `index.html`.
+- **Footer** — `The Space Wing →`, the thirteenth-spacecraft count, and an intro line that now
+  mentions all four collections. `index.html`.
+- **Front page** — a fourth teaser panel after Robotics: poster (`space/assets/spaceship.webp`),
+  live tag, copy and the `Enter the Space Wing →` call to action. `js/app.js`.
+- **Styling** — `.space-teaser` block appended to `css/upgrades.css`: a dark space-palette art
+  panel inside the cream page (radial nebula, vignette, cyan live tag), responsive at 900 px.
+- **Arabic** — 17 new dictionary entries in `js/core/i18n.js` for the masthead, footer, teaser and
+  counts, plus the two neighbouring strings that had been missed in earlier passes (`Robotics ✳`,
+  `Open the Lab →`) and an updated footer sentence key. Every new key was checked against the
+  rendered sources: all 17 match a text node verbatim.
+
+### Subfolder hosting — three changes to the delivered app, nothing else
+
+The merged build assumed it owned the site root. Hosting it at `/space/` needed:
+
+1. **Asset URLs.** `js/detail-viewer.js` (19 strings) and `js/globe-viewer.js` (5) loaded models,
+   textures and the Draco decoder from root-absolute URLs (`/models/…`, `/textures/…`,
+   `/draco/`) — every one 404s from a subfolder. Now relative, resolved against `<base href="./">`.
+2. **Router URLs.** SOLVIX's router pushed `/`, `/worlds`, `/game`, `/devices/<id>`. From
+   `/space/` those escape the wing, 404 on reload, and `/` would land on this site's index. A
+   shim at the top of `space/index.html` maps each push onto the hash routes
+   `parseCurrentRoute()` already understands (`#home`, `#worlds`, `#game`, `#mission`,
+   `#devices/<id>`), skipping a push when the hash is already current. Every wing page now
+   survives a reload, and the wing never leaves its folder in the address bar.
+3. **One hard-coded link.** `href="/worlds"` → `href="#worlds"`.
+
+### Verification
+
+- All 10 modules in `space/js/` parse as ES modules; the inline shim and router blocks parse;
+  `js/app.js` and `js/core/i18n.js` still parse; the site's 55 relative imports all resolve.
+- Every static asset reference in `space/` was resolved on disk: 13/13 models, 10/10 textures,
+  3/3 Draco files, 43/43 mission photos, 15/15 comic pages, 9/9 audio clips, all fonts and CSS.
+  The only unresolved references are the three the delivery already documented as never deployed
+  (`assets/mascot/*`, `assets/audio/manifest.json`, an `images/x.jpg` placeholder) — both fail
+  gracefully in the original.
+- Served the repository and requested 16 representative URLs from both documents: all **200**,
+  correct content types (`.glb` → `model/gltf-binary`, `.wasm` → `application/wasm`, woff2, mp3,
+  webp, jpg) — including `/space/`, `/space/models/apollo-lunar-module.glb`,
+  `/space/draco/draco_decoder.wasm`, `/space/textures/moon-dem.png` and the teaser poster.
+- Not verified in a browser: this sandbox has no headless Chromium and the browser CDNs are out of
+  reach, so the wing's WebGL scenes were checked statically (module parse, asset resolution, HTTP)
+  rather than rendered. The shipped build's own QA claims hold for its previous home.
+
+### Not imported
+
+`backups-original-sites.zip` (49 MB, the two untouched originals) stays in Drive. `space/README.md`
+keeps the delivery's own notes, including the two pre-existing behaviours: `/devices/<id>` typed
+directly is blank (hash form and in-app navigation are fine), and the mascot/voice assets above.
+
+---
+
 ## v4.3 — 2026-11-17 — "Rendering quality upgrade"
 
 The user's request: **"upgrade the quality and rendering and detailing of the 3d models and simulations."**

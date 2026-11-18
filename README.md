@@ -1,6 +1,10 @@
 # Everyday Engineering
 
-**Seventy-four interactive 3D models in one static site.** Thirty-six lectures about the engineered world you already live in — houses, water, power, networks, machines, roads and systems — plus a **Heritage Collection** of fourteen inventions from *1001 Inventions: Muslim Heritage in Our World*, and a **Robotics Collection** of twenty-four lectures from TTC's *Robotics* course (Dr John Long). Every record has a written story, an explorable 3D model, sliders, a cinematic story mode and a quiz.
+**Seventy-four interactive 3D models in one static site — plus a Space Wing of thirteen spacecraft.** Thirty-six lectures about the engineered world you already live in — houses, water, power, networks, machines, roads and systems — plus a **Heritage Collection** of fourteen inventions from *1001 Inventions: Muslim Heritage in Our World*, a **Robotics Collection** of twenty-four lectures from TTC's *Robotics* course (Dr John Long), and the **Space Wing** (`space/`): SOLVIX and Space Memory merged into a second document that ships beside this one. Every record has a written story, an explorable 3D model, sliders, a cinematic story mode and a quiz.
+
+**v5.2 removes the grey rectangles from the models.** The v3.6 CAD-detail layer sized its shells from each part's bounding box, so lecture 23's Earth sat behind eight plates, lecture 32's deck became a slab over its own truss, and every wall, hopper and housing gained ribs it never asked for — unselectable, unlabelled, and squarely between the camera and the part. Five shell-drawing recipes are retired (ribs, laminae, hopper ribs, section boxes, gusset plates); the bolts, gears, dials, bands, flanges and the five extra selectable parts all stay. Verified with a software renderer built for the occasion — every one of the 36 lectures rendered and reviewed, plus an audit of 462 parts. See `CHANGELOG.md`. **v5.1 gives the site a navigation that works everywhere.** The masthead used to hide every link but the CTA below 660px — a phone had no menu at all. It now collapses at 900px into a disclosure menu (bar-to-X button, Escape closes, focus returns), every nav item marks the current page with `aria-current`, *Lectures*/*About* scroll instead of re-rendering the index, anchors clear the sticky bar, and the footer links became one rule inside a landmark. The Space Wing also gained a persistent **← Everyday Engineering** chip — until now it was a dead end. See `CHANGELOG.md`.
+
+**v5.0 opens the Space Wing.** A fourth nav entry, `Space ✳`, leaves this document for `space/` — the SOLVIX mission viewer and the Space Memory archive delivered as one app, untouched apart from the three path changes subfolder hosting needs (see below). Thirteen spacecraft in Draco-compressed glTF over ten planetary maps, nine narrated devices, eight talking machines on an artifact map, a launch-to-separation narrative, a fifteen-page flip-book comic and a five-question mission check, all on the same offline-first footing: no CDN, no build step, self-hosted fonts. The front page gained a fourth teaser panel, the masthead and footer a link, and the Arabic dictionary the strings for both. `space/README.md` documents the app itself.
 
 **v3.2 adds an Arabic toggle in the top masthead.** It switches the whole interface to RTL, persists the choice in `localStorage`, and translates the UI chrome, all 50 model titles, slider labels, part vocabulary, story headings, quiz prompts, 3D canvas callouts, page titles and the search snippet. Arabic uses the operating system's Arabic font stack — no external font or CDN. Long-form lecture prose and part descriptions deliberately remain the original English source text; Arabic story narration speaks a short Arabic caption instead.
 
@@ -37,6 +41,51 @@ It is a static ES-module site: no build step, no npm install, no server-side cod
 | `#/lecture/201` … `#/lecture/224` | Robotics models (same view, source link to the TTC course) |
 | `#/robotics` | Robotics Collection: hero, 24 cards with domain tags, simulator explainer, sources |
 | `#/lab` | Four featured models, all 36 loadable, two-up comparison bench with linked cameras |
+| `space/` | **The Space Wing** — a separate document with its own router. Not a hash route: the masthead's `Space ✳` loads it from the server. |
+
+## The Space Wing
+
+`space/` is a second, self-contained document — not a view inside this router. It is the
+SOLVIX mission viewer and the Space Memory archive, merged:
+
+| Hash (inside `space/`) | Page |
+| --- | --- |
+| `#home` | SOLVIX hero — ship, Earth, astronaut |
+| `#memory` | Space Memory hub — story, archive, quiz, comic doors |
+| `#journey` | Launch → hardware separation narrative |
+| `#memory-worlds` | Artifact map — 8 talking machines, discovery counter |
+| `#worlds` | 3D globes with live mission pins |
+| `#game` | Jigsaw (easy) + spacecraft builder expedition (hard) |
+| `#quiz` | 5-question mission check |
+| `#comic` | Marv's comic — flip-book reader, 15 pages |
+| `#mission`, `#devices/<id>` | 3D mission dossier (9 vehicles) |
+
+It stays a separate document for a reason: it carries its own engine, its own router, its own
+dark palette and a 579 KB inline stylesheet. Folding that into `js/app.js` would mean rewriting
+two navigators into one; shipping it beside the site costs one link and keeps both apps honest.
+
+**How it is wired in:** the masthead gains `Space ✳` (a plain `href="space/"`, because it is a
+full page load), the footer gains `The Space Wing →` and a thirteenth-spacecraft count, the index
+view gains a fourth teaser panel with a poster from `space/assets/spaceship.webp`, and
+`js/core/i18n.js` gains the Arabic strings for all of it.
+
+**Three changes were needed for subfolder hosting** — everything else is the delivered app:
+
+1. `space/js/detail-viewer.js` and `space/js/globe-viewer.js` fetched models, textures and the
+   Draco decoder from root-absolute URLs (`/models/…`, `/textures/…`, `/draco/`), which 404 from
+   `/space/`. They are now relative, resolving against `<base href="./">`.
+2. SOLVIX's router pushed root-absolute page URLs (`/`, `/worlds`, `/game`, `/devices/<id>`).
+   Under `/space/` those escape the app, 404 on reload, and `/` would land on *this* index. A
+   small shim at the top of `space/index.html` maps each push onto the hash routes the router
+   already parses (`#home`, `#worlds`, `#game`, `#mission`, `#devices/<id>`), so the address bar
+   stays inside the wing and every page survives a reload.
+3. The one hard-coded `href="/worlds"` became `href="#worlds"`.
+
+A fixed **← Everyday Engineering** chip floats bottom-left inside the wing, so the site is never a dead end: the wing's own nav only walks its own eight pages. It sits at `z-index: 902`, clear of the wing's AI buttons (900/901), and outside `#nav` so it cannot disturb the wing's ink marker.
+
+`space/README.md` is the delivery's own README — run notes, contents, and two known pre-existing
+gaps it documents: `assets/mascot/*` and `assets/audio/manifest.json` were never deployed on the
+original site and fail gracefully (craft preview hides, voice falls back to speech synthesis).
 
 ## Project map
 
@@ -71,6 +120,14 @@ js/
     explosions.js         74 curated per-model disassembly plans (306 ordered steps)
 assets/fonts/              DM Sans + Space Grotesk (woff2)
 vendor/three.bundle.js     Three.js + OrbitControls
+space/                     the Space Wing: SOLVIX + Space Memory, its own document
+  index.html               the whole wing (579 KB, styles and router inline)
+  js/                      SOLVIX engine (explore, viewer, globe, detail-viewer, dual-craft)
+                           + Space Memory runtime (sm-v2, sm-journey, sm-worlds-data, sm-comic)
+  models/                  13 glTF spacecraft        textures/  10 planetary maps
+  draco/                   3 mesh decoders           assets/missions/  43 mission photos
+  audio/                   9 narration clips         images/    15 comic pages
+  css/ fonts/ webfonts/    self-hosted Tailwind, Font Awesome and 26 font faces
 CHANGELOG.md               dated log of every update pass
 docs/                      guidebooks, audits, sync manifests, galleries, QA captures
   guidebooks/              source reading for the course (guidebook, -2, -3)
@@ -93,7 +150,7 @@ docs/                      guidebooks, audits, sync manifests, galleries, QA cap
 | Heritage sliders | `motion` runs the mechanism · `cutaway` opens it up · `Then → Now` crossfades in a modern descendant |
 | Story mode | `← →` beats · `1–9` jump · `Home`/`End` · `Space` next · `P` autoplay · `F` camera follow · `N` narration · `Esc` close |
 | Story tools | Follow part · Narrate · `1× / 1.5× / 2×` speed · Play/Pause · Explore · Close |
-| Masthead | `EN / ع` switch toggles Arabic RTL; the choice survives a reload |
+| Masthead | links mark the current page; below 900px the bar collapses into a menu button (`Esc` closes it) · `EN / ع` switch toggles Arabic RTL; the choice survives a reload |
 | Heritage catalog | search all 103 rows; 14 link to a model, the rest are a visible backlog |
 | The Lab | four featured models, all 36 loadable, plus a two-up comparison bench with linked cameras |
 
@@ -125,6 +182,7 @@ The site is the root folder; everything about the project is under `docs/`.
 | Path | What it is |
 | --- | --- |
 | `index.html`, `css/`, `js/`, `assets/`, `vendor/` | The site. Static ES modules, local Three.js and fonts, no build. |
+| `space/` | The Space Wing — SOLVIX + Space Memory as its own document, served at `/space/`. |
 | `README.md` | This file — what the site is and how to use it. |
 | `CHANGELOG.md` | Dated log of every upgrade pass, newest first. |
 | `docs/guidebooks/` | Source reading the lectures were written from. |

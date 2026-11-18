@@ -244,6 +244,28 @@ function renderIndex() {
     </div>
   </section>
 
+  <section class="section space-teaser" id="space-teaser">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <h2>And now, past the atmosphere</h2>
+        <div class="rule"></div>
+        <p>A fourth wing, built as its own document: SOLVIX's mission viewer and Space Memory's archive in one app. Thirteen spacecraft in Draco-compressed glTF, ten planetary maps, nine narrated artifacts, a fifteen-page comic and a five-question mission check.</p>
+      </div>
+      <div class="heritage-strip reveal">
+        <div class="space-art">
+          <img src="space/assets/spaceship.webp" alt="SOLVIX spacecraft against a star field" loading="lazy" width="1024" height="342" decoding="async">
+          <span class="live-tag">✳ 13 spacecraft · glTF · Draco</span>
+        </div>
+        <div class="heritage-strip-copy">
+          <div class="eyebrow">The Space Wing · SOLVIX + Space Memory</div>
+          <h3>Apollo, Voyager, Curiosity — and the comic that tells their story.</h3>
+          <p>Open a mission dossier and orbit the real model: lunar module, rovers, landers, probes and two asteroids, over the Moon and Mars. Space Memory adds the human archive — eight talking machines on an artifact map, the launch-to-separation narrative, and a flip-book comic.</p>
+          <p style="margin-top:20px"><a class="btn" href="space/">Open the Space Wing →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="about">
     <div class="wrap">
       <div class="section-head reveal"><h2>How to use this</h2></div>
@@ -1229,20 +1251,20 @@ function renderRobotics() {
 }
 
 /* ---------------------------------------------------------------- router */
+/* v5.1 · document.title is set in one place only — syncChrome(), which knows
+   the current language. This function used to write an English title first and
+   have it overwritten a line later, so every page had two title mappings to
+   keep in step. */
 function renderRoute() {
   const hash = location.hash.replace(/^#\/?/, '');
   if (hash.startsWith('lecture/')) {
-    const n = Number(hash.split('/')[1]);
-    renderLecture(n);
-    const rec = lec(n);
-    document.title = `${rec && (rec.heritage || rec.robotics) ? pad(rec.index) : pad(n)} ${rec ? rec.title : ''} — Everyday Engineering`;
+    renderLecture(Number(hash.split('/')[1]));
     return;
   }
-  if (hash === 'heritage') { renderHeritage(); document.title = 'Heritage Collection — 1001 Inventions in 3D'; return; }
-  if (hash === 'robotics') { renderRobotics(); document.title = 'Robotics Collection — TTC Robotics in 3D'; return; }
-  if (hash === 'lab') { renderLab(); document.title = 'The Lab — Everyday Engineering'; return; }
+  if (hash === 'heritage') { renderHeritage(); return; }
+  if (hash === 'robotics') { renderRobotics(); return; }
+  if (hash === 'lab') { renderLab(); return; }
   renderIndex();
-  document.title = 'Everyday Engineering — the extraordinary in the ordinary';
   if (location.hash === '#lectures') setTimeout(() => $('#lectures')?.scrollIntoView(), 60);
   if (location.hash === '#about') setTimeout(() => $('#about')?.scrollIntoView(), 60);
 }
@@ -1312,9 +1334,97 @@ window.EE_PART_DETAIL = () => mounted.filter((m) => !m.disposed).map((m) => ({
   explodeInfo: m.api.explodeInfo ? m.api.explodeInfo() : null
 }));
 
-function route() { renderRoute(); syncChrome(); }
+/* v5.1 · masthead navigation.
+   Two jobs: keep the current page marked, and run the disclosure menu the
+   masthead collapses into on narrow screens. Both live here rather than in
+   index.html so the state follows the router, including back/forward. */
+
+/** Which nav item owns the current hash? Lectures also owns 1–36. */
+function navKey() {
+  const h = location.hash.replace(/^#\/?/, '');
+  if (h.startsWith('lecture/')) {
+    const n = Number(h.split('/')[1]);
+    if (n >= 101 && n <= 114) return 'heritage';
+    if (n >= 201 && n <= 224) return 'robotics';
+    return 'lectures';
+  }
+  if (h === 'heritage' || h === 'robotics' || h === 'lab') return h;
+  if (h === 'lectures' || h === 'about') return h;
+  return 'lectures';
+}
+
+function syncNavCurrent() {
+  const key = navKey();
+  document.querySelectorAll('#site-nav a[data-nav]').forEach((a) => {
+    const on = a.dataset.nav === key;
+    a.classList.toggle('is-current', on);
+    if (on) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+}
+
+function setupNav() {
+  const head = document.getElementById('masthead');
+  const btn = document.getElementById('nav-toggle');
+  const nav = document.getElementById('site-nav');
+  if (!head || !btn || !nav) return;
+
+  const setOpen = (open) => {
+    head.dataset.navOpen = open ? 'true' : 'false';
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const label = tr(open ? 'Close menu' : 'Menu');
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+  };
+  setOpen(false);
+
+  btn.addEventListener('click', () => setOpen(head.dataset.navOpen !== 'true'));
+
+  /* a link press always closes the panel, even when the hash does not change */
+  nav.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && head.dataset.navOpen === 'true') { setOpen(false); btn.focus(); }
+  });
+
+  /* leaving the narrow layout resets the state so the bar is not stuck open.
+     matchMedia is guarded because not every embedder provides it. */
+  const wide = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 901px)') : null;
+  if (wide) {
+    const onWide = () => { if (wide.matches) setOpen(false); };
+    if (wide.addEventListener) wide.addEventListener('change', onWide);
+    else if (wide.addListener) wide.addListener(onWide);
+  }
+
+  window.addEventListener('hashchange', () => setOpen(false));
+
+  /* Section anchors on the index ("Lectures", "About") used to re-render the
+     whole view — remounting both live mini-models — just to scroll a few
+     hundred pixels. When the index is already on screen, move the URL with
+     pushState (which fires no hashchange) and scroll instead. From any other
+     view the normal hash navigation still renders the index first. */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href="#lectures"], a[href="#about"]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+    const id = a.getAttribute('href').slice(1);
+    const target = document.getElementById(id);
+    if (!target || !document.getElementById('lectures')) return;  /* not the index */
+    e.preventDefault();
+    setOpen(false);
+    if (location.hash !== '#' + id) {
+      try { history.pushState(null, '', '#' + id); } catch (err) { location.hash = '#' + id; return; }
+    }
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    syncNavCurrent();
+  });
+  /* the label is bilingual, so refresh it when the language flips */
+  document.addEventListener('ee:langchange', () => setOpen(head.dataset.navOpen === 'true'));
+}
+
+function route() { renderRoute(); syncChrome(); syncNavCurrent(); }
 /* Canvas callouts are baked textures; rebuilding the current view on a
    language switch redraws them in the newly selected language. */
 document.addEventListener('ee:langchange', () => { syncChrome(); route(); });
 window.addEventListener('hashchange', route);
+setupNav();
 route();

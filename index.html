@@ -18,15 +18,21 @@
 <a class="skip-link" href="#view">Skip to content</a>
 <div class="read-progress" aria-hidden="true"><span id="read-progress-fill"></span></div>
 
-<header class="masthead">
+<header class="masthead" id="masthead" data-nav-open="false">
   <div class="wrap">
     <a class="brand" href="#/"><span class="star">✳</span> <span>Everyday&nbsp;<b>Engineering</b></span></a>
-    <nav>
-      <a href="#lectures">Lectures</a>
-      <a href="#/heritage">Heritage ✳</a>
-      <a href="#/robotics">Robotics ✳</a>
-      <a href="#/lab">The Lab</a>
-      <a href="#about">About</a>
+    <!-- v5.1 · the masthead collapses into this disclosure below 900px -->
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false"
+            aria-controls="site-nav" aria-label="Menu" title="Menu">
+      <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+    <nav id="site-nav" aria-label="Main navigation">
+      <a href="#lectures" data-nav="lectures">Lectures</a>
+      <a href="#/heritage" data-nav="heritage">Heritage ✳</a>
+      <a href="#/robotics" data-nav="robotics">Robotics ✳</a>
+      <a href="space/" data-nav="space" class="space-link" title="SOLVIX + Space Memory — open the Space Wing">Space Wing ✳</a>
+      <a href="#/lab" data-nav="lab">The Lab</a>
+      <a href="#about" data-nav="about">About</a>
       <!-- v3.2 · language switch, always visible on top -->
       <button type="button" id="lang-toggle" class="lang-switch" role="switch" aria-checked="false"
               aria-label="Switch to Arabic" title="Switch to Arabic">
@@ -40,22 +46,25 @@
   </div>
 </header>
 
-<main id="view"></main>
+<main id="view" tabindex="-1"></main>
 
 <footer class="foot-wrap">
   <div class="wrap">
     <div>
       <div class="brand" style="font-size:15px;margin-bottom:8px"><span class="star">✳</span> Everyday Engineering</div>
-      <div>Thirty-six lectures, fourteen heritage inventions, twenty-four robotics lectures — seventy-four models. Built to be explored, not just read.</div>
+      <div>Thirty-six lectures, fourteen heritage inventions, twenty-four robotics lectures — seventy-four models — and a Space Wing of thirteen spacecraft. Built to be explored, not just read.</div>
     </div>
     <div style="max-width:34ch">
       Every model runs in the browser on a real 3D engine. Orbit, x-ray, tour the parts, save a view — or let the story fly the camera for you.
     </div>
     <div>
-      <b>36 lectures</b> · 10 domains · <b>14 heritage models</b> · <b>24 robotics models</b><br>
-      <a href="#/heritage" style="color:var(--ink);border-bottom:1px solid var(--orange)">Heritage Collection →</a><br>
-      <a href="#/robotics" style="color:var(--ink);border-bottom:1px solid var(--orange)">Robotics Collection →</a><br>
-      <a href="#/lab" style="color:var(--ink);border-bottom:1px solid var(--orange)">Open the Lab →</a>
+      <p class="foot-counts"><b>36 lectures</b> · 10 domains · <b>14 heritage models</b> · <b>24 robotics models</b> · <b>13 spacecraft</b></p>
+      <nav class="foot-links" aria-label="Collections">
+        <a href="#/heritage">Heritage Collection →</a><br>
+        <a href="#/robotics">Robotics Collection →</a><br>
+        <a href="space/">The Space Wing →</a><br>
+        <a href="#/lab">Open the Lab →</a>
+      </nav>
     </div>
   </div>
 </footer>
