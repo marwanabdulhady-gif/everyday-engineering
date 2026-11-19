@@ -5116,6 +5116,18 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 
         const pg = { home: 'home', worlds: 'worlds', mission: 'mission', game: 'game' }, nm = { post: 'Post' };
 
+        /* v6.0 · the Space Memory pages are painted by the merged router that
+           runs after this one, so this router must keep its hands off them.
+           It used to take any unknown fragment as "not a page of mine" and land
+           on home — which is why '#comic/mars/0/comic' flipped the reader away
+           the moment it opened. Resolve by first segment, so a deep link is
+           judged by the page it belongs to, not the whole path. */
+        const SM_OWNED = ['memory', 'journey', 'memory-worlds', 'quiz', 'comic'];
+        const smHead = function (h) {
+            const head = String(h || '').replace(/^#+/, '').split('/')[0].split('?')[0];
+            return SM_OWNED.indexOf(head) !== -1;
+        };
+
         function parseCurrentRoute() {
             let p = window.location.pathname.replace(/\/$/, '') || '/';
             /* The site's other router writes fragments as '#/lectures', and a
@@ -5296,6 +5308,9 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         let routeStamp = { h: '', t: -1e9 };
         function route() {
             const now = performance.now();
+            /* a fragment the merged router owns is not ours to paint; it has
+               either already painted the page or is about to */
+            if (smHead(location.hash)) return;
             const routeInfo = parseCurrentRoute();
             cur = routeInfo.page;
             if (routeInfo.isDeviceRoute && routeInfo.deviceIndex !== currentVehicle) {
@@ -5369,9 +5384,12 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 
             // Other hash links
             if (href.startsWith('#')) {
-                e.preventDefault();
                 const h = href.slice(1).replace(/^\/+/, '');
                 if (!h) return;
+                /* Space Memory pages, and deep links into them, are the merged
+                   router's business — including '#comic/mars/0/comic' */
+                if (smHead(h)) return;
+                e.preventDefault();
                 cur = h;
                 goTo(h);
                 route();
@@ -5398,7 +5416,10 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 <script src="js/sm-v2.js?v=5.8"></script>
 <script src="js/sm-journey.js"></script>
 <script src="js/sm-worlds-data.js"></script>
-<script src="js/sm-comic.js"></script>
+<!-- v6.0 · the shelf's behaviour changed in this pass; the file had no version
+         query, so a browser that had visited before kept running the old reader
+         against the new markup and the front door did nothing. -->
+<script src="js/sm-comic.js?v=6.0"></script>
 <script>
         /* ============ MERGED ROUTER · Space Memory routes ============ */
         window.addEventListener('DOMContentLoaded', function () {

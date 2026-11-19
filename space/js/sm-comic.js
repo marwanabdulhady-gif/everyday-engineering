@@ -125,6 +125,20 @@
   addEventListener('hashchange', readRoute);
   if (/^#comic(\/|$)/.test(location.hash || '')) setTimeout(readRoute, 0);
 
+  /* v6.0 · and the links do not wait for anyone else to hand us the hash. Any
+     anchor that points into this page opens the stage itself, in the capture
+     phase, so the front door works whichever router gets to it first — and
+     works when the hash is already the one being clicked. */
+  document.addEventListener('click', function (e) {
+    const a = e.target && e.target.closest ? e.target.closest('a[href^="#comic"]') : null;
+    if (!a) return;
+    const h = a.getAttribute('href').slice(1);
+    if (!/^comic(\/|$)/.test(h)) return;
+    e.preventDefault();
+    if (location.hash.slice(1) !== h) { try { history.pushState(null, '', '#' + h); } catch (err) { } }
+    readRoute();
+  }, true);
+
   /* realistic Moon, Mars & galaxy, all drawn in code; each one turns a little on hover */
   const H3 = (x, y, z, s) => { const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + s * 19.19) * 43758.5453; return n - Math.floor(n); };
   const lerp = (a, b, t) => a + (b - a) * t;

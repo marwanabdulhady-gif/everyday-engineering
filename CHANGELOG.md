@@ -52,9 +52,30 @@ already in `space/images/`, byte-identical to the Drive originals, wired into
 The comic is a Mars story, so Mars is the world that gets a count; the Moon and Deep Space
 now say plainly that they are being drawn rather than silently showing nothing.
 
+### And then it still would not open (v6.0.1)
+
+> **"when i open the comic [Read it now · Marv's Comic Book · Open the comic →], doesn't open"**
+
+Two more faults, both between the reader and the wing's *older* router:
+
+- **The old router claimed the fragment.** The SOLVIX handler at the bottom of `index.html`
+  catches every `a[href^="#"]`, calls `parseCurrentRoute()`, and anything it does not
+  recognise becomes **home**. `#comic/mars/0/comic` is not `#comic`, so it flipped the page
+  to Home (or, on a cold load, never left it). It now knows which fragments belong to Space
+  Memory (`SM_OWNED`, matched by *first segment*) and leaves them to the merged router.
+- **The reader module had no cache-buster.** `js/sm-comic.js` was the one script in the wing
+  loaded without a version query, so a browser that had visited before kept running the old
+  reader — which has no deep-link support at all — against the new markup. The front door
+  would set the address and do nothing. It is now `sm-comic.js?v=6.0`.
+- The reader also handles `a[href^="#comic"]` clicks itself, in the capture phase, so the
+  front door opens whether or not a router gets there first.
+
+If you were already on the page when this landed, one hard reload (`Ctrl/Cmd + Shift + R`)
+makes certain — after that the version query keeps it fresh.
+
 ### Verified
 
-- `node page.test.cjs` → **74 passed, 0 failed** (9 new assertions for the shelf).
+- `node page.test.cjs` → **77 passed, 0 failed** (12 new assertions for the shelf).
 - 1440×900: shelf card 312×333 with a 190 px planet, front door 1000×126, reader book
   680×510 with the arrows at y 831–871 inside a 900 px viewport.
 - 390×844: front door stacks to two rows, reader book 328×491, arrows at y 786–826.
