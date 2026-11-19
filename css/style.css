@@ -1,5 +1,5 @@
 /* Everyday Engineering — design system
-   Ink #25322b · Orange #e96b42 · Cream #f6f5ec · Muted #778079 · Line #d9ddd2
+   Ink #25322b · Orange #e96b42 · Cream #f6f5ec · Muted #666f68 · Line #d9ddd2
    Headings: Space Grotesk · Body: DM Sans */
 
 :root {
@@ -8,7 +8,9 @@
   --orange: #e96b42;
   --cream: #f6f5ec;
   --paper: #fffef8;
-  --muted: #778079;
+  /* v6.2 · was #778079 — 3.73:1 on cream at body size, under AA. This is the
+     same grey two steps darker (4.7:1), and it is nearly invisible as a shift. */
+  --muted: #666f68;
   --line: #d9ddd2;
   --line-soft: #e8ebe1;
   --sage: #8fa07a;

@@ -6,6 +6,62 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v6.2 — 2026-11-17 — "One site, page by page"
+
+> **"Continue on improving ui ux consistency and navigation of every single part in the site
+> especially the space part."**
+
+v6.1 fixed where you are. This pass read the wing page by page and asked the narrower question: if
+you landed here from the main site, would anything tell you this page was made somewhere else?
+
+### Six of the eight wing pages had no `h1`
+
+Journey, Artifacts, Quiz, Comic, Explore and Games announced themselves with an `h2` carrying old
+Tailwind classes, so they were the wrong heading level *and* the wrong typeface. They now use the
+one `.sm-page-title` rule the rest of the wing already had; Journey's visible headings are all
+chapter headings, so its page name is there for a screen reader only. Mission and the "coming soon"
+page are `h1`s too, and every `<section aria-labelledby>` now names a heading that exists inside it.
+
+### A class selector was beating every button rule
+
+The v5.9 mapping of the old Tailwind fills (`#ee-main [class*="bg-nasa-blue"]`) is specificity (1,1,0)
+and outranked the ids that style the wing's buttons, so *Next Question*, the AI help button and the
+restart button rendered as 4% chips with 64% text. The mapping now leaves buttons and links alone.
+A contrast sweep over all eight pages is clean.
+
+### The quiz told the eye nothing and the ear less
+
+Answers carry `aria-pressed`, the bar is a `progressbar` with a live value, the options are a
+labelled group and the feedback line is `aria-live`. The badge that said **05 — Mission Check
+Assessment** under an eyebrow that said **Chapter 03** now says 03.
+
+### The journey diagram never opened
+
+The breakup scene is `display:none` until its page is routed in, so the load-time rect was zero and
+the eight pieces stayed hidden until the visitor scrolled. It watches the element itself now. Behind
+that: the core had lost its 64px circle when the scene was renamed (`#breakupScene` →
+`#sm-breakupScene`), and `sm-v2.js` carried a second, dead copy of the same scroll handler —
+removed.
+
+### Pages ended in different places
+
+The games menu was the last page you could only leave by the strip; it now ends `← Explore /
+Memory →` like its neighbours. The comic's front door no longer sits above its own page title,
+Explore and Games have the eyebrow every other page has, and the Explore standfirst no longer
+repeats its title. The last cyan chrome in the wing — the mission overlay and the games standfirst —
+is cream and paper, and `text-gray-300` is themed alongside `text-gray-400`.
+
+### The main site's secondary grey was under AA
+
+`--muted: #778079` is 3.73:1 on cream — the masthead nav, every card's second line, every standfirst
+in the collection pages. It is `#666f68` now (4.7:1), with the inactive language cell and the nav
+links taking the same tone.
+
+Details and measurements: `docs/audits/AUDIT-v6.2-consistency.md`. Screenshots:
+`docs/screenshots/v6.2/`.
+
+---
+
 ## v6.1 — 2026-11-17 — "The wing knows where it is"
 
 > **"Continue on improving ui ux consistency and navigation of every single part in the site

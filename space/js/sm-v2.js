@@ -198,7 +198,9 @@
       mounted[name] = true;
       try {
         if (name === 'home') mountHome();
-        if (name === 'journey') mountJourney();
+        /* v6.2 · journey's scroll FX (and the breakup reveal) live in
+           js/sm-journey.js; the copy that lived here was a second one that set a
+           class no stylesheet defines. */
         if (name === 'worlds') mountWorlds();
         if (name === 'quiz') mountQuiz();
         if (name === 'comic') mountComic();
@@ -222,22 +224,6 @@
           art.style.transform = `translate3d(${-dx}px,${-dy}px,0)`;
         });
       });
-    }
-
-    function mountJourney() {
-      const craft = document.getElementById('sm-craft');
-      const scene = document.getElementById('sm-breakupScene');
-      if (!craft || !scene) return;
-      const check = () => {
-        const r = scene.getBoundingClientRect();
-        if (r.top < innerHeight * .75 && r.bottom > 0) scene.classList.add('sm-breakup-active');
-      };
-      addEventListener('scroll', () => {
-        const y = scrollY;
-        craft.style.transform = `translateY(${Math.cos(y * .004) * 20}px) rotate(${Math.sin(y * .005) * 12}deg)`;
-        check();
-      }, { passive: true });
-      check();
     }
 
     /* ---------- WORLD MAP (Space Memory's own, beside SOLVIX's globe) ---------- */
@@ -364,11 +350,18 @@
         $('quizQuestionNumber').textContent = cur + 1;
         $('quizQuestion').textContent = q.q;
         $('quizProgress').style.width = ((cur + 1) / QS.length * 100) + '%';
+        /* v6.2 · the bar is a progressbar now, so it has to say where it is */
+        var bar = $('quizProgress').parentElement;
+        if (bar && bar.getAttribute('role') === 'progressbar') {
+          bar.setAttribute('aria-valuenow', String(cur + 1));
+          bar.setAttribute('aria-valuemax', String(QS.length));
+        }
         const box = $('quizOptions'); box.innerHTML = '';
         q.o.forEach((o, i) => {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'quiz-opt';
+          b.setAttribute('aria-pressed', 'false');
           b.innerHTML = `<span>${o}</span><i class="fa-regular fa-circle quiz-opt-mark" aria-hidden="true"></i>`;
           b.onclick = () => check(b, i === q.a);
           box.appendChild(b);
@@ -385,7 +378,8 @@
         if (answered) return; answered = true;
         const kids = [...$('quizOptions').children];
         const fb = $('quizFeedback'), q = QS[cur];
-        kids.forEach(b => { b.disabled = true; b.classList.add('is-dim'); });
+        kids.forEach(b => { b.disabled = true; b.classList.add('is-dim'); b.setAttribute('aria-pressed', 'false'); });
+        btn.setAttribute('aria-pressed', 'true');
         if (ok) {
           score++;
           btn.classList.remove('is-dim');
