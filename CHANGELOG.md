@@ -6,6 +6,84 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v6.5 — 2026-11-17 — "Deep Time: a 3D timeline of the universe"
+
+> **"Make a 3d timeline of the universe, search for similar github repos, projects, sites and
+> videos first and then implement it."**
+
+A tenth wing page, `#timeline`. Fifteen stations from the Planck time to now, in a 3D corridor you
+can orbit and fly through — and, underneath it, the two plates that admit what the corridor costs.
+
+### The search, first — as asked
+
+Six repositories, two web projects, three videos, and one book's idea:
+
+| Found | Taken |
+|---|---|
+| `anshvermadev/Cosmic-Particle-Timeline` (ORIGIN, 26,000 particles, 39 scenes) | the playhead, keyboard grammar, reduced motion — not the audio or the particle budget |
+| `russellambriz/early-universe` (the first second, Planck → quark) | the epoch table with temperatures, and its honesty that the Planck era is speculative |
+| `Nayruuu/my-universe` | the habit of labelling data **measured / calculated / illustrative** — every station says how its date is known |
+| `UTKARSH-ai-design/UNIVERSE-Xplorer` | disclose compression rather than hide it |
+| `pratyushshivam/lookback`, `bolinocroustibat/universe-timeline` | log-space zoom, tier labels |
+| **Deep Timeline** (Gary Oberbrunner, 2025; originally a 40-foot paper tape) | the log axis, and the decision to also show what it hides |
+| **ChronoZoom** (Walter Alvarez, Berkeley, 2012) | semantic zoom: time per metre may change, provided it is labelled |
+| **melodysheep**, *Timelapse of the Entire Universe* / *of the Future*; **Carl Sagan's cosmic calendar** | the pace, and the calendar as the linear counter-plate |
+
+Full write-up and the rejected ideas: `docs/plans/TIMELINE-PLAN.md`.
+
+### The problem every version of this idea has
+
+A **linear** timeline makes the first 99.99 % of cosmic history invisible. A **log** timeline —
+put the fifteen stations where they truly fall and ten of them land inside the last 4 % of the
+axis. The page refuses to pick a side and shows all three answers:
+
+1. **the corridor** (3D, interactive) — 15 stations in three labelled segments, each with its own
+   scale, so the story can be read at human pace;
+2. **the true ruler** — one honest log axis, 60.6 decades, the same 15 stations where they really
+   fall, with a dashed bracket over the 4 % that holds ten of them and a linear bar underneath
+   where five of the fifteen vanish inside 4 px;
+3. **the cosmic calendar** — 13.8 Gyr as one year, computed rather than quoted: the Sun on
+   1 September, animals on 17 December, and one calendar second = 437 years, so *all* of farming,
+   writing, Rome and the printing press fit in the last thirty seconds of 31 December.
+
+### The 3D
+
+A real perspective camera — look-at basis, near-plane rejection, painter's-order drawing — into a
+2D canvas. **Not WebGL**, deliberately: the wing's globes and dossiers already use three.js, but a
+WebGL canvas cannot be rendered in this sandbox (no headless Chromium, no GL), and the standing rule
+is that a visual is checked by looking at it. This page's frames come out of the same
+`jsdom` + `@napi-rs/canvas` harness as the falak plates, so every one of them was inspected as a
+PNG. It also keeps a 1.3 MB bundle off a page whose maths is 30 kB, and it degrades to a still
+image instead of a black rectangle.
+
+Interaction: drag to orbit and tilt, scroll to fly, a labelled range input, 15 station buttons,
+← → / Home / End, Space to play, and `prefers-reduced-motion` disables the loop and the autoplay.
+Everything the canvas does is reachable from the DOM, and no canvas carries Arabic.
+
+### Content
+
+Fifteen stations, each with a date, a temperature, a paragraph, one fact, and **how the date is
+known**: Planck epoch, inflation, the particle soup, the first nuclei, recombination, the dark ages,
+the first stars, the first galaxies, reionization, the Milky Way, the Sun and the Earth, first life,
+oxygen, animals, now. The last panel is the punchline: *Homo sapiens* is 0.002 % of cosmic time and
+all of written history is 0.00004 %.
+
+### Verified
+
+- **212 assertions** pass (`.tmp/shot/page.test.cjs`), up from 172, including the log positions
+  (Planck at 0, now at 1, 60.6 decades), the calendar mapping (now = day 365, the Sun = day 243,
+  5,000 years of writing = the last 11 calendar seconds), station ordering in both time and
+  corridor position, and the no-Arabic-in-a-canvas rule extended to the new module.
+- A separate 30-check harness (`.tmp/shot/timelinecheck.mjs`) mounts the real page and clicks it:
+  the panel follows the selection, the buttons press, the scrubber moves the camera, the panel
+  names how each date is known.
+- The four plates are in `docs/screenshots/v6.5/`, including a mid-corridor frame.
+
+The audit — including the layout failures the renders caught in all three plates — is
+`docs/audits/AUDIT-v6.5-timeline.md`.
+
+---
+
 ## v6.4 — 2026-11-17 — "Deeper into the sky, and the sky as a timekeeper"
 
 > **"Dig deeper in astronomy for dummies and other simplified astronomy books and researches to

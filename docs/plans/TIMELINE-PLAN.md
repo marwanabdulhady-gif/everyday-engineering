@@ -1,0 +1,189 @@
+# Deep Time — the 3D timeline, and how it was researched
+
+> **"Make a 3d timeline of the universe, search for similar github repos, projects, sites and
+> videos first and then implement it."**
+
+This file is the search first and the design second, in that order, because the request asked for
+it that way. §1 is what exists in the world, §2 is what was taken from each and what was thrown
+away, §3 is the one problem every version of this idea has to solve, §4 is the page, §5 is what was
+rejected, §6 is how it is checked.
+
+---
+
+## 1 · What already exists
+
+### GitHub
+
+| Repo | What it is | Stack |
+|---|---|---|
+| **`anshvermadev/Cosmic-Particle-Timeline`** | *ORIGIN* — 13.8 Gyr in 26,000 particles, 39 scenes across 5 chapters, press 1–5 to jump, cursor shockwaves, synthesised audio | three.js + GLSL, single HTML file |
+| **`russellambriz/early-universe`** | the first second only: Planck → GUT → inflation → electroweak → quark, with a temperature ramp and a live e-fold counter | three.js 0.160, ES modules, no build |
+| **`Nayruuu/my-universe`** | a 3D map with a timeline attached, 6,333 exoplanets, eclipse engine; **explicitly separates measured / calculated / simulated / illustrative** data | Angular + three.js |
+| **`UTKARSH-ai-design/UNIVERSE-Xplorer`** | scale tour Sun → cosmic web, tap objects for facts, **respects reduced motion**, says distances are compressed | three.js, single file |
+| **`pratyushshivam/lookback`** | true scale, Earth → 46 Gly in one pull-back, log-space zoom, precision frames in float64 | TypeScript + three.js |
+| **`bolinocroustibat/universe-timeline`** | a *2D* zoomable timeline with zoom tiers and a navigator strip | Svelte 5 + TS |
+
+### Sites and projects
+
+- **ChronoZoom** (Walter Alvarez, UC Berkeley, 2012) — the canonical "zoom through all of history",
+  from 13.8 Gyr to a single document. Its lesson is not visual, it is structural: *semantic zoom*,
+  where the amount of time per screen changes by orders of magnitude as you zoom.
+- **Deep Timeline** (Gary Oberbrunner, 2025) — the closest ancestor of this page: a **log-scaled**
+  timeline of the universe, "each segment ten times as long as the same length to the right",
+  originally a 40-foot paper tape in a classroom in the 1970s.
+- **AMNH Ology, *How Did the Universe Begin?*** — the museum framing: an ordering game, then a
+  timeline, then the sentence "the earliest humans didn't appear until 1.8 million years ago —
+  a blink of an eye".
+- **Big Think, *The Universe: A History*** — a scroll-driven set of chapters with the standard
+  staging: primordial fluctuations → atoms 380,000 yr → first stars 50–200 Myr → first galaxies
+  250–550 Myr → maturing galaxies → present.
+
+### Video
+
+- **melodysheep, *Timelapse of the Entire Universe*** (2018, 10 min) — 13.8 Gyr at ~22 Myr a second,
+  and the single most influential artefact of this genre.
+- **melodysheep, *Timelapse of the Future*** (2019) — the same idea run forward, with a counter that
+  doubles every five seconds. In the Long Now interview Boswell names his source: **Carl Sagan's
+  cosmic calendar**, "humans occupy the last hour of the last day".
+- **Carl Sagan, *Cosmos* (1980)** — the cosmic calendar itself: 13.8 Gyr squeezed into one year.
+- The user's earlier source for this wing, **شيخ العمود م01 — نشأة وتطور الكون** (م. عصام جودة),
+  covers the same ground in Arabic and is cited on the page for that reason.
+
+### Numbers, checked
+
+Planck 2018 gives 13.787 ± 0.020 Gyr; recombination at **380,000 yr**, ~3000 K, z ≈ 1100, CMB now
+2.7255 K; dark ages to ~150–200 Myr; first stars ~200 Myr; first galaxies ~400–550 Myr (GN-z11,
+z ≈ 10.6, ~400 Myr); reionization complete ~1 Gyr; Solar System 4.6 Gyr ago (9.2 Gyr after the Big
+Bang); accelerating expansion from ~5 Gyr ago.
+
+---
+
+## 2 · What was taken, and what was not
+
+**Taken**
+
+- From *Deep Timeline*: the log axis as the honest answer to "how do you fit 13.8 Gyr and the first
+  microsecond on one screen". This page's corridor is that idea in depth.
+- From *ChronoZoom*: semantic zoom — the camera is the navigation, and the amount of time per metre
+  of corridor changes between segments, with the change **labelled** rather than hidden.
+- From *early-universe*: the epoch table with temperatures and the honesty that Planck-era physics
+  is speculative. The first two stations say so in the copy.
+- From *my-universe*: **the data must be labelled by how it is known** — measured, inferred,
+  illustrative. Every station on the new page carries one of those three words.
+- From *UNIVERSE-Xplorer* and *ORIGIN*: keyboard navigation, reduced-motion respect, and the
+  particle field as the scene's texture rather than a decoration.
+- From Sagan: the cosmic calendar as a second, linear plate — because log time hides exactly what
+  the calendar shows.
+- From melodysheep: the *playhead*. A timeline you can play is a different object from a timeline
+  you read.
+
+**Not taken**
+
+| Idea | Why not |
+|---|---|
+| WebGL / three.js for this page | the wing already ships three for the globes and the mission dossier, but a WebGL canvas **cannot be verified in this sandbox** (no headless Chromium, no GL) — and the standing rule here is that a visual is checked by looking at it. A 2D canvas with its own perspective transform renders in the existing harness, pixel for pixel. It also keeps a 1.3 MB bundle off a page that needs 30 kB of maths, and it degrades to a still image instead of a black rectangle. |
+| Audio (ORIGIN synthesises its own) | a sound that starts itself is a defect, not a feature |
+| 26,000 particles | the page must hold 60 fps on a mid-range phone; 420 dust points and 15 rings is the budget |
+| 39 scenes with their own shaders | that is a film. This is a page in a site, and it has to carry the wing's chrome |
+| Ending in the far future (melodysheep's move) | the request is a timeline of the universe's history; the future is a different, more speculative page. One sentence at the end points at it. |
+| Scroll-jacking the whole page | the corridor is one element you interact with; the rest of the page scrolls normally |
+
+---
+
+## 3 · The problem, and the design that answers it
+
+Every timeline of the universe fails in the same two directions:
+
+- **Linear** (Sagan's calendar, most museums): the first 99.99 % of the page is the Big Bang and
+  the first galaxies, and the reader takes nothing away about the early universe.
+- **Logarithmic** (Deep Timeline): the first second is 43 of the 60.6 decades between the Planck
+  time and now. Put the stations where they truly fall and **ten of fifteen land in the last 4 % of
+  the corridor** — the story of galaxies, Earth and life becomes a hairline.
+
+The log axis is the truth; the linear one is readable. This page refuses to pick, and shows both:
+
+| Plate | What it shows | The job it does |
+|---|---|---|
+| **01 · the corridor** (3D, interactive) | 15 stations in a perspective corridor, in **three labelled segments**, each with its own scale | the story, in order, at a pace a person can read |
+| **02 · the true ruler** (2D) | one honest log axis, 60.6 decades, the same 15 stations **where they really fall** | the confession: this is how much the corridor compresses, and where |
+| **03 · the calendar** (2D) | 13.8 Gyr as one year, 1 January to 31 December | the linear view, and the punchline: everything human is in the last minute |
+
+Three plates, one subject, and each one is wrong in a way the next one fixes. The corridor is not a
+ruler and the page says so in the plate's own caption, with the numbers.
+
+---
+
+## 4 · The page
+
+**Route** `#timeline`, title **الزمن السحيق · Deep Time**, between the falak page and Explore.
+Nav: `Atlas · Falak · Deep Time · Explore`.
+
+### The corridor (plate 01, 3D)
+
+15 stations along a corridor receding in perspective, in three segments:
+
+| Segment | Covers | Stations |
+|---|---|---|
+| I · the first second | 10⁻⁴³ s → 3 min | Planck, inflation, the particle soup, nucleosynthesis |
+| II · the first light | 380,000 yr → 1 Gyr | recombination, the dark ages, the first stars, the first galaxies, reionization |
+| III · the last nine billion years | 1 Gyr → now | the Milky Way, the Solar System, first life, oxygen, animals, now |
+
+Each station is a ring and a marker; a dust field of 420 points gives the corridor depth; a spine
+runs through it and brightens as the playhead passes. The camera **orbits** (drag), **tilts**
+(drag), and **dollies along time** (wheel, scrubber, arrows, or play). Selecting a ring opens the
+panel: the date, one paragraph, how the date is known (measured / inferred / illustrative), and
+what fraction of cosmic time had passed.
+
+The scale is not one ruler, and the plate prints that: each segment carries the interval it covers
+and the number of decades it packs.
+
+### The true ruler (plate 02)
+
+60.6 decades of log time from 10⁻⁴³ s to 4.35 × 10¹⁷ s, the stations at their real positions, the
+three segments bracketed underneath, and a second grey bar showing where those same stations land
+on a **linear** axis — which is the entire argument for the corridor in one image.
+
+### The calendar (plate 03)
+
+13.8 Gyr mapped to 365 days, 1 January 00:00 to 31 December 24:00. The cosmic stations fall in the
+first week of January; the Sun is born in September; animals arrive in mid-December; and
+*Homo sapiens* appears at 23:52 on 31 December, with all of written history in the last 21 seconds
+— Sagan's line, computed rather than quoted.
+
+### Interaction and access
+
+- Pointer drag orbits and tilts; wheel dollies; a labelled `<input type="range">` scrubs time and
+  is the accessible path to every station; ← → step, Home/End jump, Enter/Space plays.
+- Every canvas keeps `role="img"` and a written `aria-label`; the station list is real buttons with
+  `aria-pressed`, so nothing is reachable only by dragging.
+- `prefers-reduced-motion`: no autoplay, no idle drift, one frame per interaction.
+- Canvas draws English and numerals only — no Arabic in a canvas, ever (the `@napi-rs/canvas`
+  fallback cannot shape it and would draw boxes).
+- No framework, no CDN, no WebGL.
+
+---
+
+## 5 · What was rejected
+
+| Idea | Why |
+|---|---|
+| A spiral galaxy-shaped timeline | beautiful for ten seconds, unreadable for ordering; and it implies a structure the data does not have |
+| A timeline that runs to the heat death | a different page with a different error bar |
+| One segment, log only | §3: ten of fifteen stations in the last 4 % |
+| One segment, linear only | the first second becomes invisible, and the early universe is half the fascination |
+| Auto-playing on load | the reader arrives mid-film; also a reduced-motion violation |
+| Real 3D with WebGL | §2: unverifiable here, heavy, and fragile on old mobile GPUs |
+| 50 stations | the panel would be a list; 15 is what fits the corridor without labels colliding |
+
+---
+
+## 6 · How it is checked
+
+1. **Every plate rendered and looked at**, through the same `jsdom` + `@napi-rs/canvas` harness as
+   the atlas and falak plates: `canvas[data-time]`, with the playhead pinned via
+   `window.__TIMELINE_STATE__` so a frame is reproducible.
+2. **The maths asserted**: station order, the log positions (Planck at 0, now at 1), the segment
+   boundaries, the calendar mapping (now = day 365), and the fraction-of-cosmic-time readout.
+3. **The interaction asserted in the DOM**: 15 station buttons, one `aria-pressed`, the scrubber
+   range and its label, the panel updating on selection, and the three plates present.
+4. **Screenshots** in `docs/screenshots/v6.5/`.

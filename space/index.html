@@ -2460,7 +2460,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
              so the nav disagreed with the chain at the foot of every chapter.
              The two .ee-menu-group spans are the phone panel's group headings;
              they are display:none on the strip. -->
-        <nav id="nav" aria-label="Space Wing"><a href="#home">Home</a><span class="ee-menu-group">Space Memory</span><a href="#memory">Memory</a><a href="#journey">Journey</a><a href="#memory-worlds">Artifacts</a><a href="#quiz">Quiz</a><a href="#comic">Comic</a><span class="ee-menu-group ee-menu-group-tools">The Wing</span><a href="#atlas">Atlas</a><a href="#falak">Falak</a><a href="#worlds">Explore</a><a href="#game">Games</a></nav>
+        <nav id="nav" aria-label="Space Wing"><a href="#home">Home</a><span class="ee-menu-group">Space Memory</span><a href="#memory">Memory</a><a href="#journey">Journey</a><a href="#memory-worlds">Artifacts</a><a href="#quiz">Quiz</a><a href="#comic">Comic</a><span class="ee-menu-group ee-menu-group-tools">The Wing</span><a href="#atlas">Atlas</a><a href="#falak">Falak</a><a href="#timeline">Deep Time</a><a href="#worlds">Explore</a><a href="#game">Games</a></nav>
         <a class="ee-main-link" href="../">Main site <span aria-hidden="true">&rarr;</span></a>
         <div class="snd" id="snd">
             <button type="button" class="snd-btn" id="snd-btn" aria-label="Audio settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="snd-panel">
@@ -3375,13 +3375,128 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 
                 <div class="sm-actions sm-actions-end">
                     <a class="sm-btn ghost" href="#atlas">← Sky Atlas</a>
+                    <a class="sm-btn" href="#timeline">Deep Time →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<section id="timeline" class="page sm-page" aria-labelledby="timeline-title">
+        <div class="sm-scope">
+            <div class="sm-scope-inner" style="max-width:1120px">
+                <div style="text-align:center;margin-bottom:26px">
+                    <span class="sm-eyebrow">The Wing · <span dir="rtl" lang="ar">الزمن السحيق</span></span>
+                </div>
+
+                <header class="atlas-head">
+                    <h1 class="sm-page-title" id="timeline-title"><span dir="rtl" lang="ar">الزمن السحيق</span> · the universe, in three dimensions</h1>
+                    <p class="atlas-lede">Thirteen point eight billion years, from the first ten-to-the-minus-forty-three seconds to the machine you are reading this on. The corridor is 3D: it recedes, it orbits under your hand, and it flies. It is also <b>not one ruler</b> — the page argues with itself about that, and shows you both scales rather than picking one and hoping.</p>
+                    <p class="atlas-source">Fifteen stations, each carrying how its date is known — <b>measured</b>, <b>inferred</b>, or <b>illustrative</b>. The age of the universe is Planck 2018 (13.787 ± 0.020 Gyr); recombination, the dark ages, reionization and the first galaxies follow the standard ΛCDM staging, with JWST's early galaxies kept where the observations are. In Arabic, the same ground is covered by <b>نشأة وتطور الكون</b> (م. عصام جودة, شيخ العمود).</p>
+                </header>
+
+                <figure class="atlas-plate is-wide tl-hero">
+                    <div class="atlas-canvas timeline-canvas">
+                        <canvas data-time="corridor" role="img" tabindex="0" aria-label="A 3D corridor of cosmic time seen in perspective: fifteen glowing rings recede from the Big Bang at the near end to the present day far away, joined by two rails and a dust field. The selected station is orange. Use the scrubber, the station buttons or the arrow keys to move; drag to orbit."></canvas>
+                    </div>
+                    <figcaption>
+                        <p class="atlas-n">01 · the corridor</p>
+                        <h2 class="atlas-h2">Fifteen rooms, three clocks</h2>
+                        <p class="atlas-text">Each ring is a station in time, and the camera is inside the corridor rather than looking at it. Drag to orbit, scroll to fly, click a ring to open it. The three brackets at the foot are the three segments: the corridor <b>changes scale twice</b>, because it has to — see plate 02, which is the same fifteen stations on one honest logarithmic ruler, and then on a linear one, where fourteen of them pile into the first two pixels.</p>
+                    </figcaption>
+                </figure>
+
+                <div class="tl-controls">
+                    <div class="tl-scrub">
+                        <label for="timeline-scrub">Fly to a moment</label>
+                        <input id="timeline-scrub" type="range" min="0" max="1000" value="0" step="1"
+                               aria-label="Position in the corridor, from the Big Bang to now" aria-valuetext="Big Bang">
+                    </div>
+                    <button type="button" id="timeline-play" class="sm-btn ghost" aria-pressed="false">Play the thirteen billion years</button>
+                    <p class="tl-hint">← → step · Home / End jump · drag to orbit · scroll to fly</p>
+                </div>
+
+                <div class="tl-stations" role="group" aria-label="Jump to a station">
+                    <button type="button" data-station="planck" aria-pressed="true" class="is-on">01 · Planck</button>
+                    <button type="button" data-station="inflation" aria-pressed="false">02 · Inflation</button>
+                    <button type="button" data-station="particles" aria-pressed="false">03 · Particles</button>
+                    <button type="button" data-station="nucleo" aria-pressed="false">04 · Nuclei</button>
+                    <button type="button" data-station="recomb" aria-pressed="false">05 · First light</button>
+                    <button type="button" data-station="dark" aria-pressed="false">06 · Dark ages</button>
+                    <button type="button" data-station="stars" aria-pressed="false">07 · First stars</button>
+                    <button type="button" data-station="galaxies" aria-pressed="false">08 · First galaxies</button>
+                    <button type="button" data-station="reion" aria-pressed="false">09 · Reionization</button>
+                    <button type="button" data-station="milkyway" aria-pressed="false">10 · Milky Way</button>
+                    <button type="button" data-station="solar" aria-pressed="false">11 · Sun and Earth</button>
+                    <button type="button" data-station="life" aria-pressed="false">12 · First life</button>
+                    <button type="button" data-station="oxygen" aria-pressed="false">13 · Oxygen</button>
+                    <button type="button" data-station="animals" aria-pressed="false">14 · Animals</button>
+                    <button type="button" data-station="now" aria-pressed="false">15 · Now</button>
+                </div>
+
+                <section class="tl-panel" aria-labelledby="tl-panel-title" aria-live="polite">
+                    <div class="tl-panel-main">
+                        <p class="tl-n"><span data-time-n>01 / 15</span> · <span data-time-known>inferred</span></p>
+                        <h2 class="atlas-h2" id="tl-panel-title"><span data-time-name>The Planck epoch</span> <span class="tl-ar" dir="rtl" lang="ar" data-time-ar>عصر بلانك</span></h2>
+                        <p class="atlas-text tl-date" data-time-date>10⁻⁴³ s</p>
+                        <p class="atlas-text" data-time-text></p>
+                    </div>
+                    <dl class="tl-facts">
+                        <div><dt>How this date is known</dt><dd data-time-known>inferred</dd></div>
+                        <div><dt>Temperature then</dt><dd data-time-temp>~10³² K</dd></div>
+                        <div><dt>Share of cosmic time elapsed</dt><dd data-time-frac>0.0000 %</dd></div>
+                        <div><dt>One thing to keep</dt><dd data-time-fact></dd></div>
+                    </dl>
+                </section>
+
+                <figure class="atlas-plate is-wide">
+                    <div class="atlas-canvas atlas-canvas-xltall">
+                        <canvas data-time="ruler" role="img" aria-label="A single logarithmic time axis covering 60.6 decades from ten to the minus forty-three seconds to thirteen point eight billion years, with the fifteen stations numbered where they truly fall: eleven of them bunched inside the last four per cent. An inset magnifies the final 4.6 decades, and beneath, a linear axis shows fourteen of the fifteen stations collapsed into the first two pixels."></canvas>
+                    </div>
+                    <figcaption>
+                        <p class="atlas-n">02 · the true ruler</p>
+                        <h2 class="atlas-h2">The corridor is lying, and here is the size of the lie</h2>
+                        <p class="atlas-text">One logarithmic axis, to scale, 60.6 decades long. Put the fifteen stations where they actually fall and the story disappears into a sliver at the right-hand end — so the inset magnifies that sliver, and the grey bar at the foot does the same thing on a <b>linear</b> axis, where fourteen stations pile into the first two pixels and only <i>now</i> survives. Plate 01 spreads them out on purpose. This plate is what that costs.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="atlas-plate is-wide">
+                    <div class="atlas-canvas atlas-canvas-xltall">
+                        <canvas data-time="calendar" role="img" aria-label="The cosmic calendar: thirteen point eight billion years compressed into one year, January to December, with the first nine stations inside January, a magnified January strip where the dark ages, the first stars, the first galaxies and reionization are days apart, a list of the mid-year stations from the Sun to animals, and a final bar where the last thirty seconds of 31 December hold the first farms, writing, Rome, the printing press and now."></canvas>
+                    </div>
+                    <figcaption>
+                        <p class="atlas-n">03 · the calendar</p>
+                        <h2 class="atlas-h2">One year, and the last thirty seconds</h2>
+                        <p class="atlas-text">Carl Sagan's calendar, computed rather than quoted: one year is 13.8 billion years, one day is 37.8 million, and <b>one second is 437 years</b>. The Big Bang is on 1 January at midnight and every cosmic station is over by the third week of January — that is what the magnified January strip is for, and even there the first five stations are one mark. The Sun is born on 1 September. Animals arrive on 17 December. Everything anyone has ever farmed, built or written happens in the last <b>thirty seconds</b> of 31 December: writing at 23:59:48, Rome at 23:59:55, the printing press at 23:59:58.7.</p>
+                    </figcaption>
+                </figure>
+
+                <section class="falak-panel" aria-labelledby="tl-sources-title">
+                    <div class="falak-panel-head">
+                        <h2 class="atlas-h2" id="tl-sources-title">What this page was built from</h2>
+                        <p class="atlas-text">The project brief for this page was <i>search for similar work first</i>, so the list is the search: the visualisations that solved a piece of this problem, and what was taken from each. The plan and the rejected ideas are in <code>docs/plans/TIMELINE-PLAN.md</code>.</p>
+                    </div>
+                    <ul class="falak-sources">
+                        <li><a href="https://github.com/anshvermadev/Cosmic-Particle-Timeline" target="_blank" rel="noopener">ORIGIN — Cosmic Particle Timeline</a><span>13.8 Gyr in 26,000 particles, 39 scenes, keyboard jumps. Taken: the playhead, the keyboard grammar, respect for reduced motion. Not taken: the audio and the particle count.</span></li>
+                        <li><a href="https://github.com/russellambriz/early-universe" target="_blank" rel="noopener">early-universe — the first second</a><span>Planck → inflation → electroweak → quark, with temperatures and an honest note that the earliest physics is speculative. Taken: the epoch table and that caveat.</span></li>
+                        <li><a href="https://github.com/Nayruuu/my-universe" target="_blank" rel="noopener">my-universe — a 3D map with a timeline</a><span>Separates measured, calculated, simulated and illustrative data. Taken: every station on this page says how its date is known.</span></li>
+                        <li><a href="https://github.com/UTKARSH-ai-design/UNIVERSE-Xplorer" target="_blank" rel="noopener">UNIVERSE-Xplorer</a><span>A single-file three.js scale tour that discloses its compression. Taken: disclose, do not hide.</span></li>
+                        <li><a href="https://oberbrunner.com/blog/deep-timeline" target="_blank" rel="noopener">Deep Timeline — a log-scaled timeline of the universe</a><span>The closest ancestor: each segment ten times the length of the last, from a 40-foot paper tape in a 1970s classroom. Taken: the log axis, and the decision to also show what it hides.</span></li>
+                        <li><a href="https://news.berkeley.edu/2012/03/14/chronozoom-a-deep-dive-into-the-history-of-everything/" target="_blank" rel="noopener">ChronoZoom (Walter Alvarez, UC Berkeley)</a><span>Zoom from 13.8 Gyr to a single document. Taken: semantic zoom — the amount of time per metre is allowed to change, provided it is labelled.</span></li>
+                        <li><a href="https://www.youtube.com/results?search_query=melodysheep+timelapse+of+the+entire+universe" target="_blank" rel="noopener">melodysheep — <i>Timelapse of the Entire Universe</i> / <i>Timelapse of the Future</i></a><span>13.8 Gyr at 22 million years a second, and in the Long Now interview, the source: Carl Sagan's cosmic calendar. Taken: the pace, the counter, the calendar.</span></li>
+                        <li><a href="https://youtu.be/LZdsqB4A0Tw" target="_blank" rel="noopener">نشأة وتطور الكون — م. عصام جودة (شيخ العمود)</a><span>The Arabic treatment of the same ground, already cited in the wing. Taken: the framing of the early universe for an Arabic-reading audience.</span></li>
+                        <li><span class="falak-ref">Planck Collaboration 2018 · ΛCDM staging · JWST GN-z11</span><span>13.787 ± 0.020 Gyr; recombination at 380,000 yr and z ≈ 1100; reionization complete by ~1 Gyr.</span></li>
+                    </ul>
+                </section>
+
+                <div class="sm-actions sm-actions-end">
+                    <a class="sm-btn ghost" href="#falak">← الفلك الشرعي</a>
                     <a class="sm-btn" href="#worlds">Explore →</a>
                 </div>
             </div>
         </div>
     </section>
 
-    <section id="worlds" class="page" aria-labelledby="worlds-title">
+        <section id="worlds" class="page" aria-labelledby="worlds-title">
         <div class="wrap">
             <p class="sm-eyebrow">The Wing · Explore</p>
             <h1 class="sm-page-title" id="worlds-title">Explore by Worlds</h1>
@@ -5584,7 +5699,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
            on home — which is why '#comic/mars/0/comic' flipped the reader away
            the moment it opened. Resolve by first segment, so a deep link is
            judged by the page it belongs to, not the whole path. */
-        const SM_OWNED = ['memory', 'journey', 'memory-worlds', 'quiz', 'comic', 'atlas', 'falak'];
+        const SM_OWNED = ['memory', 'journey', 'memory-worlds', 'quiz', 'comic', 'atlas', 'falak', 'timeline'];
         const smHead = function (h) {
             const head = String(h || '').replace(/^#+/, '').split('/')[0].split('?')[0];
             return SM_OWNED.indexOf(head) !== -1;
@@ -5895,6 +6010,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 <script src="js/sm-comic.js?v=6.0"></script>
 <script src="js/atlas.js?v=6.3"></script>
 <script src="js/falak.js?v=6.4"></script>
+<script src="js/timeline.js?v=6.5"></script>
 <script>
         /* ============ MERGED ROUTER · Space Memory routes ============ */
         window.addEventListener('DOMContentLoaded', function () {
@@ -5906,7 +6022,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 'comic': 'comic',
                 'atlas': 'atlas'
             };
-            const SM_DATA = { 'memory': 'home', 'journey': 'journey', 'memory-worlds': 'worlds', 'quiz': 'quiz', 'comic': 'comic', 'atlas': 'atlas', 'falak': 'falak' };
+            const SM_DATA = { 'memory': 'home', 'journey': 'journey', 'memory-worlds': 'worlds', 'quiz': 'quiz', 'comic': 'comic', 'atlas': 'atlas', 'falak': 'falak', 'timeline': 'timeline' };
             const pageEls = () => Array.from(document.querySelectorAll('.page'));
             const idFor = h => SM_ROUTES[h] || null;
             /* v6.0 · routing by first segment, so a member page can carry a
@@ -6193,7 +6309,8 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             home: '', memory: 'Space Memory', journey: 'Journey', 'memory-worlds': 'Artifacts',
             worlds: 'Explore', game: 'Games', quiz: 'Quiz', comic: 'Comic', mission: 'Mission',
             atlas: 'Sky Atlas',
-            falak: 'الفلك الشرعي'
+            falak: 'الفلك الشرعي',
+            timeline: 'الزمن السحيق'
         };
         function currentKey() {
             var h = (location.hash || '').replace(/^#/, '');
@@ -7654,6 +7771,75 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         .falak-sources span { color: var(--cream-dim); }
         .falak-sources .falak-ref { color: var(--cream-soft); }
         .sm-scope [lang="ar"] { font-family: var(--font-body); }
+
+
+        /* ---------------------------------------------------------------
+           DEEP TIME · v6.5
+           A 3D corridor, a scrubber, a station strip and a panel. Same
+           card, same pills, same mono numerals as the rest of the wing.
+           --------------------------------------------------------------- */
+        .tl-hero .atlas-canvas { border-radius: var(--w-card-radius) var(--w-card-radius) 0 0; }
+        .timeline-canvas { position: relative; background: #05070f; }
+        .timeline-canvas canvas { display: block; width: 100%; height: 420px; cursor: grab; touch-action: pan-y; }
+        .timeline-canvas canvas:active { cursor: grabbing; }
+        .timeline-canvas canvas:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
+        @media (min-width: 760px) { .timeline-canvas canvas { height: 470px; } }
+        .tl-controls {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px;
+            margin: -2px 0 16px; padding: 14px 18px 16px;
+            border: 1px solid var(--site-line); border-top: 0;
+            border-radius: 0 0 var(--w-card-radius) var(--w-card-radius);
+            background: var(--site-surface);
+        }
+        .tl-scrub { flex: 1 1 260px; min-width: 200px; }
+        .tl-scrub label {
+            display: block; margin-bottom: 6px; font-family: var(--font-ui);
+            font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--cream-dim);
+        }
+        .tl-scrub input[type="range"] {
+            width: 100%; height: 26px; margin: 0; background: transparent;
+            accent-color: var(--orange); cursor: pointer;
+        }
+        .tl-hint {
+            flex: 1 1 100%; margin: 0; font-family: var(--font-mono);
+            font-size: 10.5px; letter-spacing: .06em; color: rgba(246, 245, 236, .38);
+        }
+        .tl-stations { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 20px; }
+        .tl-stations button {
+            min-height: 32px; padding: 0 12px;
+            border: 1px solid var(--site-line-hi); border-radius: 999px;
+            background: transparent; color: var(--cream-dim);
+            font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .02em;
+            cursor: pointer; transition: border-color .18s ease, background-color .18s ease, color .18s ease;
+        }
+        .tl-stations button:hover, .tl-stations button:focus-visible { border-color: var(--cream); color: var(--cream); }
+        .tl-stations button.is-on { border-color: var(--orange); background: rgba(233, 107, 66, .12); color: var(--cream); }
+        @media (prefers-reduced-motion: reduce) { .tl-stations button { transition: none; } }
+        .tl-panel {
+            display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 26px;
+            margin: 0 0 30px; padding: 22px 24px 20px;
+            border: 1px solid var(--site-line); border-radius: var(--w-card-radius);
+            background: var(--site-surface);
+        }
+        @media (max-width: 820px) { .tl-panel { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
+        .tl-n {
+            margin: 0 0 8px; font-family: var(--font-mono); font-size: 10px;
+            letter-spacing: .18em; text-transform: uppercase; color: #f0a189;
+        }
+        .tl-panel .atlas-h2 { margin-bottom: 6px; }
+        .tl-ar { font-size: .72em; color: var(--cream-dim); font-weight: 400; }
+        .tl-date {
+            margin: 0 0 12px; font-family: var(--font-mono); font-size: 15px;
+            letter-spacing: .04em; color: var(--orange); font-variant-numeric: tabular-nums;
+        }
+        .tl-facts { margin: 0; font-family: var(--font-body); font-size: 12.5px; }
+        .tl-facts > div { padding: 9px 0; border-bottom: 1px solid var(--site-line); }
+        .tl-facts > div:last-child { border-bottom: 0; }
+        .tl-facts dt {
+            margin-bottom: 3px; font-family: var(--font-mono); font-size: 9.5px;
+            letter-spacing: .14em; text-transform: uppercase; color: var(--cream-dim);
+        }
+        .tl-facts dd { margin: 0; color: var(--cream); line-height: 1.5; }
 
         /* v6.2 · the mission stage was the last cyan chrome inside the wing:
            cream labels, a paper pill, none of the old glow */

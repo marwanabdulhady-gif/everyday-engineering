@@ -1,0 +1,884 @@
+/* =========================================================
+   DEEP TIME — a 3D timeline of the universe
+   ---------------------------------------------------------
+   Fifteen stations from 10⁻⁴³ s to 13.8 Gyr, in a corridor
+   that recedes in perspective. The camera flies along it,
+   orbits it and tilts it; the panel does the explaining.
+
+   The corridor is NOT one ruler, and the page says so: three
+   labelled segments, each with its own scale, because a single
+   log axis puts ten of these fifteen stations inside the last
+   4 % of its length. Plate 02 is that honest ruler, drawn
+   underneath the claim; plate 03 is the linear view.
+
+   Conventions, the same as the Atlas and Falak:
+     · cream type, hairlines, orange for "look here"
+     · no Arabic inside a canvas — canvas cannot shape it
+     · prefers-reduced-motion draws one frame and stops
+     · an offscreen plate draws nothing at all
+     · 3D is a perspective transform into a 2D canvas: no
+       WebGL, no bundle, and a frame that can be rendered and
+       looked at outside a browser
+   ========================================================= */
+(function () {
+  'use strict';
+  if (window.__WING_TIMELINE__) return;
+  window.__WING_TIMELINE__ = true;
+
+  var W = {};
+  function palette() {
+    var cs = getComputedStyle(document.documentElement);
+    var pick = function (n, f) { return (cs.getPropertyValue(n) || '').trim() || f; };
+    W.cream = pick('--cream', '#f6f5ec');
+    W.creamDim = pick('--cream-dim', 'rgba(246,245,236,.64)');
+    W.creamSoft = pick('--cream-soft', 'rgba(246,245,236,.84)');
+    W.line = pick('--site-line', 'rgba(246,245,236,.16)');
+    W.lineHi = pick('--site-line-hi', 'rgba(246,245,236,.34)');
+    W.orange = pick('--orange', '#e96b42');
+    W.mono = '"DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+  }
+
+  var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------------------------------------------------
+     drawing helpers
+     --------------------------------------------------------- */
+  function fit(cv) {
+    var r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    var d = Math.min(devicePixelRatio || 1, 2);
+    var w = Math.round(r.width * d), h = Math.round(r.height * d);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.clearRect(0, 0, r.width, r.height);
+    return { ctx: ctx, w: r.width, h: r.height };
+  }
+
+  function label(ctx, text, x, y, opts) {
+    opts = opts || {};
+    ctx.save();
+    ctx.font = (opts.weight || 500) + ' ' + (opts.size || 9.5) + 'px ' + W.mono;
+    ctx.fillStyle = opts.color || W.creamDim;
+    ctx.textBaseline = opts.baseline || 'middle';
+    if (opts.track) {
+      var chars = String(text).split(''), widths = [], total = 0, i, cw;
+      ctx.textAlign = 'left';
+      for (i = 0; i < chars.length; i++) { cw = ctx.measureText(chars[i]).width; widths.push(cw); total += cw + opts.track; }
+      var sx = opts.align === 'right' ? x - total + opts.track : opts.align === 'center' ? x - total / 2 : x;
+      for (i = 0; i < chars.length; i++) { ctx.fillText(chars[i], sx, y); sx += widths[i] + opts.track; }
+      ctx.restore();
+      return total;
+    }
+    ctx.textAlign = opts.align || 'left';
+    ctx.fillText(text, x, y);
+    var w = ctx.measureText(text).width;
+    ctx.restore();
+    return w;
+  }
+
+  function hairline(ctx, x1, y1, x2, y2, color, width) {
+    ctx.save();
+    ctx.strokeStyle = color || W.line;
+    ctx.lineWidth = width || 1;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function dot(ctx, x, y, r, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    ctx.restore();
+  }
+
+  function glow(ctx, x, y, r, rgb, a) {
+    var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(' + rgb + ',' + a + ')');
+    g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    ctx.save();
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    ctx.restore();
+  }
+
+  /* seeded random, so a frame is reproducible */
+  function rand(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  /* ---------------------------------------------------------
+     the data
+     t  = seconds after the Big Bang (the honest axis, plate 02)
+     u  = position in the corridor, per segment (the readable one)
+     known = how the date is known: measured / inferred
+     --------------------------------------------------------- */
+  var SEGMENTS = [
+    { id: 'one', span: '10⁻⁴³ s → 3 min', note: '43 decades in one third of the corridor',
+      from: 0.00, to: 0.295, name: 'I · the first second' },
+    { id: 'light', span: '380,000 yr → 1 Gyr', note: '3 more decades, and no light at all for most of them',
+      from: 0.305, to: 0.615, name: 'II · the first light' },
+    { id: 'life', span: '1 Gyr → 13.8 Gyr', note: 'the last two decades: everything you can see',
+      from: 0.625, to: 1.00, name: 'III · the last nine billion years' }
+  ];
+
+  var STATIONS = [
+    { id: 'planck', name: 'The Planck epoch', ar: 'عصر بلانك', date: '10⁻⁴³ s', short: '3.7 Gyr ago', short: '10⁻⁴³ s', t: 1e-43, u: 0.020, seg: 0,
+      known: 'inferred', temp: '~10³² K',
+      text: 'Ten-to-the-minus-forty-three seconds is the smallest time physics can name. Below it gravity and quantum mechanics have no common language, and no theory yet says what happened.',
+      fact: 'The whole universe was smaller than a proton, and the four forces may have been one.' },
+    { id: 'inflation', name: 'Inflation', ar: 'التضخم', date: '10⁻³⁶ → 10⁻³² s', short: '10⁻³⁶ s', t: 1e-34, u: 0.090, seg: 0,
+      known: 'inferred', temp: '~10²⁸ K',
+      text: 'In a sliver of a second the universe multiplies its size by at least 10²⁶. That is why it is so flat, so uniform, and yet has structure: quantum jitter was stretched into the seeds galaxies would later grow from.',
+      fact: 'The mechanism is unknown. The evidence is the pattern in the cosmic microwave background.' },
+    { id: 'particles', name: 'The particle soup', ar: 'حساء الجسيمات', date: '10⁻¹² → 1 s', short: '10⁻¹² – 1 s', t: 1e-6, u: 0.170, seg: 0,
+      known: 'measured in accelerators', temp: '10¹⁵ → 10¹⁰ K',
+      text: 'Quarks, gluons, electrons and their antimatter, hotter than any star. As it cools the forces separate and quarks lock into protons and neutrons; matter and antimatter annihilate almost completely.',
+      fact: 'About one particle in a billion survived. That surplus is every atom you are made of.' },
+    { id: 'nucleo', name: 'The first nuclei', ar: 'التخليق النووي', date: '3 → 20 minutes', short: '3 – 20 min', t: 180, u: 0.250, seg: 0,
+      known: 'measured', temp: '10⁹ K',
+      text: 'For about a quarter of an hour the universe is a working fusion reactor: protons and neutrons fuse into deuterium, helium-4 and a trace of lithium. Then expansion cools it below ignition and it stops for ever.',
+      fact: 'The recipe is 75 % hydrogen and 25 % helium by mass — and that is what the oldest gas measures.' },
+    { id: 'recomb', name: 'Recombination', ar: 'إعادة الاتحاد', date: '380,000 years', short: '380,000 yr', t: 1.198e13, u: 0.345, seg: 1,
+      known: 'measured', temp: '3,000 K → 2.7255 K',
+      text: 'At about 3,000 K electrons settle onto nuclei and the fog clears: light travels freely for the first time. That light is still arriving, stretched by expansion into microwaves — the oldest photograph there is.',
+      fact: 'Redshift z ≈ 1100. The ripples in that photograph are the ancestors of every galaxy.' },
+    { id: 'dark', name: 'The dark ages', ar: 'العصور المظلمة', date: '380,000 yr → ~150 Myr', short: '150 Myr', t: 3.15e15, u: 0.405, seg: 1,
+      known: 'inferred', temp: '60 K → 40 K',
+      text: 'No stars, no galaxies, no light at all: hydrogen and helium falling slowly inward under gravity. The least observed stretch of cosmic history, and the one that decides where the first stars will appear.',
+      fact: 'Nothing in this era has been seen yet. Radio telescopes are trying to hear it.' },
+    { id: 'stars', name: 'The first stars', ar: 'أول النجوم', date: '~200 million years', short: '200 Myr', t: 6.3e15, u: 0.465, seg: 1,
+      known: 'inferred', temp: '40 K',
+      text: 'The first stars are nothing like the Sun: hundreds of solar masses, blue-white, burning out in a few million years and collapsing into black holes. Their ultraviolet light starts to strip the hydrogen around them.',
+      fact: 'Population III — hydrogen and helium only, with no metals at all, so we have never seen one.' },
+    { id: 'galaxies', name: 'The first galaxies', ar: 'أول المجرات', date: '~400–550 million years', short: '500 Myr', t: 1.58e16, u: 0.525, seg: 1,
+      known: 'measured', temp: '25 K',
+      text: 'Gravity gathers the stars into the first galaxies, and the cosmic web becomes visible in outline: filaments, walls, voids. JWST has now photographed galaxies this early — small, bright, and already chemically strange.',
+      fact: 'GN-z11 is seen 400 million years after the Big Bang, at redshift 10.6.' },
+    { id: 'reion', name: 'Reionization ends', ar: 'نهاية إعادة التأين', date: '~1 billion years', short: '1 Gyr', t: 3.15e16, u: 0.585, seg: 1,
+      known: 'measured', temp: '20 K',
+      text: 'Enough starlight has flooded the universe to ionise the hydrogen between the galaxies. The fog lifts for the second time — this time because there are sources of light inside it.',
+      fact: 'The last global phase change the universe has had.' },
+    { id: 'milkyway', name: 'The Milky Way assembles', ar: 'درب التبانة', date: '~9 billion years', short: '9 Gyr', t: 2.84e17, u: 0.665, seg: 2,
+      known: 'inferred', temp: '15 K',
+      text: 'Our galaxy is not built in one go. It is assembled from smaller galaxies over billions of years and is still eating them: the oldest of its stars formed 13.6 billion years ago, its disc is much younger.',
+      fact: 'Gaia has dated the mergers that built the disc we live in.' },
+    { id: 'solar', name: 'The Sun and the Earth', ar: 'الشمس والأرض', date: '4.57 billion years ago', short: '4.57 Gyr ago', t: 2.90e17, u: 0.725, seg: 2,
+      known: 'measured', temp: '10 K',
+      text: 'A cloud of gas enriched by two generations of dead stars collapses. The Sun ignites, the disc condenses into planets, and the Earth accretes out of collisions in about a hundred million years.',
+      fact: '4.567 billion years, dated from meteorites to within a million years.' },
+    { id: 'life', name: 'First life', ar: 'أول الحياة', date: '~3.7 billion years ago', short: '3.7 Gyr ago', t: 3.19e17, u: 0.785, seg: 2,
+      known: 'inferred', temp: '6 K',
+      text: 'Single cells appear in the oceans within a few hundred million years of the Earth having liquid water. What they are and how they start is the largest open question on this timeline.',
+      fact: 'Stromatolites 3.5 billion years old are the clearest evidence; some chemical traces are older.' },
+    { id: 'oxygen', name: 'Oxygen in the air', ar: 'الأكسجين', date: '~2.4 billion years ago', short: '2.4 Gyr ago', t: 3.60e17, u: 0.845, seg: 2,
+      known: 'measured', temp: '4 K',
+      text: 'Cyanobacteria learn to split water with sunlight and dump oxygen into the atmosphere. To the life that was already there it is poison — the largest extinction there had yet been; to everything after, it is the power supply.',
+      fact: 'The Great Oxidation Event: the air goes from a trace of oxygen to a few per cent of it.' },
+    { id: 'animals', name: 'Animals', ar: 'الحيوانات', date: '~540 million years ago', short: '540 Myr ago', t: 4.18e17, u: 0.905, seg: 2,
+      known: 'measured', temp: '3 K',
+      text: 'In a geological instant, animals with eyes, shells and guts appear in the seas. The Cambrian explosion is not the origin of animals; it is the moment they begin leaving fossils.',
+      fact: 'Every animal phylum alive today has its origin in this window.' },
+    { id: 'now', name: 'Now', ar: 'الآن', date: '13.8 billion years', short: '13.8 Gyr', t: 4.35e17, u: 0.968, seg: 2,
+      known: 'measured', temp: '2.7255 K',
+      text: 'The observable universe is 93 billion light-years across and expanding faster every year, since dark energy took over about five billion years ago. Our species is 300,000 years old; every written record fits in the last 5,000.',
+      fact: 'Homo sapiens: 0.002 % of cosmic time. All of written history: 0.00004 %.' }
+  ];
+
+  var T_NOW = 4.35e17;                    /* seconds: 13.8 Gyr */
+  var LOG_MIN = -43, LOG_MAX = Math.log(T_NOW) / Math.LN10;
+
+  /* plate 02 — where a station truly falls on a log axis, 0..1 */
+  function logPos(t) { return (Math.log(t) / Math.LN10 - LOG_MIN) / (LOG_MAX - LOG_MIN); }
+  /* plate 03 — the cosmic calendar: day 0 = 1 Jan, day 365 = now */
+  function calendarDay(t) { return (t / T_NOW) * 365; }
+  /* how much of cosmic time has passed at a station */
+  function fraction(t) { return t / T_NOW; }
+
+  var state = { u: 0.0, sel: 'planck', yaw: 0.26, pitch: 0.14, playing: false, t0: 0 };
+
+  /* ---------------------------------------------------------
+     01 · the corridor (3D)
+     ---------------------------------------------------------
+     World: the corridor runs from z = 0 (Big Bang) to z = -LEN
+     (now), with rings of radius R(u) around the axis. The camera
+     sits on the axis at z = -u*LEN + BACK, looks down -z, and
+     yaw/pitch rotate the world about it. Projection is the usual
+     pinhole: x' = f * X / Z.
+     --------------------------------------------------------- */
+  var LEN = 18.2;
+
+  /* a look-at camera, so the corridor is seen from beside it rather than
+     straight down its throat — otherwise fifteen rings draw as a bullseye */
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function dotv(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) {
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  }
+  function norm(a) {
+    var l = Math.sqrt(dotv(a, a)) || 1;
+    return [a[0] / l, a[1] / l, a[2] / l];
+  }
+
+  function camera() {
+    var cz = state.u * LEN;
+    var th = state.yaw;
+    var hgt = 0.55 + state.pitch * 3.4;
+    var rho = 2.7;
+    var pos = [Math.cos(th) * rho, hgt, cz - 4.1];
+    var tgt = [0, 0.05, cz + 4.4];
+    var f = norm(sub(tgt, pos));
+    var r = norm(cross(f, [0, 1, 0]));
+    var u = cross(r, f);
+    return { pos: pos, f: f, r: r, u: u };
+  }
+
+  function project(p, cam, w, h, focal) {
+    var v = sub(p, cam.pos);
+    var z = dotv(v, cam.f);
+    if (z <= 0.3) return null;
+    var s = focal / z;
+    return { x: w * 0.5 + dotv(v, cam.r) * s, y: h * 0.54 - dotv(v, cam.u) * s, z: z, s: s };
+  }
+
+  var DUST = (function () {
+    var r = rand(20261117), a = [], i;
+    for (i = 0; i < 430; i++) {
+      var ang = r() * 6.2832;
+      var rad = 0.35 + Math.pow(r(), 0.62) * 2.55;
+      a.push({ x: Math.cos(ang) * rad, y: Math.sin(ang) * rad * 0.85, z: r() * (LEN + 1.2), b: r(), s: r() });
+    }
+    return a;
+  })();
+
+  function ringRadius(u) { return 0.40 + 0.44 * Math.pow(u, 0.6); }
+
+  function ringPoints(u, cam, w, h, focal, segs) {
+    var R = ringRadius(u), z = u * LEN, pts = [], ok = true, i, a;
+    for (i = 0; i <= segs; i++) {
+      a = (i / segs) * 6.2832;
+      var p = project([Math.cos(a) * R, Math.sin(a) * R, z], cam, w, h, focal);
+      if (!p) { ok = false; break; }
+      pts.push(p);
+    }
+    return ok ? pts : null;
+  }
+
+  function plateCorridor(cv) {
+    var box = fit(cv); if (!box) return;
+    var ctx = box.ctx, w = box.w, h = box.h;
+    var focal = Math.min(w * 0.62, h * 1.42);
+    var cam = camera();
+
+    /* ground */
+    var bg = ctx.createRadialGradient(w * 0.5, h * 0.52, 0, w * 0.5, h * 0.52, Math.max(w, h) * 0.75);
+    bg.addColorStop(0, 'rgba(12,18,32,.95)');
+    bg.addColorStop(1, 'rgba(5,7,15,1)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    /* the dust field: depth-sorted, no shadow, no sprite */
+    var i, p, list = [];
+    for (i = 0; i < DUST.length; i++) {
+      p = project([DUST[i].x, DUST[i].y, DUST[i].z], cam, w, h, focal);
+      if (p && p.z < 16) list.push({ p: p, d: DUST[i] });
+    }
+    list.sort(function (a, b) { return b.p.z - a.p.z; });
+    for (i = 0; i < list.length; i++) {
+      p = list[i].p;
+      var fade = Math.max(0, Math.min(1, 1.35 - p.z / 13));
+      var size = Math.max(0.35, Math.min(2.1, 26 / p.z) * (0.4 + list[i].d.s));
+      if (p.x < -20 || p.x > w + 20 || p.y < -20 || p.y > h + 20) continue;
+      ctx.fillStyle = 'rgba(' + (list[i].d.b > 0.86 ? '233,107,66' : '246,245,236') + ',' + (0.05 + fade * 0.42).toFixed(3) + ')';
+      ctx.fillRect(p.x, p.y, size, size);
+    }
+
+    /* the two rails, so the corridor reads as a place */
+    var railY = [1, -1], r, station, prev = null;
+    for (r = 0; r < 2; r++) {
+      prev = null;
+      for (i = 0; i <= 140; i++) {
+        var u = i / 140 * 1.04 - 0.02;
+        var R = ringRadius(Math.max(0, Math.min(1, u)));
+        p = project([0, railY[r] * R, u * LEN], cam, w, h, focal);
+        if (!p) { prev = null; continue; }
+        if (prev) hairline(ctx, prev.x, prev.y, p.x, p.y, 'rgba(246,245,236,.10)', 1);
+        prev = p;
+      }
+    }
+
+    /* segment breaks: two close rings where the scale changes */
+    [0.300, 0.620].forEach(function (u) {
+      var pts = ringPoints(u, cam, w, h, focal, 48);
+      if (!pts) return;
+      ctx.save();
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = 'rgba(233,107,66,.34)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      pts.forEach(function (q, k) { k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); });
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    /* stations, far to near */
+    var drawable = [];
+    STATIONS.forEach(function (s, k) {
+      var z = s.u * LEN;
+      var centre = project([0, 0, z], cam, w, h, focal);
+      var pts = centre && centre.z < 13.5 ? ringPoints(s.u, cam, w, h, focal, 54) : null;
+      if (!centre) return;
+      drawable.push({ s: s, k: k, centre: centre, pts: pts });
+    });
+    drawable.sort(function (a, b) { return b.centre.z - a.centre.z; });
+
+    drawable.forEach(function (d) {
+      var s = d.s, isSel = state.sel === s.id;
+      var near = Math.max(0, Math.min(1, 1.25 - d.centre.z / 9));
+      var a = (isSel ? 0.95 : 0.24 + near * 0.5).toFixed(3);
+      if (!d.pts) {
+        dot(ctx, d.centre.x, d.centre.y, isSel ? 3.4 : 2, isSel ? W.orange : 'rgba(246,245,236,.5)');
+        if (isSel) glow(ctx, d.centre.x, d.centre.y, 30, '233,107,66', 0.3);
+        return;
+      }
+      ctx.save();
+      ctx.strokeStyle = isSel ? 'rgba(233,107,66,' + a + ')' : 'rgba(246,245,236,' + a + ')';
+      ctx.lineWidth = isSel ? 1.7 : 1;
+      ctx.beginPath();
+      d.pts.forEach(function (q, k) { k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); });
+      ctx.stroke();
+      ctx.restore();
+
+      /* the marker on the upper rail */
+      var top = d.pts[Math.round(d.pts.length * 0.25)] || d.centre;
+      if (isSel) {
+        glow(ctx, d.centre.x, d.centre.y, Math.min(70, 26 * d.centre.s * 0.5), '233,107,66', 0.30);
+        dot(ctx, d.centre.x, d.centre.y, 3.4, W.orange);
+      } else {
+        dot(ctx, top.x, top.y, 1.9, 'rgba(246,245,236,.72)');
+      }
+    });
+
+    /* the axis itself: a spine through the ring centres, which is the
+       strongest depth cue on the plate and the thing the eye follows */
+    var spine = [];
+    for (i = 0; i <= 120; i++) {
+      var su = (i / 120) * 1.02 - 0.01;
+      var sp = project([0, 0, su * LEN], cam, w, h, focal);
+      if (sp) spine.push(sp);
+    }
+    if (spine.length > 1) {
+      var grad = ctx.createLinearGradient(spine[0].x, spine[0].y, spine[spine.length - 1].x, spine[spine.length - 1].y);
+      grad.addColorStop(0, 'rgba(233,107,66,.40)');
+      grad.addColorStop(0.45, 'rgba(246,245,236,.16)');
+      grad.addColorStop(1, 'rgba(246,245,236,.04)');
+      ctx.save();
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      spine.forEach(function (q, k) { k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* labels live in a gutter at the right, in one manifest with a date
+       column, each on a leader line — floating them over the rings reads as
+       noise at this density */
+    var cands = drawable.filter(function (d) { return d.centre.z < 27; });
+    cands.sort(function (a, b) { return a.centre.y - b.centre.y; });
+    var gx = w - 16, minY = 76, maxY = h - 84;
+    var gap = cands.length > 11 ? 21 : 26;
+    var ys = cands.map(function (d) { return Math.max(minY, Math.min(maxY, d.centre.y)); });
+    for (i = 1; i < ys.length; i++) if (ys[i] - ys[i - 1] < gap) ys[i] = ys[i - 1] + gap;
+    for (i = ys.length - 1; i >= 0; i--) {
+      if (ys[i] > maxY) ys[i] = maxY;
+      if (i < ys.length - 1 && ys[i + 1] - ys[i] < gap) ys[i] = ys[i + 1] - gap;
+    }
+    var DATE_COL = 104;
+    cands.forEach(function (d, k) {
+      var isSel = state.sel === d.s.id;
+      var y = ys[k], fade = Math.max(0.32, Math.min(1, 1.6 - d.centre.z / 12));
+      label(ctx, String(d.k + 1).padStart(2, '0') + '  ' + d.s.name.toUpperCase(), gx - DATE_COL, y,
+        { color: isSel ? W.cream : 'rgba(246,245,236,' + (fade * 0.82).toFixed(2) + ')', size: 7.9, align: 'right', track: .6 });
+      label(ctx, d.s.short || d.s.date, gx, y,
+        { color: isSel ? W.orange : 'rgba(246,245,236,' + (fade * 0.52).toFixed(2) + ')', size: 7.4, align: 'right' });
+      var lx = gx - DATE_COL - 12;
+      hairline(ctx, lx, y, d.centre.x + 3, d.centre.y, isSel ? 'rgba(233,107,66,.45)' : 'rgba(246,245,236,.12)');
+      dot(ctx, d.centre.x, d.centre.y, isSel ? 3.2 : 1.6, isSel ? W.orange : 'rgba(246,245,236,.42)');
+    });
+
+    /* both ends of the axis, so the direction is never a guess */
+    var farEnd = project([0, ringRadius(1) * 1.22, LEN], cam, w, h, focal);
+    if (farEnd && farEnd.x > 20 && farEnd.x < w - 20 && farEnd.y > 60 && farEnd.y < h - 90) {
+      label(ctx, 'NOW', farEnd.x, farEnd.y - 4, { color: 'rgba(246,245,236,.55)', size: 7.4, align: 'center', track: 1.4 });
+      label(ctx, '13.8 Gyr', farEnd.x, farEnd.y + 7, { color: 'rgba(246,245,236,.32)', size: 6.8, align: 'center' });
+    }
+
+    /* HUD — top left, top right, bottom segment bar */
+    label(ctx, 'DEEP TIME', 14, 16, { color: W.creamDim, size: 8, track: 2.4 });
+    label(ctx, '15 stations · log time, three segments', 14, 29,
+      { color: 'rgba(246,245,236,.42)', size: 7.4, track: .7 });
+
+    var cur = nearestStation(state.u);
+    label(ctx, cur.date.toUpperCase(), w - 14, 18, { color: W.orange, size: 11, align: 'right', track: .6 });
+    label(ctx, String(cur.n).padStart(2, '0') + ' / 15 · ' + cur.name.toUpperCase(), w - 14, 31,
+      { color: 'rgba(246,245,236,.55)', size: 7.4, align: 'right', track: .9 });
+
+    /* the corridor's own scale bar: three brackets along the bottom */
+    var bx0 = 14, bx1 = w - 14, by = h - 42;
+    SEGMENTS.forEach(function (sg) {
+      var x0 = bx0 + (bx1 - bx0) * sg.from, x1 = bx0 + (bx1 - bx0) * sg.to;
+      hairline(ctx, x0 + 2, by, x1 - 2, by, 'rgba(246,245,236,.22)');
+      hairline(ctx, x0 + 2, by, x0 + 2, by + 3, 'rgba(246,245,236,.22)');
+      hairline(ctx, x1 - 2, by, x1 - 2, by + 3, 'rgba(246,245,236,.22)');
+      var live = state.u >= sg.from && state.u <= sg.to;
+      label(ctx, sg.name.toUpperCase(), (x0 + x1) / 2, by + 12,
+        { color: live ? W.cream : 'rgba(246,245,236,.34)', size: 6.8, align: 'center', track: .8 });
+      label(ctx, sg.span, (x0 + x1) / 2, by + 21,
+        { color: live ? 'rgba(246,245,236,.55)' : 'rgba(246,245,236,.26)', size: 6.4, align: 'center' });
+    });
+    label(ctx, 'drag to orbit · scroll to fly · click a ring', 14, h - 8,
+      { color: 'rgba(246,245,236,.30)', size: 6.6, track: .5 });
+  }
+
+  function nearestStation(u) {
+    var best = 0, d = 9;
+    for (var i = 0; i < STATIONS.length; i++) {
+      var dd = Math.abs(STATIONS[i].u - u);
+      if (dd < d) { d = dd; best = i; }
+    }
+    var s = STATIONS[best];
+    return { id: s.id, date: s.date, name: s.name, n: best + 1, index: best };
+  }
+
+  /* ---------------------------------------------------------
+     02 · the true ruler — one log axis, 60.6 decades
+     --------------------------------------------------------- */
+  function plateRuler(cv) {
+    var box = fit(cv); if (!box) return;
+    var ctx = box.ctx, w = box.w, h = box.h;
+    var x0 = 46, x1 = w - 18;
+
+    label(ctx, 'ONE LOG AXIS — 60.6 DECADES, TO SCALE', 12, 15, { color: W.creamDim, size: 8, track: 1.6 });
+    label(ctx, 'every tenfold of time is the same distance here. this is where the fifteen stations really fall.',
+      12, 28, { color: 'rgba(246,245,236,.40)', size: 7.2 });
+
+    /* ---------------------------------------------------------------
+       the honest log axis, 10⁻⁴³ s to 13.8 Gyr
+       --------------------------------------------------------------- */
+    var yb = 84;
+    hairline(ctx, x0, yb, x1, yb, 'rgba(246,245,236,.32)', 1.2);
+    for (var dec = -40; dec <= 15; dec += 5) {
+      var x = x0 + (x1 - x0) * ((dec - LOG_MIN) / (LOG_MAX - LOG_MIN));
+      hairline(ctx, x, yb - 4, x, yb + 4, 'rgba(246,245,236,.20)');
+      label(ctx, '10' + sup(dec) + ' s', x, yb + 14, { color: 'rgba(246,245,236,.32)', size: 6.4, align: 'center' });
+    }
+
+    STATIONS.forEach(function (st, i2) {
+      var x2 = x0 + (x1 - x0) * logPos(st.t);
+      var isSel = state.sel === st.id;
+      var early = logPos(st.t) < 0.90;
+      hairline(ctx, x2, yb - (early ? 22 : 10), x2, yb + 4, isSel ? W.orange : 'rgba(246,245,236,.45)', isSel ? 1.7 : 1);
+      if (early) {
+        var al = x2 < 62 ? 'left' : x2 > w - 62 ? 'right' : 'center';
+        label(ctx, String(i2 + 1), x2, yb - 29, { color: isSel ? W.orange : 'rgba(246,245,236,.62)', size: 7, align: al });
+        label(ctx, st.short || st.date, x2, yb - 40, {
+          color: isSel ? W.orange : 'rgba(246,245,236,.40)', size: 6.3, align: al
+        });
+      }
+    });
+
+    /* the cluster: 4 % of the ruler, and it holds ten of the fifteen */
+    var cx0 = x0 + (x1 - x0) * logPos(1.198e13);
+    ctx.save();
+    ctx.setLineDash([2, 3]);
+    ctx.strokeStyle = 'rgba(233,107,66,.55)';
+    ctx.strokeRect(cx0, yb - 10, x1 - cx0, 16);
+    ctx.restore();
+    label(ctx, '6 → 15 · 4 % of this ruler', x1, yb + 34, {
+      color: 'rgba(233,107,66,.85)', size: 6.8, align: 'right', track: .7
+    });
+
+    /* ---------------------------------------------------------------
+       and here is what is inside the bracket, as a list — a fan of
+       leader lines at this density is a drawing of spaghetti
+       --------------------------------------------------------------- */
+    var t0 = 138, colW = (w - 24) / 3, rowH = 17;
+    label(ctx, 'INSIDE THE BRACKET', 12, t0 - 12, {
+      color: 'rgba(246,245,236,.55)', size: 7, track: 1.3
+    });
+    var inside = STATIONS.filter(function (st) { return logPos(st.t) >= 0.90; });
+    var rows = Math.ceil(inside.length / 3);
+    inside.forEach(function (st, i3) {
+      var k = STATIONS.indexOf(st) + 1;
+      var col = Math.floor(i3 / rows), row = i3 % rows;
+      var bx = 12 + col * colW, by = t0 + row * rowH;
+      var isSel = state.sel === st.id;
+      label(ctx, String(k).padStart(2, '0') + '  ' + st.name.toUpperCase(), bx, by,
+        { color: isSel ? W.orange : 'rgba(246,245,236,.66)', size: 6.9, track: .2 });
+      label(ctx, st.short || st.date, bx + colW - 24, by,
+        { color: isSel ? W.orange : 'rgba(246,245,236,.36)', size: 6.6, align: 'right' });
+    });
+
+    /* ---------------------------------------------------------------
+       the same fifteen on a linear axis
+       --------------------------------------------------------------- */
+    var ly = h - 52;
+    label(ctx, 'THE SAME FIFTEEN ON A LINEAR AXIS', 12, ly - 20,
+      { color: 'rgba(246,245,236,.55)', size: 7, track: 1.2 });
+    hairline(ctx, x0, ly, x1, ly, 'rgba(246,245,236,.22)');
+    var pile = 0;
+    STATIONS.forEach(function (st) {
+      var x4 = x0 + (x1 - x0) * (st.t / T_NOW);
+      if (x4 - x0 < 4) { pile++; return; }
+      dot(ctx, x4, ly, 2.6, 'rgba(246,245,236,.72)');
+    });
+    ctx.save();
+    ctx.fillStyle = 'rgba(233,107,66,.9)';
+    ctx.fillRect(x0 - 2, ly - 5, 5, 10);
+    ctx.restore();
+    label(ctx, pile + ' of 15 stations vanish inside the first 4 px · the first second is 2×10⁻¹⁸ of this bar',
+      x0 + 10, ly + 17, { color: W.orange, size: 6.8 });
+    label(ctx, 'this is why plate 01 has three segments instead of one ruler',
+      x1, ly + 17, { color: 'rgba(246,245,236,.34)', size: 6.6, align: 'right' });
+    label(ctx, 'NOW', x1, ly - 9, { color: 'rgba(246,245,236,.5)', size: 6.4, align: 'right' });
+  }
+
+  function sup(n) {
+    var map = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+    return String(n).split('').map(function (c) { return map[c] || c; }).join('');
+  }
+
+  /* ---------------------------------------------------------
+     03 · the cosmic calendar — 13.8 Gyr as one year
+     --------------------------------------------------------- */
+  var MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  var MDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+  function calDate(day) {
+    if (day >= 365) return '31 DEC, 24:00';
+    var d = Math.max(0, day), m = 0;
+    while (m < 11 && d >= MDAYS[m]) { d -= MDAYS[m]; m++; }
+    return Math.floor(d + 1) + ' ' + MONTHS[m];
+  }
+
+  function plateCalendar(cv) {
+    var box = fit(cv); if (!box) return;
+    var ctx = box.ctx, w = box.w, h = box.h;
+    var x0 = 46, x1 = w - 18;
+
+    label(ctx, 'THE COSMIC CALENDAR — 13.8 BILLION YEARS AS ONE YEAR', 12, 15,
+      { color: W.creamDim, size: 8, track: 1.6 });
+    label(ctx, '1 January, midnight = the Big Bang · 31 December, midnight = now · one day is 37.8 million years',
+      12, 28, { color: 'rgba(246,245,236,.40)', size: 7.2 });
+
+    /* the year */
+    var yb = 66;
+    hairline(ctx, x0, yb, x1, yb, 'rgba(246,245,236,.34)', 1.2);
+    var acc = 0, i;
+    for (i = 0; i < 12; i++) {
+      var ax = x0 + (x1 - x0) * (acc / 365), bx = x0 + (x1 - x0) * ((acc + MDAYS[i]) / 365);
+      hairline(ctx, ax, yb - 4, ax, yb + 4, 'rgba(246,245,236,.24)');
+      label(ctx, MONTHS[i], (ax + bx) / 2, yb + 15, { color: 'rgba(246,245,236,.45)', size: 6.6, align: 'center' });
+      acc += MDAYS[i];
+    }
+    /* the mid-year stations, above the year */
+    ['milkyway', 'solar', 'life', 'oxygen', 'animals'].forEach(function (id) {
+      var st = STATIONS.filter(function (q) { return q.id === id; })[0];
+      var k = STATIONS.indexOf(st) + 1;
+      var x = x0 + (x1 - x0) * (calendarDay(st.t) / 365);
+      var isSel = state.sel === st.id;
+      dot(ctx, x, yb, isSel ? 4 : 2.6, isSel ? W.orange : 'rgba(246,245,236,.75)');
+      label(ctx, String(k), Math.min(x, x1 - 6), yb - 13, {
+        color: isSel ? W.orange : 'rgba(246,245,236,.55)', size: 6.4, align: x > x1 - 20 ? 'right' : 'center'
+      });
+    });
+    /* January: the first nine all live in the first month */
+    var janX = x0 + (x1 - x0) * (31 / 365);
+    ctx.save();
+    ctx.setLineDash([2, 3]);
+    ctx.strokeStyle = 'rgba(233,107,66,.5)';
+    ctx.strokeRect(x0, yb - 22, janX - x0, 30);
+    ctx.restore();
+    label(ctx, '01 → 09 are inside these 31 days', janX + 6, yb - 16,
+      { color: 'rgba(233,107,66,.8)', size: 6.6 });
+
+    /* ---------------------------------------------------------------
+       January, magnified
+       --------------------------------------------------------------- */
+    var jy = 128, jx0 = 46, jx1 = Math.min(w - 380, 700);
+    label(ctx, 'JANUARY, MAGNIFIED ×12', 12, jy - 36, { color: 'rgba(246,245,236,.55)', size: 7, track: 1.2 });
+    hairline(ctx, jx0, jy, jx1, jy, 'rgba(246,245,236,.26)');
+    for (i = 1; i <= 31; i += 5) {
+      var dx = jx0 + (jx1 - jx0) * ((i - 1) / 30);
+      hairline(ctx, dx, jy - 3, dx, jy + 3, 'rgba(246,245,236,.18)');
+      label(ctx, String(i), dx, jy + 13, { color: 'rgba(246,245,236,.30)', size: 6.2, align: 'center' });
+    }
+    /* 06–09 spread across the month; their labels sit in a keyed row below,
+       evenly spaced, each on its own leader line — at 30 days wide the four
+       labels are within 60 px of each other and will never fit at the dots */
+    var janIds = ['dark', 'stars', 'galaxies', 'reion'];
+    janIds.forEach(function (id, n) {
+      var st = STATIONS.filter(function (q) { return q.id === id; })[0];
+      var k = STATIONS.indexOf(st) + 1;
+      var d = calendarDay(st.t);
+      var x = jx0 + (jx1 - jx0) * (d / 30);
+      var isSel = state.sel === st.id;
+      dot(ctx, x, jy, isSel ? 4 : 2.8, isSel ? W.orange : 'rgba(246,245,236,.8)');
+      var lx2 = jx0 + 26 + n * ((jx1 - jx0 - 60) / 3);
+      hairline(ctx, x, jy + 5, lx2, jy + 24, 'rgba(246,245,236,.16)');
+      label(ctx, String(k) + ' · ' + st.name.toUpperCase(), lx2, jy + 34, {
+        color: isSel ? W.orange : 'rgba(246,245,236,.62)', size: 6.4, align: 'center'
+      });
+      label(ctx, 'day ' + d.toFixed(1), lx2, jy + 44,
+        { color: 'rgba(246,245,236,.30)', size: 6, align: 'center' });
+    });
+    /* the first second, on a calendar of 31 days */
+    ctx.save();
+    ctx.fillStyle = W.orange;
+    ctx.fillRect(jx0 - 2, jy - 5, 4, 10);
+    ctx.restore();
+    label(ctx, '01 → 05 · the whole first second, still one pixel wide here', jx0 + 10, jy - 22,
+      { color: 'rgba(233,107,66,.9)', size: 6.4 });
+
+    /* ---------------------------------------------------------------
+       the middle of the year, as a list — 11 to 14 are days apart
+       --------------------------------------------------------------- */
+    var lx0 = jx1 + 40, ly0 = jy - 26;
+    label(ctx, 'THE REST OF THE YEAR', lx0, ly0, { color: 'rgba(246,245,236,.55)', size: 7, track: 1.2 });
+    ['solar', 'life', 'oxygen', 'animals', 'now'].forEach(function (id, n) {
+      var st = STATIONS.filter(function (q) { return q.id === id; })[0];
+      var k = STATIONS.indexOf(st) + 1;
+      var isSel = state.sel === st.id;
+      var y = ly0 + 20 + n * 20;
+      label(ctx, String(k) + '  ' + st.name.toUpperCase(), lx0, y,
+        { color: isSel ? W.orange : 'rgba(246,245,236,.66)', size: 6.9 });
+      label(ctx, calDate(calendarDay(st.t)), lx0 + (w - 18 - lx0), y,
+        { color: isSel ? W.orange : 'rgba(246,245,236,.40)', size: 6.6, align: 'right' });
+    });
+
+    /* ---------------------------------------------------------------
+       31 December, last thirty seconds
+       --------------------------------------------------------------- */
+    var sy = h - 40, sx0 = 46, sx1 = w - 18;
+    label(ctx, 'THE LAST THIRTY SECONDS OF 31 DECEMBER', 12, sy - 34,
+      { color: 'rgba(246,245,236,.55)', size: 7, track: 1.2 });
+    label(ctx, 'one calendar second is 437 years, so this bar holds every city, every book and every war',
+      sx1, sy - 12, { color: W.orange, size: 6.6, align: 'right' });
+    hairline(ctx, sx0, sy, sx1, sy, 'rgba(246,245,236,.24)');
+    [[-30, '30 s', 'the first farms'], [-11.9, '12 s', 'writing'],
+     [-4.6, '4.6 s', 'Rome'], [-1.3, '1.3 s', 'printing'], [0, 'now', 'you are here']].forEach(function (e, n) {
+      var x = sx1 - (sx1 - sx0) * (-e[0] / 30);
+      var isLast = n === 4;
+      hairline(ctx, x, sy - 4, x, sy + 4, isLast ? W.orange : 'rgba(246,245,236,.34)');
+      var al3 = isLast ? 'right' : 'center';
+      label(ctx, e[1], x, sy + 14, { color: isLast ? W.orange : 'rgba(246,245,236,.5)', size: 6.4, align: al3 });
+      label(ctx, e[2], x, sy + 23, { color: 'rgba(246,245,236,.28)', size: 5.9, align: al3 });
+    });
+  }
+
+  /* ---------------------------------------------------------
+     mounting
+     --------------------------------------------------------- */
+  var plates = {};
+
+  function drawAll() {
+    if (plates.corridor) plateCorridor(plates.corridor);
+    if (plates.ruler) plateRuler(plates.ruler);
+    if (plates.calendar) plateCalendar(plates.calendar);
+  }
+
+  function paintPanel() {
+    var s = STATIONS[nearestStation(state.u).index];
+    if (state.sel) {
+      var found = STATIONS.filter(function (x) { return x.id === state.sel; })[0];
+      if (found) s = found;
+    }
+    var i = STATIONS.indexOf(s) + 1;
+    var setTxt = function (sel, txt) { var el = document.querySelector(sel); if (el) el.textContent = txt; };
+    setTxt('[data-time-n]', String(i).padStart(2, '0') + ' / 15');
+    setTxt('[data-time-date]', s.date);
+    setTxt('[data-time-name]', s.name);
+    setTxt('[data-time-ar]', s.ar);
+    setTxt('[data-time-text]', s.text);
+    setTxt('[data-time-fact]', s.fact);
+    setTxt('[data-time-temp]', s.temp);
+    setTxt('[data-time-known]', s.known);
+    var frac = fraction(s.t);
+    setTxt('[data-time-frac]', frac >= 0.999 ? '99.99 %' :
+      frac >= 0.01 ? (frac * 100).toFixed(1) + ' %' :
+      frac >= 1e-6 ? (frac * 100).toFixed(4) + ' %' :
+      '0.0000 %');
+    document.querySelectorAll('[data-station]').forEach(function (b) {
+      var on = b.getAttribute('data-station') === s.id;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var sl = document.querySelector('#timeline-scrub');
+    if (sl) {
+      sl.value = String(Math.round(state.u * 1000));
+      sl.setAttribute('aria-valuetext', s.name + ', ' + s.date);
+    }
+  }
+
+  function select(id, opts) {
+    var idx = -1;
+    STATIONS.forEach(function (s, i) { if (s.id === id) idx = i; });
+    if (idx < 0) return;
+    state.sel = id;
+    if (!opts || opts.jump !== false) state.u = STATIONS[idx].u;
+    paintPanel();
+    drawAll();
+  }
+
+  function scrub(u) {
+    state.u = Math.max(0, Math.min(1, u));
+    state.sel = null;
+    paintPanel();
+    drawAll();
+  }
+
+  function play(on) {
+    if (REDUCED) return;
+    state.playing = !!on;
+    if (state.playing) state.sel = null;
+    var btn = document.querySelector('#timeline-play');
+    if (btn) {
+      btn.textContent = state.playing ? 'Pause' : 'Play the thirteen billion years';
+      btn.setAttribute('aria-pressed', state.playing ? 'true' : 'false');
+    }
+    if (state.playing) {
+      state.t0 = performance.now() - state.u * 22000;
+      loop();
+    }
+  }
+
+  function loop() {
+    if (!state.playing) return;
+    var u = ((performance.now() - state.t0) % 22000) / 22000;
+    if (!state.sel) scrub(u);
+    else { state.u = u; drawAll(); }
+    requestAnimationFrame(loop);
+  }
+
+  function hitTest(ev, cv) {
+    var box = cv.getBoundingClientRect();
+    var mx = ev.clientX - box.left, my = ev.clientY - box.top;
+    var w = box.width, h = box.height;
+    var focal = Math.min(w * 0.62, h * 1.42);
+    var cam = camera();
+    var best = null, bestD = 1e9;
+    STATIONS.forEach(function (s) {
+      var p = project([0, 0, s.u * LEN], cam, w, h, focal);
+      if (!p) return;
+      var R = ringRadius(s.u) * p.s;
+      var d = Math.abs(Math.hypot(mx - p.x, my - p.y) - R);
+      if (d < 26 && d < bestD) { bestD = d; best = s; }
+    });
+    return best;
+  }
+
+  function mount() {
+    palette();
+    var cv = document.querySelector('canvas[data-time="corridor"]');
+    if (!cv) return;
+    plates.corridor = cv;
+    plates.ruler = document.querySelector('canvas[data-time="ruler"]');
+    plates.calendar = document.querySelector('canvas[data-time="calendar"]');
+
+    var pinch = null, drag = null;
+
+    cv.addEventListener('pointerdown', function (ev) {
+      cv.setPointerCapture && cv.setPointerCapture(ev.pointerId);
+      drag = { x: ev.clientX, y: ev.clientY, yaw: state.yaw, pitch: state.pitch, moved: 0 };
+    });
+    cv.addEventListener('pointermove', function (ev) {
+      if (!drag) return;
+      var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+      drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
+      state.yaw = Math.max(-0.75, Math.min(0.75, drag.yaw + dx * 0.004));
+      state.pitch = Math.max(-0.5, Math.min(0.6, drag.pitch - dy * 0.003));
+      drawAll();
+    });
+    cv.addEventListener('pointerup', function (ev) {
+      if (drag && drag.moved < 6) {
+        var s = hitTest(ev, cv);
+        if (s) select(s.id);
+      }
+      drag = null;
+    });
+    cv.addEventListener('pointercancel', function () { drag = null; });
+    cv.addEventListener('wheel', function (ev) {
+      ev.preventDefault();
+      state.sel = null;
+      scrub(state.u + (ev.deltaY > 0 ? 0.022 : -0.022));
+    }, { passive: false });
+
+    document.querySelectorAll('[data-station]').forEach(function (b) {
+      b.addEventListener('click', function () { select(b.getAttribute('data-station')); });
+    });
+
+    var sl = document.querySelector('#timeline-scrub');
+    if (sl) sl.addEventListener('input', function () { state.sel = null; scrub(Number(sl.value) / 1000); });
+
+    var pb = document.querySelector('#timeline-play');
+    if (pb) pb.addEventListener('click', function () { play(!state.playing); });
+
+    window.addEventListener('keydown', function (ev) {
+      var t = ev.target && ev.target.tagName;
+      if (t === 'INPUT' || t === 'TEXTAREA') return;
+      var i = STATIONS.findIndex ? STATIONS.findIndex(function (s) { return s.id === state.sel; }) : -1;
+      if (i < 0) i = nearestStation(state.u).index;
+      if (ev.key === 'ArrowRight') { select(STATIONS[Math.min(STATIONS.length - 1, i + 1)].id); ev.preventDefault(); }
+      else if (ev.key === 'ArrowLeft') { select(STATIONS[Math.max(0, i - 1)].id); ev.preventDefault(); }
+      else if (ev.key === 'Home') { select(STATIONS[0].id); ev.preventDefault(); }
+      else if (ev.key === 'End') { select(STATIONS[STATIONS.length - 1].id); ev.preventDefault(); }
+      else if (ev.key === ' ' && document.activeElement === cv) { play(!state.playing); ev.preventDefault(); }
+    });
+
+    if (window.__TIMELINE_STATE__) {
+      var st = window.__TIMELINE_STATE__;
+      if (typeof st.u === 'number') state.u = st.u;
+      if (typeof st.yaw === 'number') state.yaw = st.yaw;
+      if (typeof st.pitch === 'number') state.pitch = st.pitch;
+      if (st.sel) state.sel = st.sel;
+    }
+
+    paintPanel();
+    drawAll();
+
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) drawAll(); });
+      }, { rootMargin: '120px' });
+      io.observe(plates.corridor);
+    }
+    if ('MutationObserver' in window) {
+      new MutationObserver(function () { drawAll(); })
+        .observe(document.querySelector('#timeline'), { attributes: true, attributeFilter: ['class'] });
+    }
+    var t = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(t); t = setTimeout(drawAll, 140);
+    });
+    window.__WING_TIMELINE_REDRAW__ = drawAll;
+  }
+
+  window.WingTimeline = {
+    stations: STATIONS, segments: SEGMENTS, state: state,
+    select: select, scrub: scrub, play: play,
+    logPos: logPos, calendarDay: calendarDay, fraction: fraction,
+    nearest: function (u) { return nearestStation(u); },
+    T_NOW: T_NOW, LOG_MIN: LOG_MIN, LOG_MAX: LOG_MAX
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();

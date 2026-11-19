@@ -55,9 +55,10 @@ of `merged/`, not the folder itself. `<base href="./">` means it also works from
 | `#comic` | Marv's comic — flip-book reader, 15 pages | Archive |
 | `#atlas` | **Sky Atlas** — fifteen drawn plates, 28 chapters (v6.3, v6.4) | Archive |
 | `#falak` | **الفلك الشرعي** — eight plates, computed prayer times and qibla (v6.4) | Archive |
+| `#timeline` | **Deep Time** — a 3D timeline of the universe, 15 stations (v6.5) | Archive |
 | `#mission` / `#devices/<id>` | 3D mission dossier (9 vehicles) | Engine |
 
-The merged nav lists every page, in story order — the wing strip now reads `Atlas · Falak · Explore`.
+The merged nav lists every page, in story order — the wing strip now reads `Atlas · Falak · Deep Time · Explore`.
 
 ## Worlds (v5.5)
 
@@ -214,6 +215,39 @@ symmetry about noon.
 The plate height rule matters here: `prayers` uses `.atlas-canvas-xltall` (320 px desktop, 300
 mobile) because six labelled marks on an arc do not fit in 240 px. `render.mjs` reads the real
 height from the modifier class — it used to hard-code 640×250 and squashed every tall plate.
+
+## Deep Time — the 3D timeline (v6.5)
+
+`#timeline` is the wing's only 3D page. Fifteen stations from the Planck time to now, in a corridor
+that recedes in perspective; drag to orbit, scroll to fly, click a ring, or use the scrubber and the
+fifteen buttons. The panel below carries the date, the Arabic name, a paragraph, the temperature
+then, one fact, and — the rule borrowed from `Nayruuu/my-universe` — **how the date is known**
+(measured or inferred).
+
+**It is not one ruler, and the page says so.** A linear timeline makes the first 99.99 % invisible;
+a single log axis puts ten of the fifteen stations inside its last 4 %. So there are three plates:
+the corridor (three labelled segments, each with its own scale), the **true ruler** (60.6 decades to
+scale, with the bracket over the crowded 4 % and a linear bar underneath where five stations vanish
+inside 4 px), and the **cosmic calendar** (13.8 Gyr as one year, one second = 437 years, everything
+anyone ever wrote in the last thirty seconds of 31 December).
+
+The 3D is a **look-at camera into a 2D canvas**, not WebGL: the same frame can be rendered and
+inspected outside a browser through `.tmp/shot/render.mjs`, which is how every plate was checked.
+No new dependency, and it degrades to a still image rather than a black rectangle.
+
+```
+space/js/timeline.js
+  STATIONS      15 × { id, name, ar, date, short, t (seconds), u (corridor), seg,
+                       known, temp, text, fact }
+  logPos(t)     the honest axis: (log10 t + 43) / 60.64      → plate 02
+  calendarDay(t)  t / 13.8 Gyr × 365                          → plate 03
+  fraction(t)   share of cosmic time elapsed                  → the panel
+  window.WingTimeline { stations, segments, state, select, scrub, play, logPos,
+                        calendarDay, fraction, nearest, T_NOW, LOG_MIN, LOG_MAX }
+```
+
+`render.mjs` pins `window.__TIMELINE_STATE__` (camera `u`, `yaw`, `pitch`, selection) so a frame is
+reproducible; `.tmp/shot/timelinecheck.mjs` mounts the real page in `jsdom` and clicks it.
 
 ## Site chrome (v5.3)
 
