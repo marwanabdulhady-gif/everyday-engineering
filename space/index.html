@@ -3391,17 +3391,17 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 <header class="atlas-head">
                     <h1 class="sm-page-title" id="timeline-title"><span dir="rtl" lang="ar">الزمن السحيق</span> · the universe, in three dimensions</h1>
                     <p class="atlas-lede">Thirteen point eight billion years, from the first ten-to-the-minus-forty-three seconds to the machine you are reading this on. The corridor is 3D: it recedes, it orbits under your hand, and it flies. It is also <b>not one ruler</b> — the page argues with itself about that, and shows you both scales rather than picking one and hoping.</p>
-                    <p class="atlas-source">Fifteen stations, each carrying how its date is known — <b>measured</b>, <b>inferred</b>, or <b>illustrative</b>. The age of the universe is Planck 2018 (13.787 ± 0.020 Gyr); recombination, the dark ages, reionization and the first galaxies follow the standard ΛCDM staging, with JWST's early galaxies kept where the observations are. In Arabic, the same ground is covered by <b>نشأة وتطور الكون</b> (م. عصام جودة, شيخ العمود).</p>
+                    <p class="atlas-source">Fifteen stations, each carrying how its date is known — <b>measured</b>, <b>calculated</b>, <b>simulated</b> or <b>illustrative</b>. The age of the universe is Planck 2018 (13.787 ± 0.020 Gyr); recombination, the dark ages, reionization and the first galaxies follow the standard ΛCDM staging, with JWST's early galaxies kept where the observations are. In Arabic, the same ground is covered by <b>نشأة وتطور الكون</b> (م. عصام جودة, شيخ العمود).</p>
                 </header>
 
                 <figure class="atlas-plate is-wide tl-hero">
                     <div class="atlas-canvas timeline-canvas">
-                        <canvas data-time="corridor" role="img" tabindex="0" aria-label="A 3D corridor of cosmic time seen in perspective: fifteen glowing rings recede from the Big Bang at the near end to the present day far away, joined by two rails and a dust field. The selected station is orange. Use the scrubber, the station buttons or the arrow keys to move; drag to orbit."></canvas>
+                        <canvas data-time="corridor" role="img" tabindex="0" aria-label="A 3D corridor of cosmic time seen in perspective: fifteen glowing rings recede from the Big Bang at the near end to the present day far away, joined by two rails and a dust field. Each ring is tinted by the temperature of the universe at that moment, from white hot at the start to cold blue at the present, with a key in the lower-left corner and a running age readout in the upper right. The selected station is orange. Use the scrubber, the station buttons or the arrow keys to move; drag to orbit."></canvas>
                     </div>
                     <figcaption>
                         <p class="atlas-n">01 · the corridor</p>
                         <h2 class="atlas-h2">Fifteen rooms, three clocks</h2>
-                        <p class="atlas-text">Each ring is a station in time, and the camera is inside the corridor rather than looking at it. Drag to orbit, scroll to fly, click a ring to open it. The three brackets at the foot are the three segments: the corridor <b>changes scale twice</b>, because it has to — see plate 02, which is the same fifteen stations on one honest logarithmic ruler, and then on a linear one, where fourteen of them pile into the first two pixels.</p>
+                        <p class="atlas-text">Each ring is a station in time, and the camera is inside the corridor rather than looking at it. Drag to orbit, scroll to fly, click a ring to open it. The three brackets at the foot are the three segments: the corridor <b>changes scale twice</b>, because it has to — see plate 02, which is the same fifteen stations on one honest logarithmic ruler, and then on a linear one, where fourteen of them pile into the first two pixels. And the colour is not decoration: <b>it is the temperature of the universe at that ring</b> — white at 10³² K, ember red at recombination's 3,000 K, and cold blue for everything since, down to 2.7255 K today. The key sits in the lower-left corner, and the top-right corner counts the time at the playhead continuously instead of snapping between stations.</p>
                     </figcaption>
                 </figure>
 
@@ -3412,7 +3412,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                                aria-label="Position in the corridor, from the Big Bang to now" aria-valuetext="Big Bang">
                     </div>
                     <button type="button" id="timeline-play" class="sm-btn ghost" aria-pressed="false">Play the thirteen billion years</button>
-                    <p class="tl-hint">← → step · Home / End jump · drag to orbit · scroll to fly</p>
+                    <p class="tl-hint">← → step · Home / End jump · drag to orbit · scroll to fly · every station has an address of its own, e.g. <code>#timeline/stars</code></p>
                 </div>
 
                 <div class="tl-stations" role="group" aria-label="Jump to a station">
@@ -3448,6 +3448,16 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                     </dl>
                 </section>
 
+                <div class="tl-legend" role="note" aria-label="How the date of each station is known">
+                    <p class="tl-legend-head">Every station says how its date is known. Four words, borrowed from <a href="https://github.com/Nayruuu/my-universe" target="_blank" rel="noopener">my-universe</a>, and used strictly:</p>
+                    <ul>
+                        <li><b data-known="measured">measured</b><span>A number that came out of an instrument — a redshift, a meteorite, a particle collider.</span></li>
+                        <li><b data-known="calculated">calculated</b><span>Computed from measured things plus a model: ΛCDM, stellar models, a distance integral. The maths is solid; the model is the assumption.</span></li>
+                        <li><b data-known="simulated">simulated</b><span>Nobody has seen this. It is what the simulations say happens between the things we can see — the dark ages, the first stars.</span></li>
+                        <li><b data-known="illustrative">illustrative</b><span>The picture or the staging is drawn, not observed. Nothing on the timeline is this, except the corridor itself.</span></li>
+                    </ul>
+                </div>
+
                 <figure class="atlas-plate is-wide">
                     <div class="atlas-canvas atlas-canvas-xltall">
                         <canvas data-time="ruler" role="img" aria-label="A single logarithmic time axis covering 60.6 decades from ten to the minus forty-three seconds to thirteen point eight billion years, with the fifteen stations numbered where they truly fall: eleven of them bunched inside the last four per cent. An inset magnifies the final 4.6 decades, and beneath, a linear axis shows fourteen of the fifteen stations collapsed into the first two pixels."></canvas>
@@ -3470,6 +3480,17 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                     </figcaption>
                 </figure>
 
+                <figure class="atlas-plate is-wide">
+                    <div class="atlas-canvas atlas-canvas-light">
+                        <canvas data-time="light" role="img" aria-label="Four emitters and their light: the cosmic microwave background, GN-z11, the end of reionization and the gas that became the Sun. Each bar starts where the light set out, for the microwave background only 41 million light-years away, and ends where the source is today, 45.2 billion light-years away, with the present-day recession speed and the light travel time labelled. Andromeda sits at the same distance both times, because it is not receding."></canvas>
+                    </div>
+                    <figcaption>
+                        <p class="atlas-n">04 · the light path</p>
+                        <h2 class="atlas-h2">How far away is that light <i>now</i>?</h2>
+                        <p class="atlas-text">A distance printed next to a deep-field galaxy is almost never the distance the light travelled. The CMB set out when the matter that emitted it was <b>41 million light-years</b> from where we are now; the light has been travelling for 13.79 billion years; and that matter is today <b>45.2 billion light-years</b> away, receding at 3.1 times the speed of light. All three numbers come from one integration over Planck 2018's H₀, Ω<sub>m</sub> and Ω<sub>Λ</sub> — not from a table — and Andromeda is on the plate to show the exception: 2.54 million light-years then, 2.54 million now, because it is falling towards us.</p>
+                    </figcaption>
+                </figure>
+
                 <section class="falak-panel" aria-labelledby="tl-sources-title">
                     <div class="falak-panel-head">
                         <h2 class="atlas-h2" id="tl-sources-title">What this page was built from</h2>
@@ -3479,6 +3500,9 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                         <li><a href="https://github.com/anshvermadev/Cosmic-Particle-Timeline" target="_blank" rel="noopener">ORIGIN — Cosmic Particle Timeline</a><span>13.8 Gyr in 26,000 particles, 39 scenes, keyboard jumps. Taken: the playhead, the keyboard grammar, respect for reduced motion. Not taken: the audio and the particle count.</span></li>
                         <li><a href="https://github.com/russellambriz/early-universe" target="_blank" rel="noopener">early-universe — the first second</a><span>Planck → inflation → electroweak → quark, with temperatures and an honest note that the earliest physics is speculative. Taken: the epoch table and that caveat.</span></li>
                         <li><a href="https://github.com/Nayruuu/my-universe" target="_blank" rel="noopener">my-universe — a 3D map with a timeline</a><span>Separates measured, calculated, simulated and illustrative data. Taken: every station on this page says how its date is known.</span></li>
+                        <li><a href="https://github.com/astrotomato/cosmic-truths" target="_blank" rel="noopener">cosmic-truths — part 4, the cosmic timeline</a><span>A single-file three.js timeline whose camera radius is keyframed per epoch and where <b>nothing is ever hidden</b>: the early content stays on screen instead of being deleted. Taken: the camera dolly per station, and the rule that a station never disappears. Not taken: the tool's WebGL dependency.</span></li>
+                        <li><a href="https://github.com/pandakingpunc/cosmic-web-atlas" target="_blank" rel="noopener">cosmic-web-atlas — look back in time</a><span>Draws the sphere the light set out from as well as the distance to it today, and labels the invented filler as estimated. Taken: plate 04, and the habit of printing both distances — 41 Mly when it left, 45.2 Gly now.</span></li>
+                        <li><a href="https://github.com/yufengwolf/size-of-space" target="_blank" rel="noopener">size-of-space — 24 orders of magnitude</a><span>79 objects, GLSL, shareable <code>#compare=a,b</code> links. Taken: a station is addressable, so <code>#timeline/stars</code> opens at the first stars.</span></li>
                         <li><a href="https://github.com/UTKARSH-ai-design/UNIVERSE-Xplorer" target="_blank" rel="noopener">UNIVERSE-Xplorer</a><span>A single-file three.js scale tour that discloses its compression. Taken: disclose, do not hide.</span></li>
                         <li><a href="https://oberbrunner.com/blog/deep-timeline" target="_blank" rel="noopener">Deep Timeline — a log-scaled timeline of the universe</a><span>The closest ancestor: each segment ten times the length of the last, from a 40-foot paper tape in a 1970s classroom. Taken: the log axis, and the decision to also show what it hides.</span></li>
                         <li><a href="https://news.berkeley.edu/2012/03/14/chronozoom-a-deep-dive-into-the-history-of-everything/" target="_blank" rel="noopener">ChronoZoom (Walter Alvarez, UC Berkeley)</a><span>Zoom from 13.8 Gyr to a single document. Taken: semantic zoom — the amount of time per metre is allowed to change, provided it is labelled.</span></li>
@@ -6010,7 +6034,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 <script src="js/sm-comic.js?v=6.0"></script>
 <script src="js/atlas.js?v=6.3"></script>
 <script src="js/falak.js?v=6.4"></script>
-<script src="js/timeline.js?v=6.5"></script>
+<script src="js/timeline.js?v=6.6"></script>
 <script>
         /* ============ MERGED ROUTER · Space Memory routes ============ */
         window.addEventListener('DOMContentLoaded', function () {
@@ -7782,6 +7806,26 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         .timeline-canvas { position: relative; background: #05070f; }
         .timeline-canvas canvas { display: block; width: 100%; height: 420px; cursor: grab; touch-action: pan-y; }
         .timeline-canvas canvas:active { cursor: grabbing; }
+        .atlas-canvas-light canvas { display: block; width: 100%; height: 400px; }
+        @media (min-width: 700px) { .atlas-canvas-light canvas { height: 430px; } }
+        .tl-legend { margin: 22px 0 34px; padding: 18px 20px; border: 1px solid var(--site-line);
+            border-radius: var(--w-card-radius); background: var(--site-surface); }
+        .tl-legend-head { font-size: 12.5px; line-height: 1.6; color: var(--cream-dim); margin: 0 0 14px;
+            font-family: var(--font-body); }
+        .tl-legend-head a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+        .tl-legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px;
+            grid-template-columns: 1fr; }
+        @media (min-width: 720px) { .tl-legend ul { grid-template-columns: 1fr 1fr; gap: 10px 22px; } }
+        .tl-legend li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: baseline; }
+        .tl-legend b { font-family: var(--font-mono); font-weight: 500; font-size: 10px; letter-spacing: .12em;
+            text-transform: uppercase; color: var(--cream); }
+        .tl-legend b::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px;
+            border-radius: 50%; background: var(--cream); vertical-align: 1px; }
+        .tl-legend [data-known="measured"]::before { background: #8fd0a0; }
+        .tl-legend [data-known="calculated"]::before { background: #e2b978; }
+        .tl-legend [data-known="simulated"]::before { background: #b9a9dd; }
+        .tl-legend [data-known="illustrative"]::before { background: #f0906e; }
+        .tl-legend span { font-family: var(--font-body); font-size: 12px; line-height: 1.55; color: var(--cream-dim); }
         .timeline-canvas canvas:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
         @media (min-width: 760px) { .timeline-canvas canvas { height: 470px; } }
         .tl-controls {

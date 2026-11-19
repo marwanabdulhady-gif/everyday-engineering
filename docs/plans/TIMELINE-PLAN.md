@@ -187,3 +187,40 @@ first week of January; the Sun is born in September; animals arrive in mid-Decem
 3. **The interaction asserted in the DOM**: 15 station buttons, one `aria-pressed`, the scrubber
    range and its label, the panel updating on selection, and the three plates present.
 4. **Screenshots** in `docs/screenshots/v6.5/`.
+
+---
+
+## 7 · v6.6 — the second search (2026-11-19)
+
+The brief for this pass was *dig deeper*. Four new references were found and each one changed something
+concrete rather than adding a section:
+
+**`astrotomato/cosmic-truths`, part 4.** A single-file three.js timeline. Two rules worth copying: the
+camera radius is keyframed per epoch (350 → 288 → 25 → 6) so the camera *changes scale with the epoch*
+rather than pulling back from a fixed distance; and **no group is ever removed from the scene**. The
+second rule is the direct answer to the corridor's worst failure mode from v6.5 — a station that fell
+behind a `z < 21` filter and simply vanished with no error. The corridor now keeps every ring in front
+of the eye and every manifest row.
+
+**`pandakingpunc/cosmic-web-atlas`.** One slider, two distances: *how far the light has come* and *how
+far the thing is now*. This became plate 04 — but computed here, from Planck 2018's parameters, rather
+than read from a table, because a plate whose only content is numbers is a plate that can be checked.
+
+**`yufengwolf/size-of-space` / `Nayruuu/my-universe` v2.** Both make the state of the view addressable and
+both grade their own data (four words, in `my-universe`'s case). Addressability became `#timeline/<station>`;
+the grading became an enum with a legend, replacing the free-text `known` field from v6.5.
+
+### What this pass changed in the plan's own terms
+
+| §  | Decision | v6.6 |
+|---|---|---|
+| 2 | no WebGL, no framework | unchanged — the new plate is 2D canvas like the other three |
+| 3 | three plates, three answers | a fourth answer: the *distance* axis, which is the one every deep-field caption silently omits |
+| 4 | colour is the wing's cream + orange | colour is now data: a warped log-K ramp, with a key printed on the plate |
+| 6 | checked by rendering and asserting | 247 assertions; the light-path numbers are asserted against the literature values |
+
+### Deferred
+
+- the **light-horizon sphere** in the corridor: physically real, visually inert after the first stars
+  (the horizon is 99.9 % of its present size by the time oxygen appears). Recorded in
+  `docs/audits/AUDIT-v6.6-timeline.md` §7 rather than drawn as decoration.

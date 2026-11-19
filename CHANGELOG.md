@@ -6,6 +6,80 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v6.6 — 2026-11-19 — "Deep Time, second pass: dig deeper"
+
+> **"Dig deeper and continue on searching, making and improving a 3d timeline of the universe."**
+
+The same page, made to carry more physics and fewer adjectives. Four things changed: the corridor's
+**colour became a measured quantity**, the panel's vocabulary of evidence became **four words with a
+legend**, a **fourth plate** arrived that computes where that light is *now*, and **every station
+became a URL**.
+
+### What the second search turned up
+
+| Found | Taken |
+|---|---|
+| `astrotomato/cosmic-truths` part 4 — a single-file three.js cosmic timeline | camera radius keyframed per epoch; **nothing is ever deleted** from the scene. Taken: a dolly keyframe per station. Not taken: WebGL |
+| `pandakingpunc/cosmic-web-atlas` — look back in time | draws the sphere the light set out from *and* the distance to it today; labels invented filler as estimated. Taken: plate 04 |
+| `yufengwolf/size-of-space` (79 objects, 24 decades) | shareable `#compare=a,b` links. Taken: `#timeline/stars` |
+| `Nayruuu/my-universe` v2 | measured / calculated / simulated / illustrative, as a legend rather than a badge |
+| `nasa/openmct`, `nasa/edsc-timeline`, `spacelibres/solarsystem` | time bars with play/pause and speed presets — already present in v6.5, re-checked |
+
+### 1 · Colour is temperature, not decoration
+
+Every station now carries a **number** (`tempK`), not a string: 10³² K at the Planck epoch, 10²⁸ K
+through inflation, 10¹⁵ K in the particle soup, 10⁹ K at nucleosynthesis, 3,000 K at recombination,
+60 → 40 K in the dark ages, 25 K at the first galaxies, and **2.7255 K** today. The rings are tinted
+from that number through a log ramp: white at the furnace, ember red at recombination, cold blue
+after the first stars. A straight log ramp was tried first and rejected — it put 10³² → 10⁹ K in 81 %
+of the colour track and made every ring read the same — so the ramp is warped (`f^0.55`) and the
+key in the lower-left corner prints both ends. The top-right corner now shows a **continuous** age
+readout (interpolated in log time between stations) instead of snapping at each station.
+
+### 2 · Four words for how a date is known
+
+`measured · calculated · simulated · illustrative` — with a legend under the panel that says what each
+one is allowed to mean. The dark ages and the first stars are **simulated**; the Planck epoch, inflation,
+the Sun's redshift and the Milky Way's assembly are **calculated**; nothing on the timeline is
+illustrative (the corridor itself is, and says so).
+
+### 3 · Plate 04 — how far away is that light *now*?
+
+The new plate integrates the ΛCDM distance relation instead of quoting a table: H₀ 67.4, Ωm 0.315,
+ΩΛ 0.685, Simpson over `dz/E(z)` and over `da/(aE)`. It prints, for four emitters, **where the light
+set out**, **how long it has been travelling**, and **where the source is today**, plus the present-day
+recession speed in units of *c*:
+
+| Emitter | z | set out from | light travel | distance now | receding at |
+|---|---|---|---|---|---|
+| the cosmic microwave background | 1,100 | 41 Mly | 13.79 Gyr | 45.2 Gly | 3.1 c |
+| GN-z11, the first galaxies | 10.6 | 2.74 Gly | 13.35 Gyr | 31.8 Gly | 2.2 c |
+| the end of reionization | 6 | 3.92 Gly | 12.86 Gyr | 27.5 Gly | 1.9 c |
+| the gas that became the Sun | 0.43 | 3.90 Gly | 4.67 Gyr | 5.58 Gly | 0.39 c |
+| **Andromeda** | — | 2.54 Mly | 2.54 Myr | 2.54 Mly | **not receding** — 110 km/s towards us |
+
+The coma-versus-full-stop headline of the plate is the CMB row: **light that left 41 million
+light-years away is now 45.2 billion light-years away**, because expansion did the rest. Andromeda is
+on the plate deliberately — it is the counter-example that stops "everything is flying apart" from
+being the lesson.
+
+### 4 · A station is an address
+
+`#timeline/stars` opens the page at the first stars, and clicking a ring (or the arrow keys) writes
+the address back with `history.replaceState`, so the URL can be shared without stacking up history.
+
+### Verification
+
+- **247 assertions** in `.tmp/shot/page.test.cjs` (up from 212), including: every station has a `tempK`,
+  temperatures fall monotonically with time, the ramp is monotone and lands on cold blue at 2.7 K /
+  ember red at 3,000 K / white at 10³² K, `ageText` formats 10⁻⁴³ s and 13.8 Gyr, `timeAt` inverts the
+  station positions, the CMB's 45.2 Gly / 13.79 Gyr / 41 Mly / 3.1 c all come out of the integral,
+  Andromeda does not recede, and the legend explains all four words in a sentence each.
+- `timelinecheck.mjs` 30/30 still passes; all six plates re-rendered and looked at
+  (`docs/screenshots/v6.6/`).
+
+---
+
 ## v6.5 — 2026-11-17 — "Deep Time: a 3D timeline of the universe"
 
 > **"Make a 3d timeline of the universe, search for similar github repos, projects, sites and

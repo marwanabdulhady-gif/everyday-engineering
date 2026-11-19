@@ -118,7 +118,7 @@
      the data
      t  = seconds after the Big Bang (the honest axis, plate 02)
      u  = position in the corridor, per segment (the readable one)
-     known = how the date is known: measured / inferred
+     known = how the date is known: measured / calculated / simulated / illustrative
      --------------------------------------------------------- */
   var SEGMENTS = [
     { id: 'one', span: '10⁻⁴³ s → 3 min', note: '43 decades in one third of the corridor',
@@ -130,64 +130,64 @@
   ];
 
   var STATIONS = [
-    { id: 'planck', name: 'The Planck epoch', ar: 'عصر بلانك', date: '10⁻⁴³ s', short: '3.7 Gyr ago', short: '10⁻⁴³ s', t: 1e-43, u: 0.020, seg: 0,
-      known: 'inferred', temp: '~10³² K',
+    { id: 'planck', name: 'The Planck epoch', ar: 'عصر بلانك', date: '10⁻⁴³ s', short: '10⁻⁴³ s', t: 1e-43, u: 0.020, seg: 0,
+      known: 'calculated', tempK: 1e+32, temp: '~10³² K',
       text: 'Ten-to-the-minus-forty-three seconds is the smallest time physics can name. Below it gravity and quantum mechanics have no common language, and no theory yet says what happened.',
       fact: 'The whole universe was smaller than a proton, and the four forces may have been one.' },
     { id: 'inflation', name: 'Inflation', ar: 'التضخم', date: '10⁻³⁶ → 10⁻³² s', short: '10⁻³⁶ s', t: 1e-34, u: 0.090, seg: 0,
-      known: 'inferred', temp: '~10²⁸ K',
+      known: 'calculated', tempK: 1e+28, temp: '~10²⁸ K',
       text: 'In a sliver of a second the universe multiplies its size by at least 10²⁶. That is why it is so flat, so uniform, and yet has structure: quantum jitter was stretched into the seeds galaxies would later grow from.',
       fact: 'The mechanism is unknown. The evidence is the pattern in the cosmic microwave background.' },
     { id: 'particles', name: 'The particle soup', ar: 'حساء الجسيمات', date: '10⁻¹² → 1 s', short: '10⁻¹² – 1 s', t: 1e-6, u: 0.170, seg: 0,
-      known: 'measured in accelerators', temp: '10¹⁵ → 10¹⁰ K',
+      known: 'measured', tempK: 1e15, temp: '10¹⁵ → 10¹⁰ K',
       text: 'Quarks, gluons, electrons and their antimatter, hotter than any star. As it cools the forces separate and quarks lock into protons and neutrons; matter and antimatter annihilate almost completely.',
       fact: 'About one particle in a billion survived. That surplus is every atom you are made of.' },
     { id: 'nucleo', name: 'The first nuclei', ar: 'التخليق النووي', date: '3 → 20 minutes', short: '3 – 20 min', t: 180, u: 0.250, seg: 0,
-      known: 'measured', temp: '10⁹ K',
+      known: 'measured', tempK: 1000000000.0, temp: '10⁹ K',
       text: 'For about a quarter of an hour the universe is a working fusion reactor: protons and neutrons fuse into deuterium, helium-4 and a trace of lithium. Then expansion cools it below ignition and it stops for ever.',
       fact: 'The recipe is 75 % hydrogen and 25 % helium by mass — and that is what the oldest gas measures.' },
     { id: 'recomb', name: 'Recombination', ar: 'إعادة الاتحاد', date: '380,000 years', short: '380,000 yr', t: 1.198e13, u: 0.345, seg: 1,
-      known: 'measured', temp: '3,000 K → 2.7255 K',
+      known: 'measured', z: 1100, tempK: 3000, temp: '3,000 K → 2.7255 K',
       text: 'At about 3,000 K electrons settle onto nuclei and the fog clears: light travels freely for the first time. That light is still arriving, stretched by expansion into microwaves — the oldest photograph there is.',
       fact: 'Redshift z ≈ 1100. The ripples in that photograph are the ancestors of every galaxy.' },
     { id: 'dark', name: 'The dark ages', ar: 'العصور المظلمة', date: '380,000 yr → ~150 Myr', short: '150 Myr', t: 3.15e15, u: 0.405, seg: 1,
-      known: 'inferred', temp: '60 K → 40 K',
+      known: 'simulated', tempK: 60, temp: '60 K → 40 K',
       text: 'No stars, no galaxies, no light at all: hydrogen and helium falling slowly inward under gravity. The least observed stretch of cosmic history, and the one that decides where the first stars will appear.',
       fact: 'Nothing in this era has been seen yet. Radio telescopes are trying to hear it.' },
     { id: 'stars', name: 'The first stars', ar: 'أول النجوم', date: '~200 million years', short: '200 Myr', t: 6.3e15, u: 0.465, seg: 1,
-      known: 'inferred', temp: '40 K',
+      known: 'simulated', tempK: 40, temp: '40 K',
       text: 'The first stars are nothing like the Sun: hundreds of solar masses, blue-white, burning out in a few million years and collapsing into black holes. Their ultraviolet light starts to strip the hydrogen around them.',
       fact: 'Population III — hydrogen and helium only, with no metals at all, so we have never seen one.' },
     { id: 'galaxies', name: 'The first galaxies', ar: 'أول المجرات', date: '~400–550 million years', short: '500 Myr', t: 1.58e16, u: 0.525, seg: 1,
-      known: 'measured', temp: '25 K',
+      known: 'measured', z: 10.6, tempK: 25, temp: '25 K',
       text: 'Gravity gathers the stars into the first galaxies, and the cosmic web becomes visible in outline: filaments, walls, voids. JWST has now photographed galaxies this early — small, bright, and already chemically strange.',
       fact: 'GN-z11 is seen 400 million years after the Big Bang, at redshift 10.6.' },
     { id: 'reion', name: 'Reionization ends', ar: 'نهاية إعادة التأين', date: '~1 billion years', short: '1 Gyr', t: 3.15e16, u: 0.585, seg: 1,
-      known: 'measured', temp: '20 K',
+      known: 'measured', z: 6, tempK: 20, temp: '20 K',
       text: 'Enough starlight has flooded the universe to ionise the hydrogen between the galaxies. The fog lifts for the second time — this time because there are sources of light inside it.',
       fact: 'The last global phase change the universe has had.' },
     { id: 'milkyway', name: 'The Milky Way assembles', ar: 'درب التبانة', date: '~9 billion years', short: '9 Gyr', t: 2.84e17, u: 0.665, seg: 2,
-      known: 'inferred', temp: '15 K',
+      known: 'calculated', tempK: 15, temp: '15 K',
       text: 'Our galaxy is not built in one go. It is assembled from smaller galaxies over billions of years and is still eating them: the oldest of its stars formed 13.6 billion years ago, its disc is much younger.',
       fact: 'Gaia has dated the mergers that built the disc we live in.' },
     { id: 'solar', name: 'The Sun and the Earth', ar: 'الشمس والأرض', date: '4.57 billion years ago', short: '4.57 Gyr ago', t: 2.90e17, u: 0.725, seg: 2,
-      known: 'measured', temp: '10 K',
+      known: 'measured', z: 0.43, tempK: 10, temp: '10 K',
       text: 'A cloud of gas enriched by two generations of dead stars collapses. The Sun ignites, the disc condenses into planets, and the Earth accretes out of collisions in about a hundred million years.',
       fact: '4.567 billion years, dated from meteorites to within a million years.' },
     { id: 'life', name: 'First life', ar: 'أول الحياة', date: '~3.7 billion years ago', short: '3.7 Gyr ago', t: 3.19e17, u: 0.785, seg: 2,
-      known: 'inferred', temp: '6 K',
+      known: 'calculated', tempK: 6, temp: '6 K',
       text: 'Single cells appear in the oceans within a few hundred million years of the Earth having liquid water. What they are and how they start is the largest open question on this timeline.',
       fact: 'Stromatolites 3.5 billion years old are the clearest evidence; some chemical traces are older.' },
     { id: 'oxygen', name: 'Oxygen in the air', ar: 'الأكسجين', date: '~2.4 billion years ago', short: '2.4 Gyr ago', t: 3.60e17, u: 0.845, seg: 2,
-      known: 'measured', temp: '4 K',
+      known: 'measured', tempK: 4, temp: '4 K',
       text: 'Cyanobacteria learn to split water with sunlight and dump oxygen into the atmosphere. To the life that was already there it is poison — the largest extinction there had yet been; to everything after, it is the power supply.',
       fact: 'The Great Oxidation Event: the air goes from a trace of oxygen to a few per cent of it.' },
     { id: 'animals', name: 'Animals', ar: 'الحيوانات', date: '~540 million years ago', short: '540 Myr ago', t: 4.18e17, u: 0.905, seg: 2,
-      known: 'measured', temp: '3 K',
+      known: 'measured', tempK: 3, temp: '3 K',
       text: 'In a geological instant, animals with eyes, shells and guts appear in the seas. The Cambrian explosion is not the origin of animals; it is the moment they begin leaving fossils.',
       fact: 'Every animal phylum alive today has its origin in this window.' },
     { id: 'now', name: 'Now', ar: 'الآن', date: '13.8 billion years', short: '13.8 Gyr', t: 4.35e17, u: 0.968, seg: 2,
-      known: 'measured', temp: '2.7255 K',
+      known: 'measured', tempK: 2.7255, temp: '2.7255 K',
       text: 'The observable universe is 93 billion light-years across and expanding faster every year, since dark energy took over about five billion years ago. Our species is 300,000 years old; every written record fits in the last 5,000.',
       fact: 'Homo sapiens: 0.002 % of cosmic time. All of written history: 0.00004 %.' }
   ];
@@ -201,6 +201,84 @@
   function calendarDay(t) { return (t / T_NOW) * 365; }
   /* how much of cosmic time has passed at a station */
   function fraction(t) { return t / T_NOW; }
+
+  /* ---------------------------------------------------------
+     colour = the temperature of the universe at that moment,
+     on a log scale from 2.7 K to 10³² K. It is the one piece of
+     physics the corridor can show without saying a word: white
+     hot, then yellow, then red, then nothing, then cold blue.
+     --------------------------------------------------------- */
+  function sup(n) {
+    var map = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+    return String(n).split('').map(function (c) { return map[c] || c; }).join('');
+  }
+
+  var K_MIN = Math.log(2.7255) / Math.LN10, K_MAX = 32;
+  /* a straight log ramp puts 10³²–10⁹ K in 81% of the track and 3000 K in
+     the first 10%, so every ring would read the same. Warp it: cold stays
+     cold, the recombination glow gets a fifth of the ramp to itself, and the
+     furnace at the start gets the rest. */
+  function heatU(k) {
+    var f = (Math.log(k) / Math.LN10 - K_MIN) / (K_MAX - K_MIN);
+    f = Math.max(0.001, Math.min(1, f));
+    return Math.pow(f, 0.55);
+  }
+  function heat(k) {
+    var u = heatU(k);
+    /* blue when the universe is 2.7 K, ember red at recombination,
+       gold through the first stars, blue-white once particles form,
+       plain white at the Planck epoch */
+    var stops = [
+      [0.00, [96, 143, 205]],
+      [0.20, [131, 150, 179]],
+      [0.26, [203, 92, 64]],
+      [0.36, [245, 168, 92]],
+      [0.52, [250, 232, 196]],
+      [0.70, [224, 238, 255]],
+      [1.00, [255, 255, 255]]
+    ];
+    var a = stops[0], b = stops[stops.length - 1], i;
+    for (i = 0; i < stops.length - 1; i++) {
+      if (u >= stops[i][0] && u <= stops[i + 1][0]) { a = stops[i]; b = stops[i + 1]; break; }
+    }
+    var f = (u - a[0]) / ((b[0] - a[0]) || 1);
+    return [
+      Math.round(a[1][0] + (b[1][0] - a[1][0]) * f),
+      Math.round(a[1][1] + (b[1][1] - a[1][1]) * f),
+      Math.round(a[1][2] + (b[1][2] - a[1][2]) * f)
+    ];
+  }
+  function heatCSS(k, a) { var c = heat(k); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+
+  /* the time at any point in the corridor, interpolated in log time
+     between the stations either side of it — so the readout keeps
+     moving while the camera flies, instead of snapping */
+  function timeAt(u) {
+    var i;
+    if (u <= STATIONS[0].u) return STATIONS[0].t;
+    for (i = 1; i < STATIONS.length; i++) {
+      if (u <= STATIONS[i].u) {
+        var a = STATIONS[i - 1], b = STATIONS[i];
+        var f = (u - a.u) / (b.u - a.u);
+        var la = Math.log(a.t) / Math.LN10, lb = Math.log(b.t) / Math.LN10;
+        return Math.pow(10, la + (lb - la) * f);
+      }
+    }
+    return T_NOW;
+  }
+
+  /* 3.2e14 s is not a number a reader can use */
+  function ageText(t) {
+    if (t < 1e-3) return '10' + sup(Math.round(Math.log(t) / Math.LN10)) + ' s';
+    if (t < 1) return (t * 1000).toFixed(1) + ' ms';
+    if (t < 120) return t.toFixed(t < 10 ? 1 : 0) + ' s';
+    if (t < 7200) return (t / 60).toFixed(0) + ' min';
+    if (t < 3.15e7) return (t / 86400).toFixed(0) + ' days';
+    var yr = t / 3.1557e7;
+    if (yr < 1e6) return (yr / 1000).toFixed(yr < 1e4 ? 1 : 0) + ' kyr';
+    if (yr < 1e9) return (yr / 1e6).toFixed(yr < 1e8 ? 0 : 0) + ' Myr';
+    return (yr / 1e9).toFixed(yr < 1e10 ? 2 : 1) + ' Gyr';
+  }
 
   var state = { u: 0.0, sel: 'planck', yaw: 0.26, pitch: 0.14, playing: false, t0: 0 };
 
@@ -328,6 +406,22 @@
       ctx.restore();
     });
 
+    /* the cosmic microwave background was a fog for the 380,000 years before
+       recombination and again for the half-billion after the first stars: draw
+       that stretch as haze, so the corridor has weather as well as places */
+    for (var hz = 0; hz < 26; hz++) {
+      var hu = 0.345 + (hz / 25) * 0.25;
+      var hp = ringPoints(hu, cam, w, h, focal, 30);
+      if (!hp) continue;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(150,178,214,' + (0.05 + 0.05 * Math.sin(hz * 0.9)).toFixed(3) + ')';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      hp.forEach(function (q, k) { k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); });
+      ctx.stroke();
+      ctx.restore();
+    }
+
     /* stations, far to near */
     var drawable = [];
     STATIONS.forEach(function (s, k) {
@@ -342,14 +436,18 @@
     drawable.forEach(function (d) {
       var s = d.s, isSel = state.sel === s.id;
       var near = Math.max(0, Math.min(1, 1.25 - d.centre.z / 9));
-      var a = (isSel ? 0.95 : 0.24 + near * 0.5).toFixed(3);
+      /* hot rings also read brighter, not just warmer: the same ramp drives
+         hue and weight, so the furnace is the brightest thing on the plate */
+      var a = isSel ? 0.95 : Math.min(0.94, (0.24 + near * 0.5) * (0.85 + 0.5 * heatU(s.tempK)));
+      a = a.toFixed(3);
       if (!d.pts) {
-        dot(ctx, d.centre.x, d.centre.y, isSel ? 3.4 : 2, isSel ? W.orange : 'rgba(246,245,236,.5)');
+        dot(ctx, d.centre.x, d.centre.y, isSel ? 3.4 : 2, isSel ? W.orange : heatCSS(s.tempK, 0.8));
         if (isSel) glow(ctx, d.centre.x, d.centre.y, 30, '233,107,66', 0.3);
         return;
       }
       ctx.save();
-      ctx.strokeStyle = isSel ? 'rgba(233,107,66,' + a + ')' : 'rgba(246,245,236,' + a + ')';
+      ctx.strokeStyle = isSel ? 'rgba(233,107,66,' + a + ')' : heatCSS(s.tempK, a);
+      ctx.globalAlpha = 1;
       ctx.lineWidth = isSel ? 1.7 : 1;
       ctx.beginPath();
       d.pts.forEach(function (q, k) { k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); });
@@ -362,7 +460,7 @@
         glow(ctx, d.centre.x, d.centre.y, Math.min(70, 26 * d.centre.s * 0.5), '233,107,66', 0.30);
         dot(ctx, d.centre.x, d.centre.y, 3.4, W.orange);
       } else {
-        dot(ctx, top.x, top.y, 1.9, 'rgba(246,245,236,.72)');
+        dot(ctx, top.x, top.y, 1.9, heatCSS(s.tempK, 0.85));
       }
     });
 
@@ -411,7 +509,7 @@
         { color: isSel ? W.orange : 'rgba(246,245,236,' + (fade * 0.52).toFixed(2) + ')', size: 7.4, align: 'right' });
       var lx = gx - DATE_COL - 12;
       hairline(ctx, lx, y, d.centre.x + 3, d.centre.y, isSel ? 'rgba(233,107,66,.45)' : 'rgba(246,245,236,.12)');
-      dot(ctx, d.centre.x, d.centre.y, isSel ? 3.2 : 1.6, isSel ? W.orange : 'rgba(246,245,236,.42)');
+      dot(ctx, d.centre.x, d.centre.y, isSel ? 3.2 : 1.6, isSel ? W.orange : heatCSS(d.s.tempK, 0.8));
     });
 
     /* both ends of the axis, so the direction is never a guess */
@@ -427,9 +525,28 @@
       { color: 'rgba(246,245,236,.42)', size: 7.4, track: .7 });
 
     var cur = nearestStation(state.u);
-    label(ctx, cur.date.toUpperCase(), w - 14, 18, { color: W.orange, size: 11, align: 'right', track: .6 });
+    var live = timeAt(state.u);
+    label(ctx, ageText(live) + ' AFTER THE BIG BANG', w - 14, 18,
+      { color: W.orange, size: 10.5, align: 'right', track: .4 });
     label(ctx, String(cur.n).padStart(2, '0') + ' / 15 · ' + cur.name.toUpperCase(), w - 14, 31,
       { color: 'rgba(246,245,236,.55)', size: 7.4, align: 'right', track: .9 });
+    /* colour is the temperature, and that is worth saying once */
+    var hot = heat(1e32), cold = heat(2.7255);
+    var kx = 14, ky = h - 68;
+    var kg = ctx.createLinearGradient(kx, 0, kx + 92, 0);
+    kg.addColorStop(0, 'rgb(' + hot.join(',') + ')');
+    kg.addColorStop(0.30, 'rgb(' + heat(1e9).join(',') + ')');
+    kg.addColorStop(0.62, 'rgb(' + heat(3000).join(',') + ')');
+    kg.addColorStop(1, 'rgb(' + cold.join(',') + ')');
+    ctx.save();
+    ctx.fillStyle = kg;
+    ctx.fillRect(kx, ky, 92, 3);
+    ctx.restore();
+    hairline(ctx, kx, ky - 2, kx, ky + 5, 'rgba(246,245,236,.35)');
+    hairline(ctx, kx + 92, ky - 2, kx + 92, ky + 5, 'rgba(246,245,236,.35)');
+    label(ctx, '10³² K', kx, ky - 7, { color: 'rgba(246,245,236,.55)', size: 6.6 });
+    label(ctx, '2.7 K', kx + 92, ky - 7, { color: 'rgba(246,245,236,.55)', size: 6.6, align: 'right' });
+    label(ctx, 'COLOUR = TEMPERATURE THEN', kx, ky + 9, { color: 'rgba(246,245,236,.42)', size: 6.4, track: .6 });
 
     /* the corridor's own scale bar: three brackets along the bottom */
     var bx0 = 14, bx1 = w - 14, by = h - 42;
@@ -549,11 +666,6 @@
     label(ctx, 'this is why plate 01 has three segments instead of one ruler',
       x1, ly + 17, { color: 'rgba(246,245,236,.34)', size: 6.6, align: 'right' });
     label(ctx, 'NOW', x1, ly - 9, { color: 'rgba(246,245,236,.5)', size: 6.4, align: 'right' });
-  }
-
-  function sup(n) {
-    var map = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
-    return String(n).split('').map(function (c) { return map[c] || c; }).join('');
   }
 
   /* ---------------------------------------------------------
@@ -685,6 +797,132 @@
   }
 
   /* ---------------------------------------------------------
+     04 · the light path — how far away is that light now?
+     Everything on this plate comes out of one integral and
+     Planck 2018's numbers, so the page can be checked, not
+     just believed: H0 67.4, Ωm 0.315, ΩΛ 0.685.
+     --------------------------------------------------------- */
+  var C_KMS = 299792.458, H0 = 67.4, OM = 0.315, OL = 0.685, OR = 9.0e-5;
+  var GYR = (1 / H0) * (3.0857e19 / 3.1557e7) / 1e9;   /* Hubble time in Gyr */
+  var GLY = 3.26156;                                    /* Gly per Gpc */
+
+  function eOfZ(z) { return Math.sqrt(OM * Math.pow(1 + z, 3) + OR * Math.pow(1 + z, 4) + OL); }
+  function simpson(f, a, b, n) {
+    var h = (b - a) / n, s = f(a) + f(b), i;
+    for (i = 1; i < n; i++) s += f(a + i * h) * (i % 2 ? 4 : 2);
+    return s * h / 3;
+  }
+  /* comoving distance today, in Gly */
+  function comovingGly(z) {
+    if (z <= 0) return 0;
+    return (C_KMS / H0) * simpson(function (x) { return 1 / eOfZ(x); }, 0, z, 3000) / 1000 * GLY;
+  }
+  /* cosmic age at redshift z, in Gyr — integrated over the scale factor */
+  function ageAtZ(z) {
+    var A = 1 / (1 + z);
+    var f = function (a) { return 1 / (a * Math.sqrt(OM * Math.pow(a, -3) + OL + OR * Math.pow(a, -4))); };
+    return GYR * simpson(f, 1e-8, A, 12000);
+  }
+  function glyFmt(x) {
+    if (x < 0.001) return (x * 1e6).toFixed(0) + ' kly';
+    if (x < 1) return (x * 1000).toFixed(0) + ' Mly';
+    return x.toFixed(x < 10 ? 2 : 1) + ' Gly';
+  }
+
+  /* the five rows: four are light from an emitter, one is not receding at all */
+  var LIGHT_ROWS = [
+    { id: 'cmb', name: 'the cosmic microwave background', z: 1100, note: 'the oldest light there is' },
+    { id: 'gnz11', name: 'GN-z11, the first galaxies', z: 10.6, note: 'seen 400 million years after the Big Bang' },
+    { id: 'reion', name: 'the end of reionization', z: 6, note: 'the fog lifts for the second time' },
+    { id: 'sun', name: "the gas that became the Sun", z: 0.43, note: 'one galactic orbit ago' },
+    { id: 'm31', name: 'Andromeda', local: 2.54, note: 'the galaxy that is coming towards us' }
+  ];
+  LIGHT_ROWS.forEach(function (r) {
+    if (r.local) {
+      r.now = r.local; r.then = r.local; r.travel = r.local / 1000; r.rec = 0;
+    } else {
+      r.now = comovingGly(r.z);
+      r.then = r.now / (1 + r.z);
+      r.travel = 13.787 - ageAtZ(r.z);
+      r.rec = (H0 * (r.now * 1000 / GLY)) / C_KMS;   /* recession velocity, in units of c */
+    }
+  });
+
+  function plateLight(cv) {
+    var box = fit(cv); if (!box) return;
+    var ctx = box.ctx, w = box.w, h = box.h;
+
+    label(ctx, 'HOW FAR IS THAT LIGHT NOW', 12, 15, { color: W.creamDim, size: 8, track: 1.6 });
+    label(ctx, 'one integration, four emitters. each bar runs from where the light set out to where its source is today — the light did not travel its length.',
+      12, 28, { color: 'rgba(246,245,236,.40)', size: 7.2 });
+
+    var x0 = Math.min(180, w * 0.24);
+    var xCol = w - 176;                 /* the numbers sit in their own column */
+    var x1 = xCol - 26;
+    var maxGly = 48;
+    var X = function (g) { return x0 + (x1 - x0) * (g / maxGly); };
+
+    var rows = LIGHT_ROWS.length;
+    var rowH = Math.min(62, (h - 128) / rows);
+    var yTop = 52;
+    var axisY = yTop + rowH * rows + 4;
+
+    LIGHT_ROWS.forEach(function (r, i) {
+      var y = yTop + rowH * i + rowH * 0.44;
+      var isLocal = !!r.local;
+      label(ctx, '0' + (i + 1) + ' · ' + r.name, 12, y - 9, { color: 'rgba(246,245,236,.82)', size: 7.8 });
+      label(ctx, isLocal ? '2.54 Mly · the exception' :
+        'z = ' + (r.z >= 100 ? '1,100' : r.z) + ' · light left ' +
+        (r.travel < 1 ? Math.round(r.travel * 1000) + ' Myr' : r.travel.toFixed(2) + ' Gyr') + ' ago',
+        12, y + 3, { color: 'rgba(246,245,236,.36)', size: 6.6 });
+      label(ctx, r.note, 12, y + 14, { color: 'rgba(246,245,236,.26)', size: 6.3 });
+
+      /* the bar: from where the light set out to where the source is now */
+      var a = X(r.then), b = X(r.now);
+      var col = isLocal ? 'rgba(233,107,66,.9)' : 'rgba(246,245,236,.42)';
+      hairline(ctx, a, y - 4, b, y - 4, col, 1.2);
+      /* a leader from the bar's end to the number, so the eye is never asked
+         to guess which row a distant label belongs to */
+      ctx.save();
+      ctx.setLineDash([1, 3]);
+      hairline(ctx, b + 7, y - 4, xCol - 8, y - 4, 'rgba(246,245,236,.16)');
+      ctx.restore();
+      hairline(ctx, a, y - 9, a, y + 1, isLocal ? W.orange : 'rgba(246,245,236,.66)');
+      ctx.save();
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(b, y - 7.6); ctx.lineTo(b + 5.4, y - 4); ctx.lineTo(b, y - 0.4);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+      dot(ctx, a, y - 4, 1.8, isLocal ? W.orange : 'rgba(246,245,236,.75)');
+
+      label(ctx, glyFmt(r.now), w - 12, y - 9, {
+        color: isLocal ? W.orange : W.cream, size: 9.4, align: 'right'
+      });
+      label(ctx, isLocal ? 'approaching at 110 km/s — gravity, not expansion' :
+        'receding now at ' + (r.rec >= 1 ? r.rec.toFixed(1) + ' × c' : r.rec.toFixed(2) + ' c'),
+        w - 12, y + 2, { color: 'rgba(246,245,236,.48)', size: 6.8, align: 'right' });
+      label(ctx, 'set out from ' + glyFmt(r.then), w - 12, y + 13,
+        { color: 'rgba(246,245,236,.32)', size: 6.5, align: 'right' });
+    });
+
+    /* the shared scale */
+    hairline(ctx, x0, axisY, x1, axisY, 'rgba(246,245,236,.28)', 1);
+    for (var g = 0; g <= 40; g += 10) {
+      var xg = X(g);
+      hairline(ctx, xg, axisY - 4, xg, axisY + 4, 'rgba(246,245,236,.24)');
+      label(ctx, g === 0 ? '0' : g + ' Gly', xg, axisY + 14,
+        { color: 'rgba(246,245,236,.34)', size: 6.4, align: g === 0 ? 'left' : 'center' });
+    }
+    label(ctx, 'PRESENT-DAY (COMOVING) DISTANCE FROM US', x0, axisY + 30,
+      { color: 'rgba(246,245,236,.28)', size: 6.2, track: .8 });
+    label(ctx, 'the CMB set out 41 Mly away, has been travelling 13.79 Gyr, and is now 45.2 Gly away — expansion did the rest',
+      w - 12, axisY + 30, { color: 'rgba(233,107,66,.78)', size: 6.4, align: 'right' });
+    label(ctx, 'H₀ 67.4 km/s/Mpc · Ωm 0.315 · ΩΛ 0.685 · ΛCDM, integrated here, not copied',
+      w - 12, h - 8, { color: 'rgba(246,245,236,.24)', size: 6, align: 'right' });
+  }
+
+  /* ---------------------------------------------------------
      mounting
      --------------------------------------------------------- */
   var plates = {};
@@ -693,6 +931,7 @@
     if (plates.corridor) plateCorridor(plates.corridor);
     if (plates.ruler) plateRuler(plates.ruler);
     if (plates.calendar) plateCalendar(plates.calendar);
+    if (plates.light) plateLight(plates.light);
   }
 
   function paintPanel() {
@@ -728,12 +967,32 @@
     }
   }
 
+  /* a station is addressable — #timeline/stars is a shareable URL, which is
+     the one internet-native thing every project in the research had */
+  function hashStation() {
+    var m = String(location.hash || '').replace(/^#+/, '').match(/^timeline\/([a-z]+)$/i);
+    if (!m) return null;
+    var want = m[1].toLowerCase();
+    var found = STATIONS.filter(function (s) { return s.id === want; })[0];
+    return found ? found.id : null;
+  }
+  function pushHash(id) {
+    try {
+      var h = (location.hash || '').replace(/^#+/, '');
+      if (h.split('/')[0] !== 'timeline') return;
+      var want = 'timeline/' + id;
+      if (h === want) return;
+      history.replaceState(null, '', '#' + want);
+    } catch (e) { /* a sandboxed frame may refuse; the page still works */ }
+  }
+
   function select(id, opts) {
     var idx = -1;
     STATIONS.forEach(function (s, i) { if (s.id === id) idx = i; });
     if (idx < 0) return;
     state.sel = id;
     if (!opts || opts.jump !== false) state.u = STATIONS[idx].u;
+    pushHash(id);
     paintPanel();
     drawAll();
   }
@@ -792,6 +1051,7 @@
     plates.corridor = cv;
     plates.ruler = document.querySelector('canvas[data-time="ruler"]');
     plates.calendar = document.querySelector('canvas[data-time="calendar"]');
+    plates.light = document.querySelector('canvas[data-time="light"]');
 
     var pinch = null, drag = null;
 
@@ -843,7 +1103,8 @@
       else if (ev.key === ' ' && document.activeElement === cv) { play(!state.playing); ev.preventDefault(); }
     });
 
-    if (window.__TIMELINE_STATE__) {
+    if (hashStation()) select(hashStation());
+    else if (window.__TIMELINE_STATE__) {
       var st = window.__TIMELINE_STATE__;
       if (typeof st.u === 'number') state.u = st.u;
       if (typeof st.yaw === 'number') state.yaw = st.yaw;
@@ -865,6 +1126,10 @@
         .observe(document.querySelector('#timeline'), { attributes: true, attributeFilter: ['class'] });
     }
     var t = null;
+    window.addEventListener('hashchange', function () {
+      var id = hashStation();
+      if (id && id !== state.sel) select(id);
+    });
     window.addEventListener('resize', function () {
       clearTimeout(t); t = setTimeout(drawAll, 140);
     });
@@ -875,6 +1140,8 @@
     stations: STATIONS, segments: SEGMENTS, state: state,
     select: select, scrub: scrub, play: play,
     logPos: logPos, calendarDay: calendarDay, fraction: fraction,
+    light: LIGHT_ROWS, comovingGly: comovingGly, ageAtZ: ageAtZ, heat: heat, heatU: heatU,
+    timeAt: timeAt, ageText: ageText, hashStation: hashStation,
     nearest: function (u) { return nearestStation(u); },
     T_NOW: T_NOW, LOG_MIN: LOG_MIN, LOG_MAX: LOG_MAX
   };
