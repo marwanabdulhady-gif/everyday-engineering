@@ -6,6 +6,83 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v6.1 — 2026-11-17 — "The wing knows where it is"
+
+> **"Continue on improving ui ux consistency and navigation of every single part in the site
+> especially the space part."**
+
+v5.7–v5.9 made the two halves *look* alike; v6.0 made the comic findable. This pass is about **where
+you are and what you can press next** — measured first, at 1440 / 1280 / 1139 / 1024 / 940 / 900 /
+390, then changed.
+
+### The strip was clipped on every laptop under ~1130px
+
+The wing's masthead holds eight names that need **564px** of their own, and it only became a menu at
+`max-width: 860px`. At 1024 the strip got 445px: **six of eight names were cut off.** It now
+collapses at **1139px**, the first width at which it demonstrably fits.
+
+### The phone menu was a poem, not a menu
+
+The main site's menu has been a sheet with left-aligned rows, hairline dividers and grouped headings
+since v5.x. The wing's was a translucent floating card with **centred** 41px rows, no dividers, and
+the site's five collections in a two-column grid. It is now the same sheet in the wing's ink:
+opaque `#0b0e0c`, square to the bar, rows 52px left-aligned with hairlines, three group headings
+(*Space Memory · The Wing · Everyday Engineering*), the current row marked with the accent rule, and
+a scrim that dims the page behind it. A row press closes it (in the capture phase — Space Memory's
+router stops the click before it reaches the nav, which is why the sheet used to stay open over the
+page it had just opened), and so does a press on the dimmed page. The assistant button steps out of
+the way while it is open.
+
+### The strip disagreed with the chapter chain
+
+Pages are numbered 01 Journey · 02 Artifacts · 03 Quiz · 04 Comic with Memory as the index; the nav
+put Explore and Games in the middle of that run. Order is now
+`Home · Memory · Journey · Artifacts · Quiz · Comic · Explore · Games`, and three ends of the chain
+were wrong and are fixed:
+
+| page | before | after |
+|---|---|---|
+| Journey | *Explore the worlds →* | **Artifacts →** |
+| Quiz | **← Worlds** | **← Artifacts** |
+| Comic | *Back to Memory →* | **Memory →** |
+| Explore | nothing | **← Memory · Games →** |
+
+### "Home" was lit while you stood in the Comic
+
+`lightTab()` fell back to `'home'` for fragments the SOLVIX router does not know — and none of Space
+Memory's are. The marker therefore depended on which of three routers painted last: at 390 it landed
+on Comic, at 1024 on Home, for the same URL. It now matches the fragment's first segment (so deep
+links mark their own page), and all three painters set `aria-current="page"`.
+
+### The Memory index listed a chapter that does not exist
+
+Its cards read `02 · Archive — Explore Worlds`, while chapter 02 is **Artifacts** — which had no card
+at all. The index now lists `02 · Archive — The Artifacts`, and Explore sits beside the chapters as an
+unnumbered tool card, so the numbers on the cards and on the pages agree.
+
+### The main site had the same gap, in reverse
+
+Fourteen heritage and twenty-four robotics lectures have ended with `← All 14 heritage models` since
+v5.x; the **thirty-six core lectures** had only prev/next. They now carry `← All 36 lectures`.
+
+### "Main site →" always went to the front door
+
+Leave `#/heritage` for the wing, press *Main site →*, and you were back on the hero. The `Referer`
+header drops fragments, so the main site writes its hash into `sessionStorage` on the way out and the
+wing reads it back into both "Main site" links. Measured: `#/heritage` → wing → *Main site →* →
+`#/heritage`, Heritage marked current.
+
+### Verified
+
+- `node page.test.cjs` → **29 passed, 0 failed**.
+- 15 routes across both apps: every route marks its own nav item, every title is its own, no page
+  errors.
+- Phone menu at 390 and 1024: 52px rows, no overflow, page dimmed, current row marked.
+- Strip at 1280: 705px, no overflow, eight names in reading order.
+- Audit: `docs/audits/AUDIT-v6.1-navigation.md` · screenshots: `docs/screenshots/v6.1/`.
+
+---
+
 ## v6.0 — 2026-11-17 — "Why can't I find the comic"
 
 > **"why can't i find the comic"** — pointing at the Drive folder that holds it.

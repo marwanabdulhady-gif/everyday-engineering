@@ -457,6 +457,7 @@ function renderLecture(n) {
           </div>
         </section>
 
+        ${!isH && !isR ? `<p class="back-collection"><a href="#/lectures">← All ${LECTURES.length} lectures</a></p>` : ''}
         ${isH ? `<p class="back-collection"><a href="#/heritage">← All ${HERITAGE.length} heritage models</a> · <a href="${HERITAGE_SOURCE.archive}" target="_blank" rel="noopener">browse the website archive ↗</a></p>` : ''}
         ${isR ? `<p class="back-collection"><a href="#/robotics">← All ${ROBOTICS.length} robotics lectures</a> · source: <a href="${ROBOTICS_SOURCE.archive}" target="_blank" rel="noopener">TTC — Robotics (Dr John Long) ↗</a></p>` : ''}
         <div class="pager">
@@ -1336,6 +1337,16 @@ window.EE_PART_DETAIL = () => mounted.filter((m) => !m.disposed).map((m) => ({
   })),
   explodeInfo: m.api.explodeInfo ? m.api.explodeInfo() : null
 }));
+
+/* v6.1 · the wing is a separate document, and the Referer header arrives with
+   no fragment — so "Main site →" in the wing always returned to the front door,
+   even for a reader who left #/heritage. Note the page here, on the way out;
+   the wing reads it back (sessionStorage is per origin, so they share it). */
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href^="space/"]');
+  if (!a) return;
+  try { sessionStorage.setItem('ee:from', location.hash || '#/'); } catch (err) { /* private mode */ }
+}, true);
 
 /* v5.1 · masthead navigation.
    Two jobs: keep the current page marked, and run the disclosure menu the

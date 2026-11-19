@@ -2448,7 +2448,14 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         <button type="button" class="ee-menu-btn" id="ee-menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Open the sections menu" hidden>
             <span class="ee-bars" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
-        <nav id="nav" aria-label="Space Wing"><a href="#home">Home</a><a href="#memory">Memory</a><a href="#journey">Journey</a><a href="#memory-worlds">Artifacts</a><a href="#worlds">Explore</a><a href="#game">Games</a><a href="#quiz">Quiz</a><a href="#comic">Comic</a></nav>
+        <!-- v6.1 · the strip now follows the reading order the pages themselves use:
+             the four numbered chapters run Memory → Journey → Artifacts → Quiz →
+             Comic, and the two tools (Explore, Games) come after them. It used
+             to interleave them (… Artifacts · Explore · Games · Quiz · Comic),
+             so the nav disagreed with the chain at the foot of every chapter.
+             The two .ee-menu-group spans are the phone panel's group headings;
+             they are display:none on the strip. -->
+        <nav id="nav" aria-label="Space Wing"><a href="#home">Home</a><span class="ee-menu-group">Space Memory</span><a href="#memory">Memory</a><a href="#journey">Journey</a><a href="#memory-worlds">Artifacts</a><a href="#quiz">Quiz</a><a href="#comic">Comic</a><span class="ee-menu-group ee-menu-group-tools">The Wing</span><a href="#worlds">Explore</a><a href="#game">Games</a></nav>
         <a class="ee-main-link" href="../">Main site <span aria-hidden="true">&rarr;</span></a>
         <div class="snd" id="snd">
             <button type="button" class="snd-btn" id="snd-btn" aria-label="Audio settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="snd-panel">
@@ -2622,7 +2629,8 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 
                 <div class="sm-rail">
                     <a href="#journey"><i>01 · Story</i><b>The Journey</b><span>Launch, separation, and the pieces that never came home.</span></a>
-                    <a href="#worlds"><i>02 · Archive</i><b>Explore Worlds</b><span>Fly the 3D globes and open all nine mission dossiers.</span></a>
+                    <a href="#memory-worlds"><i>02 · Archive</i><b>The Artifacts</b><span>Eight pieces recovered from the missions, logged as you find them.</span></a>
+                    <a href="#worlds"><i>Explore</i><b>Fly the Worlds</b><span>Nine mission dossiers, one 3D globe for each place they landed.</span></a>
                     <a href="#quiz"><i>03 · Check</i><b>Mission Quiz</b><span>Five questions, and the AI can help you learn what you missed.</span></a>
                     <a href="#comic/mars/0/comic"><i>04 · Read</i><b>Marv's Comic</b><span>Fifteen pages of the little rover that could.</span></a>
                 </div>
@@ -2725,8 +2733,8 @@ body.sm-mode { --sm-ink: #e8f3ff; }
     </div>
   </section>
                 <div class="sm-actions sm-actions-end">
-                    <a class="sm-btn ghost" href="#memory">← Back to Memory</a>
-                    <a class="sm-btn" href="#worlds">Explore the worlds →</a>
+                    <a class="sm-btn ghost" href="#memory">← Memory</a>
+                    <a class="sm-btn" href="#memory-worlds">Artifacts →</a>
                 </div>
             </div>
         </div>
@@ -2790,7 +2798,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 <div class="sm-actions sm-actions-end">
                     <a class="sm-btn ghost" href="#journey">← Journey</a>
                     <span style="font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8fa3bd">Archive <b data-found>0</b>/8 logged</span>
-                    <a class="sm-btn" href="#quiz">Take the quiz →</a>
+                    <a class="sm-btn" href="#quiz">Quiz →</a>
                 </div>
             </div>
         </div>
@@ -2878,7 +2886,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
     </div>
   
                 <div class="sm-actions sm-actions-end">
-                    <a class="sm-btn ghost" href="#memory-worlds">← Worlds</a>
+                    <a class="sm-btn ghost" href="#memory-worlds">← Artifacts</a>
                     <a class="sm-btn" href="#comic">Comic →</a>
                 </div>
             </div>
@@ -2949,7 +2957,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
   
                 <div class="sm-actions sm-actions-end">
                     <a class="sm-btn ghost" href="#quiz">← Quiz</a>
-                    <a class="sm-btn" href="#memory">Back to Memory →</a>
+                    <a class="sm-btn" href="#memory">Memory →</a>
                 </div>
             </div>
         </div>
@@ -2980,6 +2988,12 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 <p id="world-card-text"></p>
                 <p class="world-card-note">An encounter, not a landing: on a giant planet the pin marks where the pass is shown, not a place to stand.</p>
             </aside>
+            <!-- v6.1 · Explore and Games were the only pages with no way out
+                 but the strip. Same row as every chapter ends with. -->
+            <div class="sm-actions sm-actions-end">
+                <a class="sm-btn ghost" href="#memory">← Memory</a>
+                <a class="sm-btn" href="#game">Games →</a>
+            </div>
         </div>
     </section>
 
@@ -5198,6 +5212,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 const href = a.getAttribute('href');
                 const isMatch = href === '#' + h || href === '/' + h || (h === 'home' && (href === '/' || href === '#home'));
                 a.classList.toggle('on', isMatch);
+                if (isMatch) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
             });
             if (id === 'soon') document.getElementById('st2').textContent = nm[h] || 'Page';
             jumpToTop();
@@ -5259,10 +5274,20 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 if (!animate) { void ink.offsetWidth; ink.style.transition = ''; }
             }
             function lightTab(h) {
+                /* v6.1 · the marker follows the address, not this router's idea
+                   of the page. Space Memory's fragments (#memory, #comic, …) are
+                   not routes this router knows, so it kept falling back to
+                   'home' and lighting Home while the reader was on the Comic.
+                   Read the fragment's first segment instead, which also makes a
+                   deep link like #comic/mars/0/comic mark its own page. */
+                const head = (location.hash || '').replace(/^#+/, '').split('/')[0];
+                if (head && document.querySelector('#nav a[href="#' + head + '"]')) h = head;
                 document.querySelectorAll('#nav a').forEach(a => {
                     const href = a.getAttribute('href');
                     const isMatch = href === '#' + h || href === '/' + h || (h === 'home' && (href === '/' || href === '#home'));
                     a.classList.toggle('on', isMatch);
+                    if (isMatch) a.setAttribute('aria-current', 'page');
+                    else a.removeAttribute('aria-current');
                 });
                 placeInk(true);
             }
@@ -5443,7 +5468,9 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 pageEls().forEach(p => p.classList.toggle('on', p.id === id));
                 document.querySelectorAll('#nav a').forEach(a => {
                     const href = a.getAttribute('href');
-                    a.classList.toggle('on', href === '#' + id);
+                    const on = href === '#' + id;
+                    a.classList.toggle('on', on);
+                    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
                 });
                 document.body.dataset.smPage = (document.getElementById(id) || {}).id === id ? (SM_DATA[id] || '') : '';
                 window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
@@ -5646,6 +5673,24 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             '<a href="../#/lab">The Lab</a>';
         nav.appendChild(group);
 
+        /* 1b · v6.1 · "Main site" returned to the front door whatever page you
+               left, so a reader who came from #/heritage landed on the hero and
+               had to find Heritage again. If the referrer is the site itself,
+               hand back the page they came from. */
+        (function () {
+            /* the Referer header drops the fragment, so the main site writes the
+               page it is on into sessionStorage before handing over */
+            var from = '';
+            try { from = sessionStorage.getItem('ee:from') || ''; } catch (e) { from = ''; }
+            if (!from) return;
+            if (from !== '#/' && from.charAt(0) !== '#' ) return;
+            [document.querySelector('.ee-main-link')].concat([].slice.call(nav.querySelectorAll('a')))
+                .forEach(function (a) {
+                    if (!a) return;
+                    if (a.getAttribute('href') === '../') a.setAttribute('href', '../' + from);
+                });
+        })();
+
         /* 2 · the disclosure, with the same contract as the main masthead */
         function isOpen() { return body.getAttribute('data-ee-nav') === 'open'; }
         function setOpen(open) {
@@ -5669,9 +5714,18 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         btn.removeAttribute('hidden');
         setOpen(false);
         btn.addEventListener('click', function () { setOpen(!isOpen()); });
-        nav.addEventListener('click', function (e) {
-            if (e.target.closest('a')) setOpen(false);
-        });
+        /* v6.1 · a row press closes the sheet — but Space Memory's router stops
+           the click in the capture phase (it owns those fragments), so a plain
+           listener on the nav never hears it and the menu stayed open over the
+           page it had just opened. Capture instead, and close on any press
+           outside the bar, which is what the dimmed page implies. */
+        document.addEventListener('click', function (e) {
+            if (!isOpen()) return;
+            var t = e.target;
+            if (!t || !t.closest) return;
+            if (t.closest('#nav a')) { setOpen(false); return; }
+            if (!t.closest('header')) setOpen(false);
+        }, true);
         document.addEventListener('keydown', function (e) {
             if (e.key !== 'Escape' || !isOpen()) return;
             setOpen(false);
@@ -7184,6 +7238,123 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         #comic #backBtn:hover, #comic #backBtn:focus-visible { border-color: var(--site-line-hi); background: rgba(246, 245, 236, .08); outline: none; }
         #comic.reading #comicSub { display: none; }
         #comic.reading #comicTitle { margin-bottom: 0; }
+
+        /* ---- the phone menu, as a list ---------------------------------
+           v6.1. Three faults, all visible at once on a phone:
+           1. the strip collapsed at 860px but needs 564px of its own, so from
+              861 to 1130 it was clipped — at 1024, a very ordinary laptop, six
+              of the eight names were cut off;
+           2. the open panel centred every row, 41px tall, with no dividers, so
+              eight names read as a poem instead of a menu;
+           3. the site's own phone menu is a sheet of paper with left-aligned
+              rows, hairline dividers and grouped headings. The wing's was dark,
+              centred and split in two columns.
+           Now: the same sheet, in the wing's dark ink, with the same rows. */
+        .ee-menu-group { display: none; }
+
+        @media (max-width: 1139px) {
+            body[data-ee-nav] header { flex-wrap: nowrap; gap: 10px; }
+            body[data-ee-nav] .ee-menu-btn { display: inline-flex; margin-left: auto; }
+            body[data-ee-nav] nav { display: none; }
+
+            body[data-ee-nav="open"] nav {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                z-index: 30;
+                max-height: 76vh;
+                overflow: auto;
+                overscroll-behavior: contain;
+                padding: 4px 0 8px;
+                border: 0;
+                border-top: 1px solid var(--site-line);
+                border-radius: 0 0 18px 18px;
+                background: #0b0e0c;
+                box-shadow: 0 26px 60px rgba(0, 0, 0, .62);
+                -webkit-backdrop-filter: none;
+                backdrop-filter: none;
+            }
+            body[data-ee-nav="open"] #sm-aiFab { opacity: 0; pointer-events: none; }
+            /* the page dims behind the sheet, the way the site's menu does */
+            body[data-ee-nav="open"]::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                z-index: 19;
+                background: rgba(4, 7, 6, .55);
+            }
+            body[data-ee-nav="open"] #nav-ink { display: none; }
+
+            body[data-ee-nav="open"] nav a {
+                display: flex;
+                align-items: center;
+                justify-content: flex-start;
+                width: 100%;
+                min-height: 52px;
+                padding: 15px 20px;
+                border-radius: 0;
+                border-top: 1px solid var(--site-line);
+                font-family: var(--font-body);
+                font-size: 16px;
+                text-align: left;
+                white-space: normal;
+                color: var(--cream-soft);
+            }
+            body[data-ee-nav="open"] nav a:hover,
+            body[data-ee-nav="open"] nav a:focus-visible {
+                background: rgba(246, 245, 236, .05);
+                color: var(--cream);
+                outline: none;
+            }
+            body[data-ee-nav="open"] nav a.on {
+                background: rgba(233, 107, 66, .1);
+                box-shadow: inset 2px 0 0 var(--orange);
+                color: var(--cream);
+            }
+            body[data-ee-nav="open"] nav a.on::after { display: none; }
+
+            body[data-ee-nav="open"] .ee-menu-group {
+                display: block;
+                padding: 18px 20px 8px;
+                font-family: var(--font-body);
+                font-size: 10.5px;
+                font-weight: 600;
+                line-height: 1;
+                letter-spacing: .16em;
+                text-transform: uppercase;
+                color: var(--cream-dim);
+            }
+            body[data-ee-nav="open"] .ee-menu-group + a { border-top: 0; }
+
+            body[data-ee-nav="open"] .ee-site-links {
+                display: flex;
+                flex-direction: column;
+                margin: 0;
+                padding: 0;
+                border-top: 1px solid var(--site-line);
+            }
+            body[data-ee-nav="open"] .ee-site-links .ee-site-label {
+                padding: 18px 20px 8px;
+                font: 600 10.5px/1 var(--font-body);
+                letter-spacing: .16em;
+                color: var(--cream-dim);
+            }
+            body[data-ee-nav="open"] .ee-site-links a {
+                min-height: 52px;
+                padding: 15px 20px;
+                border-top: 1px solid var(--site-line);
+                border-radius: 0;
+                font-size: 16px;
+                white-space: normal;
+                overflow: visible;
+                text-overflow: clip;
+            }
+        }
 
         /* ---- the book itself --------------------------------------------
            v6.0.1. The reader script builds .sm-cbook / .sm-csheet / .sm-cf, and
