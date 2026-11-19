@@ -1,14 +1,14 @@
-# SOLVIX + Space Memory — Merged
+# Space Wing — a mission viewer and a memory archive, one document
 
 > **In this repository** this is the Space Wing of *Everyday Engineering*: served at
-> `/space/` and linked from the site's masthead. Three changes were made for that home,
+> `/space/` and linked from the site's masthead. Seven changes were made for that home,
 > nothing else:
 >
 > 1. `js/detail-viewer.js` and `js/globe-viewer.js` loaded models, textures and the Draco
 >    decoder from root-absolute URLs (`/models/`, `/textures/`, `/draco/`), which 404 from a
 >    subfolder. They are now relative (`models/`, `textures/`, `draco/`), resolving against
 >    `<base href="./">`.
-> 2. SOLVIX's router pushed root-absolute page URLs (`/`, `/worlds`, `/game`,
+> 2. The original router pushed root-absolute page URLs (`/`, `/worlds`, `/game`,
 >    `/devices/<id>`). A small shim at the top of `<head>` maps those pushes onto the hash
 >    routes the router already understands (`#home`, `#worlds`, `#game`, `#mission`,
 >    `#devices/<id>`), so the URL stays inside `/space/` and survives a reload.
@@ -25,8 +25,8 @@
 > Everything else is the delivered app, unmodified. The run/deploy notes below still apply —
 > only the folder name differs (`space/` here, `merged/` in the delivery).
 
-One seamless single-page app built around SOLVIX's three.js engine, with every part of
-Space Memory rebuilt inside it. Nothing was deleted from either original.
+One seamless single-page app built around the wing's own three.js engine, with every part of
+the Space Memory archive rebuilt inside it. Nothing was deleted from either original.
 
 ## Run it
 
@@ -45,17 +45,18 @@ of `merged/`, not the folder itself. `<base href="./">` means it also works from
 
 | Hash | Page | Origin |
 |---|---|---|
-| `#home` (or `/`) | SOLVIX hero — ship, Earth, astronaut | SOLVIX |
-| `#memory` | **Space Memory** hub — story, archive, quiz, comic doors | Space Memory |
-| `#journey` | Launch → hardware separation narrative | Space Memory |
-| `#memory-worlds` | Artifact map — 8 talking machines, discovery counter | Space Memory |
-| `#worlds` | Explore by Worlds: six globes with live mission pins | SOLVIX |
-| `#game` | Jigsaw (easy) + spacecraft builder expedition (hard) | SOLVIX |
-| `#quiz` | 5-question mission check + AI help | Space Memory |
-| `#comic` | Marv's comic — flip-book reader, 15 pages | Space Memory |
-| `#mission` / `#devices/<id>` | 3D mission dossier (9 vehicles) | SOLVIX |
+| `#home` (or `/`) | Hero — ship, Earth, astronaut | Engine |
+| `#memory` | **Space Memory** hub — story, archive, quiz, comic doors | Archive |
+| `#journey` | Launch → hardware separation narrative | Archive |
+| `#memory-worlds` | Artifact map — 8 talking machines, discovery counter | Archive |
+| `#worlds` | Explore by Worlds: six globes with live mission pins | Engine |
+| `#game` | Jigsaw (easy) + spacecraft builder expedition (hard) | Engine |
+| `#quiz` | 5-question mission check + AI help | Archive |
+| `#comic` | Marv's comic — flip-book reader, 15 pages | Archive |
+| `#atlas` | **Sky Atlas** — nine drawn plates, 28 chapters (v6.3) | Archive |
+| `#mission` / `#devices/<id>` | 3D mission dossier (9 vehicles) | Engine |
 
-The merged nav lists all eight, in story order.
+The merged nav lists all nine, in story order.
 
 ## Worlds (v5.5)
 
@@ -92,7 +93,7 @@ Three pieces make that work:
   the JPEG in `textures/worlds/` and, where there is one, a normal map of the real terrain. A
   world shows a flat tint only for the frame before its photograph decodes. Because the new
   spheres are children of the same spinner, the globe's turn, its drag and the pin projection
-  carry them with no further changes. The module announces itself with `solvix:planets-ready`,
+  carry them with no further changes. The module announces itself with `wing:planets-ready`,
   and `js/explore.js` hands the worlds to **the globe already on the page** (`installWorlds()`)
   — it never builds a second one, because two WebGL contexts in a row is how a phone loses the
   first.
@@ -133,6 +134,35 @@ F., Elgner, S., Schroeder, S.E., Jaumann, R., Raymond, C.A., Russell, C.T., *Daw
 Vesta Global Mosaics V1.0*, NASA PDS, 2015. Occator's bright salt in `ceres.jpg` sits at 19.8°N,
 120.7°W, exactly where Dawn photographed it.
 
+## Sky Atlas (v6.3)
+
+The page that answers "what am I actually looking at?". Nine plates, each a small canvas drawn
+in code — no images, no CDN — behind one paragraph of prose that says why the plate matters.
+
+| Plate | What it draws | The chapter it comes from |
+|---|---|---|
+| 01 Orion | eight stars at their real relative magnitudes, the belt, the sword, the nebula | naming stars and constellations |
+| 02 Magnitude | nine objects from the Sun (−26.7) to the Hubble limit (31), bars in proportion | apparent vs. absolute magnitude |
+| 03 Dark adaptation | the 0–30 minute curve, the 10 and 20 minute marks, the white-light reset | observing with the naked eye |
+| 04 Glass | a 7° field against a 1° field, and the `7×50` decode | binoculars before telescopes |
+| 05 Distance | six stops from 8 light-minutes to 7,500 light-years, with a travelling photon | the light-year, and Eta Carinae |
+| 06 Lensing | one quasar, four bent roads, a dashed Einstein ring | gravity and the several images |
+| 07 The Moon | the eight phases, terminator computed from the phase angle | the Earth–Moon pair |
+| 08 H–R diagram | temperature against luminosity, the main sequence, seven named stars | the H–R chapter |
+| 09 Black hole | the shadow, the photon ring, the accretion disk in perspective | black holes |
+
+Rules the plates keep: no Arabic inside a canvas (canvas cannot shape it — the Arabic names for
+the Orion stars live in the HTML chips and light the matching star in the plate), no
+`letter-spacing` (it does not exist in canvas, so tracking is applied letter by letter), the
+page palette is read from CSS on mount, and under `prefers-reduced-motion` the animation loop
+never starts — every plate draws one still frame. `#atlas` redraws on `hashchange` and on
+resize, and exposes `window.__WING_ATLAS_REDRAW__()` for tests.
+
+Adding a plate: one `<figure class="atlas-plate">` with a `canvas[data-plate="name"]` and an
+`aria-label`, one entry in the `PLATES` map in `js/atlas.js`, one function that draws into the
+box it is handed (width, height and time). The grid is two-up above 820px and one-up below;
+`.is-wide` spans both columns, for the two plates that need the width.
+
 ## Site chrome (v5.3)
 
 Everything in this section is injected at the end of `<body>`, in one `<style>` and one
@@ -151,7 +181,7 @@ Everything in this section is injected at the end of `<body>`, in one `<style>` 
   `../#/lab`). It is hidden above 860px, where the strip and the ← chip already do that job.
 - **Current page.** The active tab is marked visually by a sliding highlight and, now, for
   assistive tech too: `aria-current="page"` is mirrored from the routers' own `.on` class by a
-  `MutationObserver`, because three separate routers (SOLVIX's, Space Memory's, and bare
+  `MutationObserver`, because three separate routers (the engine's, Space Memory's, and bare
   `pushState` calls) all signal "the page changed" by toggling that class and nothing else.
 - **Titles.** `Space Memory — Space Wing · Everyday Engineering`, `Quiz — …`,
   `Spacecraft — Space Wing · Everyday Engineering` for `#devices/<id>`, and
@@ -163,17 +193,17 @@ Everything in this section is injected at the end of `<body>`, in one `<style>` 
 
 Kept **everything**; changed only what a single document required:
 
-- **Routing** — both apps had their own navigators. SOLVIX's hash/path router is now the
+- **Routing** — both apps had their own navigators. The engine's hash/path router is now the
   only one; the five Space Memory pages are `<section class="page">` blocks it can show.
-  Space Memory's page transitions became SOLVIX's camera-fly transition.
+  Space Memory's page transitions became the engine's camera-fly transition.
 - **Chrome** — one header. Space Memory's per-page header, mobile menu and progress bar
-  were dropped (SOLVIX's header replaces them); its discovery counter lives on the
+  were dropped (the engine's header replaces them); its discovery counter lives on the
   Memory and Artifacts pages, and its AI assistant is now a floating button on every page.
 - **Namespace** — only three class names actually collided (`stage`, `tag`, `soon`); those
   Space Memory copies are prefixed `sm-`. Its `space-canvas` became `sm-canvas`.
 - **Assets** — Google Fonts (26 faces) and Font Awesome are self-hosted, and Tailwind is
   precompiled, so the site has **no external dependencies** and works offline.
-  Tailwind's preflight is wrapped in `@layer base{}` so it cannot restyle SOLVIX's markup.
+  Tailwind's preflight is wrapped in `@layer base{}` so it cannot restyle the engine's markup.
 - **Paths** — `<base href="/">` → `./`; `/models/`, `/draco/`, `/textures/` in the two
   bundled viewer files are now relative. Keep `models/ draco/ textures/` beside `index.html`.
 
@@ -182,8 +212,8 @@ Nothing from either site's content, copy, audio, models or images was removed.
 ## Contents
 
 ```
-index.html          the whole app (SOLVIX + Space Memory, one document)
-js/                SOLVIX engine (explore, viewer, globe, globe-viewer, detail-viewer,
+index.html          the whole app (engine + archive, one document)
+js/                the engine (explore, viewer, globe, globe-viewer, detail-viewer,
                    dual-craft) + Space Memory runtime (sm-v2, sm-journey, sm-worlds-data, sm-comic)
 models/            13 glTF spacecraft          textures/  planetary maps and DEMs
                                                textures/worlds/  the six globe maps + relief
@@ -193,18 +223,10 @@ css/               fonts.css, tailwind.css, fa.css
 fonts/ webfonts/   26 + 8 self-hosted font files
 ```
 
-## Backups
-
-The untouched originals are preserved in:
-
-- `../backups/Space-Memory-original/`
-- `../backups/solvix-original/`
-- `../backups-original-sites.zip` (both, archived)
-
 ## Known pre-existing behavior (not introduced by the merge)
 
 - Loading `/devices/<id>` **directly** shows a blank page — this happens on the original
-  SOLVIX deployment too, because `<base href>` plus a subpath stops the module scripts.
+  deployment too, because `<base href>` plus a subpath stops the module scripts.
   Navigating there from the app (globe pin or nav) works correctly. `#mission` also works.
 - `assets/mascot/mascot-*.png` (used by the hard game's craft preview) and
   `assets/audio/manifest.json` (mission voice-over) were never deployed on the original

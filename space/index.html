@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <base href="./">
     <!-- Space Wing integration · Everyday Engineering, v5.0.
-         SOLVIX's router pushes root-absolute URLs ('/', '/worlds', '/game',
+         the wing's router pushes root-absolute URLs ('/', '/worlds', '/game',
          '/devices/<id>'). This app now lives in a subfolder (/space/), so those
          pushes would escape the app and 404 on reload — and '/' would land on the
          Everyday Engineering index. Map every push onto a hash inside this
@@ -16,7 +16,7 @@
         var map = function (url) {
             if (typeof url !== 'string') return url;
             var u = url;
-            if (u === '/' || u === '/#home' || u === '/index.html' || u === '/solvix') return '#home';
+            if (u === '/' || u === '/#home' || u === '/index.html') return '#home';
             if (u === '/worlds') return '#worlds';
             if (u === '/game') return '#game';
             if (u === '/mission') return '#mission';
@@ -2218,9 +2218,9 @@ button:hover .hs-ship svg{scale:1.12}
 
 /* ===== MERGED BRIDGE ===== */
 
-/* ============ MERGED SHELL · Space Memory pages inside SOLVIX ============ */
+/* ============ MERGED SHELL · Space Memory pages inside the wing ============ */
 body.sm-mode { --sm-ink: #e8f3ff; }
-/* the starfield sits behind the page like SOLVIX's own star canvas */
+/* the starfield sits behind the page like the wing's own star canvas */
 #sm-canvas {
     position: fixed; inset: 0; width: 100%; height: 100%;
     z-index: 1; pointer-events: none; display: block;
@@ -2228,11 +2228,11 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 .page.sm-page { z-index: 5; }
 .page.sm-page > .sm-scope { position: relative; z-index: 6; }
 
-/* shared page frame: same rhythm as SOLVIX's .wrap */
+/* shared page frame: same rhythm as the wing's .wrap */
 .sm-scope { min-height: 100vh; padding: clamp(92px, 11vh, 128px) 6vw 120px; }
 .sm-scope-inner { width: 100%; max-width: 1150px; margin: 0 auto; }
 
-/* SM typography inside the SOLVIX type system */
+/* SM typography inside the wing's type system */
 .sm-scope h2 {
     font-family: var(--font-display); font-weight: var(--fw-regular);
     font-size: var(--fs-display); line-height: 1.06;
@@ -2248,7 +2248,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 }
 .sm-scope .sm-eyebrow::before { content: ''; width: 26px; height: 1px; background: var(--cy); box-shadow: 0 0 12px var(--cy); }
 
-/* glass panels — same recipe as SOLVIX's panels, but for readable prose */
+/* glass panels — same recipe as the wing's panels, but for readable prose */
 .sm-glass {
     background: linear-gradient(160deg, rgba(6, 24, 56, .72), rgba(3, 12, 30, .62));
     border: 1px solid rgba(37, 182, 255, .28);
@@ -2269,7 +2269,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 .sm-hero .sm-lead { font-size: clamp(16px, 1.5vw, 20px); max-width: 34em; }
 .sm-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
-/* buttons in SM pages reuse SOLVIX's .cta shape */
+/* buttons in SM pages reuse the wing's .cta shape */
 .sm-btn {
     display: inline-flex; align-items: center; gap: 10px;
     padding: 14px 24px; border-radius: 999px; text-decoration: none;
@@ -2338,7 +2338,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 .sm-reader-controls button:hover:not(:disabled) { border-color: var(--cy); box-shadow: 0 0 18px rgba(37, 182, 255, .45); }
 .sm-reader-controls button:disabled { opacity: .3; cursor: default; }
 
-/* ---------- AI assistant (SOLVIX-skinned) ---------- */
+/* ---------- AI assistant (wing-skinned) ---------- */
 #sm-aiFab {
     position: fixed; z-index: 900; right: 22px; bottom: 22px;
     width: 58px; height: 58px; border-radius: 50%; border: 1px solid rgba(37, 182, 255, .5);
@@ -2460,7 +2460,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
              so the nav disagreed with the chain at the foot of every chapter.
              The two .ee-menu-group spans are the phone panel's group headings;
              they are display:none on the strip. -->
-        <nav id="nav" aria-label="Space Wing"><a href="#home">Home</a><span class="ee-menu-group">Space Memory</span><a href="#memory">Memory</a><a href="#journey">Journey</a><a href="#memory-worlds">Artifacts</a><a href="#quiz">Quiz</a><a href="#comic">Comic</a><span class="ee-menu-group ee-menu-group-tools">The Wing</span><a href="#worlds">Explore</a><a href="#game">Games</a></nav>
+        <nav id="nav" aria-label="Space Wing"><a href="#home">Home</a><span class="ee-menu-group">Space Memory</span><a href="#memory">Memory</a><a href="#journey">Journey</a><a href="#memory-worlds">Artifacts</a><a href="#quiz">Quiz</a><a href="#comic">Comic</a><span class="ee-menu-group ee-menu-group-tools">The Wing</span><a href="#atlas">Atlas</a><a href="#worlds">Explore</a><a href="#game">Games</a></nav>
         <a class="ee-main-link" href="../">Main site <span aria-hidden="true">&rarr;</span></a>
         <div class="snd" id="snd">
             <button type="button" class="snd-btn" id="snd-btn" aria-label="Audio settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="snd-panel">
@@ -2528,7 +2528,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             <div class="copy">
                 
                 <div class="brand">
-                    <h1>SOLVIX</h1>
+                    <h1>Space Wing</h1>
                 </div>
                 <div class="words">
                     <span>EXPLORE</span><span aria-hidden="true"><i>•</i></span><span>LEARN</span><span aria-hidden="true"><i>•</i></span><span>DISCOVER</span>
@@ -2978,6 +2978,161 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         </div>
     </section>
 
+    <!-- ============================================================
+         SKY ATLAS · v6.3
+         Nine plates drawn from the twenty-eight chapters of
+         Astronomy For Dummies (Maran & Fienberg) that the Ketab
+         Podcast read in full. Everything is drawn on a canvas from
+         the plate's own numbers — no images, no libraries — so the
+         page weighs nothing and stays sharp at any width.
+         ============================================================ -->
+    <section id="atlas" class="page sm-page" aria-labelledby="atlas-title">
+        <div class="sm-scope">
+            <div class="sm-scope-inner" style="max-width:1120px">
+                <div style="text-align:center;margin-bottom:26px">
+                    <span class="sm-eyebrow">The Wing · Sky Atlas</span>
+                </div>
+
+                <header class="atlas-head">
+                    <h1 class="sm-page-title" id="atlas-title">The Sky, One Plate at a Time</h1>
+                    <p class="atlas-lede">Nine small drawings of the things a beginner is actually told to look at — the names we already had for the stars, what a magnitude is, how long your eyes take to open, why the light you see is old, and what happens at the edge of a black hole.</p>
+                    <p class="atlas-source">Drawn from <em>Astronomy For Dummies</em> by Stephen P. Maran &amp; Richard Tresch Fienberg, as read chapter by chapter in <a href="https://youtu.be/Pg4UUHoe-WU" target="_blank" rel="noopener">the Ketab Podcast series</a> — 28 chapters, 10h 41m.</p>
+                </header>
+
+                <div class="atlas-grid">
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas"><canvas data-plate="orion" role="img" aria-label="The constellation Orion drawn as a plate: seven bright stars joined by hairlines, the belt across the middle, and the Orion Nebula glowing below it."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">01 · Naming the sky</p>
+                            <h2 class="atlas-h2">Orion, and the names we already had</h2>
+                            <p class="atlas-text">The book starts where the sky does: with patterns and the words for them. Point at a star to see the Arabic name it has carried for a thousand years — most of the bright ones are Arabic, because most of the bright ones were named here first.</p>
+                            <ul class="atlas-stars">
+                                <li><button type="button" data-star="0">Betelgeuse <span>منكب الجوزاء</span></button></li>
+                                <li><button type="button" data-star="7">Rigel <span>رجل الجبار</span></button></li>
+                                <li><button type="button" data-star="4">Alnilam <span>المنطقة</span></button></li>
+                                <li><button type="button" data-star="2">Bellatrix <span>الناجذ</span></button></li>
+                            </ul>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas"><canvas data-plate="magnitude" role="img" aria-label="A magnitude ladder running from the Sun at minus 26.7, through Sirius at minus 1.5, to the naked-eye limit of 6 and the Hubble limit of 31."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">02 · Brightness</p>
+                            <h2 class="atlas-h2">A smaller number is a brighter thing</h2>
+                            <p class="atlas-text">Magnitudes run backwards, and five steps mean a factor of a hundred. The number that matters most for a beginner is <b>6</b>: that is the faintest star a good sky will hand you with no equipment at all.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas"><canvas data-plate="dark" role="img" aria-label="A dark-adaptation curve rising over thirty minutes, with a kink at ten minutes where the rods take over, full adaptation at twenty, and a white light dropping it back to zero."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">03 · Your own eyes</p>
+                            <h2 class="atlas-h2">Twenty minutes, then the sky doubles</h2>
+                            <p class="atlas-text">Dark adaptation is chemistry, not patience: the retina builds the proteins that see faint light, and it takes about twenty minutes. One white phone screen undoes all of it — which is why every observer carries a red torch.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas"><canvas data-plate="glass" role="img" aria-label="Two circles over a star field: a wide seven-degree circle for 7 by 50 binoculars and a small one-degree circle for a starter telescope."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">04 · First glass</p>
+                            <h2 class="atlas-h2">7 × 50, and why not more</h2>
+                            <p class="atlas-text">Seven times magnification, fifty millimetres of front lens. The book's advice is to start here rather than with a telescope: the field is wide, so you can find things, and the glass is light, so your hands do not shake.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate is-wide">
+                        <div class="atlas-canvas atlas-canvas-tall"><canvas data-plate="lightyear" role="img" aria-label="A ruler of distances in light-years from the Sun and Proxima Centauri to the Orion Nebula and Eta Carinae at seven thousand five hundred light-years."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">05 · Distance</p>
+                            <h2 class="atlas-h2">The light you see tonight left long ago</h2>
+                            <p class="atlas-text">A light-year is a ruler, not a clock: about 9.5 trillion kilometres. Because light takes time to cross it, everything you look at is a photograph of the past. Eta Carinae is 7,500 light-years away — if it has already exploded, the news is still in transit, and the sky will not tell us for another two and a half thousand years.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate is-wide">
+                        <div class="atlas-canvas atlas-canvas-tall"><canvas data-plate="lens" role="img" aria-label="A single quasar on the left, its light bent around a galaxy cluster into four separate paths and a dashed Einstein ring on the right."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">06 · Gravity</p>
+                            <h2 class="atlas-h2">When gravity bends the light</h2>
+                            <p class="atlas-text">Light travels straight; space does not have to. A cluster heavy enough curves the space around it, and the light of one object behind it arrives by several roads at once. One quasar, four images — the sky's only optical illusion that is not an illusion.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas"><canvas data-plate="moon" role="img" aria-label="Eight drawings of the Moon in its phases, from new to full and back, each labelled."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">07 · The Moon</p>
+                            <h2 class="atlas-h2">Eight faces, one orbit</h2>
+                            <p class="atlas-text">The Moon does not change shape; we change our angle on the lit half. 29.5 days from new to new, and the same eight names every month — the first thing worth pointing binoculars at.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas"><canvas data-plate="hr" role="img" aria-label="A Hertzsprung-Russell diagram with temperature running from hot on the left to cool on the right, a diagonal main sequence band, and the Sun, Sirius, Betelgeuse and Proxima marked."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">08 · The stars</p>
+                            <h2 class="atlas-h2">Where the stars live</h2>
+                            <p class="atlas-text">Plot temperature against brightness and the sky sorts itself out: almost every star lands on one diagonal, and that line is where stars spend ninety percent of their lives. Our Sun is on it, unremarkably, in the middle.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas"><canvas data-plate="hole" role="img" aria-label="A black hole drawn from the side: a glowing accretion disk in orange ellipses, a black shadow at the centre and a thin photon ring around it."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">09 · The edge</p>
+                            <h2 class="atlas-h2">The edge of a black hole</h2>
+                            <p class="atlas-text">The black disc is the shadow; the thin bright line around it is light that orbited before escaping. Everything inside the event horizon is on a one-way trip — which is the whole reason these objects are worth a chapter.</p>
+                        </figcaption>
+                    </figure>
+                </div>
+
+                <section class="atlas-index" aria-labelledby="atlas-index-title">
+                    <div class="atlas-index-head">
+                        <h2 class="atlas-h2" id="atlas-index-title">The twenty-eight chapters behind the plates</h2>
+                        <p class="atlas-text">The whole of the source read, in order, with the timestamp it starts at. Every plate above comes from one of these.</p>
+                    </div>
+                    <ol class="atlas-chapters" dir="rtl" lang="ar">
+                        <li><b>00:00:00</b> مقدمة في تسمية النجوم والكوكبات</li>
+                        <li><b>00:25:40</b> تسمية النجوم وفوضى الحركة في الفضاء</li>
+                        <li><b>00:46:10</b> الانضمام لمجتمع الفلك وزيارة المراصد والقباب</li>
+                        <li><b>01:10:34</b> من القباب السماوية إلى فنادق التلسكوبات</li>
+                        <li><b>01:28:52</b> أدوات مذهلة لمراقبة السماء وفك رموز المناظير</li>
+                        <li><b>01:47:30</b> اختيار المنظار المناسب وتخطيط خطواتك الأولى</li>
+                        <li><b>02:09:55</b> النيازك والمذنبات: كرات ثلجية أم ترابية؟</li>
+                        <li><b>02:34:10</b> قصة الذيول والأطباق الطائرة: هل هناك فضائيون؟</li>
+                        <li><b>02:56:02</b> الأرض وقمرها: الثنائي المتطابق وتقدير عمر كوكبنا</li>
+                        <li><b>03:18:29</b> فهم القمر ونظرية الاصطدام العظيم لنشأته</li>
+                        <li><b>03:40:19</b> جيران الأرض الكونيون وعلم الكواكب المقارن</li>
+                        <li><b>03:57:04</b> رصد الكواكب الصخرية والتفوق على كوبرنيكوس</li>
+                        <li><b>04:19:31</b> حزام الكويكبات والأجرام القريبة من الأرض</li>
+                        <li><b>04:46:51</b> الكرات الغازية العملاقة: المشتري وزحل وأقمارهما</li>
+                        <li><b>05:10:31</b> أورانوس ونبتون وبلوتو والبحث عن الكوكب التاسع</li>
+                        <li><b>05:30:18</b> الشمس نجم الأرض وتقنيات الرصد الآمنة</li>
+                        <li><b>05:54:05</b> رصد الشمس بالإسقاط وجولة في المراصد الشمسية</li>
+                        <li><b>06:19:11</b> رحلة إلى النجوم وفهم مخطط هرتزبرونغ-راسل</li>
+                        <li><b>06:42:26</b> الأقزام البنية وكيف تساعد العلماء بمراقبة النجوم</li>
+                        <li><b>07:07:42</b> المجرات: مجرة درب التبانة وما وراءها</li>
+                        <li><b>07:29:26</b> بقايا المستعرات العظمى والعناقيد المجرية الهائلة</li>
+                        <li><b>07:53:59</b> السقوط في الثقوب السوداء وابتلاع النجوم</li>
+                        <li><b>08:17:24</b> أيهما جاء أولاً: الثقب الأسود أم المجرة؟</li>
+                        <li><b>08:40:26</b> كواكب الشموس الأخرى: هل نحن وحدنا؟</li>
+                        <li><b>09:04:20</b> علم الأحياء الفلكي والبحث عن حياة خارج الأرض</li>
+                        <li><b>09:22:34</b> التعمق في المادة المظلمة والمادة المضادة</li>
+                        <li><b>09:46:26</b> الانفجار العظيم وتطور الكون ومصيره</li>
+                        <li><b>10:12:01</b> حقائق غريبة عن الفضاء وموت الانفجار العظيم</li>
+                    </ol>
+                </section>
+
+                <div class="sm-actions sm-actions-end">
+                    <a class="sm-btn ghost" href="#comic">← Comic</a>
+                    <a class="sm-btn" href="#worlds">Explore →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <section id="worlds" class="page" aria-labelledby="worlds-title">
         <div class="wrap">
             <p class="sm-eyebrow">The Wing · Explore</p>
@@ -3419,9 +3574,9 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             SH = SH.filter(t => t.l < 70); requestAnimationFrame(dr)
         }
         dr();
-        // Two fixed lines: the first types out, then the second, and SOLVIX
-        // lands as the last thing typed instead of popping in afterwards.
-        const TAG_LINES = ['A journey beyond the stars…', 'Discover the universe with ', 'SOLVIX'];
+        // Two fixed lines: the first types out, then the second, and the
+        // wing's own name lands as the last thing typed instead of popping in.
+        const TAG_LINES = ['A journey beyond the stars…', 'Discover the universe with ', 'Everyday Engineering'];
         const tagParts = [document.getElementById('tag-a'), document.getElementById('tag-b'), document.getElementById('tag-c')];
         let tm;
         let tw;
@@ -3491,18 +3646,19 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         })();
 
         /* ------------------------------------------------------------------ */
-        /* Solvix audio identity                                              */
+        /* the wing's audio identity                                          */
         /* Three short original cues, one for each part of the site: the calm  */
         /* space loop (home and worlds), the storytelling loop that sits under */
         /* the narration on the equipment pages, and a 16-bit chiptune for the */
         /* games. Every note is written here and played by a small sequencer,  */
         /* so nothing is downloaded and nothing belongs to anyone else.        */
         /* ------------------------------------------------------------------ */
-        const SolvixAudio = (() => {
+        const WingAudio = (() => {
             /* Sound is part of the visit: it is on every time the site opens, and
                only the visitor's own click in the header can silence it. */
             const prefs = { music: true, fx: true };
-            try { localStorage.removeItem('solvix.audio') } catch (e) { }
+            /* the old key is cleared on first run; sound preference starts over */
+            try { localStorage.removeItem('wing.audio'); localStorage.removeItem('wing.audio.legacy') } catch (e) { }
 
             sfx.on = prefs.fx;
 
@@ -4014,7 +4170,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 }
             };
         })();
-        window.SolvixAudio = SolvixAudio;
+        window.WingAudio = WingAudio;
         const AR = ["مرحباً أيها القمريون! هل تعرفون من أنا؟ أنا إيجل، المركبة القمرية لأبولو 11، وأول مركبة مأهولة هبطت على القمر! بدأت مغامرتي في 16 يوليو 1969 على متن صاروخ ساتورن الخامس العملاق، أحمل رائدين شجاعين: نيل أرمسترونغ وباز ألدرين. وبعد أربعة أيام، في 20 يوليو، هبطت في منطقة بحر الهدوء. وعندما لمسنا السطح قال أرمسترونغ: هيوستن، هنا قاعدة الهدوء. لقد هبط النسر.", "تخيلوا يا قمريون، لم أكن وحدي في هذه المغامرة! كان معنا ثلاثة رواد: نيل أرمسترونغ وباز ألدرين وميشيل كولينز، الذي بقي في المركبة القيادية يدور فوقنا. في 21 يوليو 1969 نزل أرمسترونغ إلى سطح القمر وقال: هذه خطوة صغيرة لإنسان، وقفزة عملاقة للبشرية. ولحقه ألدرين بعد 19 دقيقة ووصف السطح بأنه عزلة رائعة. كشفنا اللوحة التذكارية، ورفعنا العلم الأمريكي، وتحدثنا مع الرئيس نيكسون بالراديو، وصنعنا التاريخ!", "انظروا ماذا وجدت يا قمريون! القمر مليء بالكنوز الخفية. جمع رائداي 21.55 كيلوغراماً من الصخور والتربة وعينات الأنابيب لتعود إلى الأرض، وقطعا نحو 250 متراً حولي. وأحضرنا مختبراً علمياً أيضاً! حزمة إيزب درست الزلازل القمرية وتراكم الغبار والإشعاع. وبعد ساعة و41 دقيقة على السطح، عاد ألدرين إليّ أولاً ثم أرمسترونغ، وأغلقنا الباب بإحكام.", "تعرفوا على أجزائي! لكل جزء فيّ وظيفة خاصة يا قمريون! تعالوا نلقِ نظرة قريبة ونكتشف ماذا يفعل كل جزء. هل أنتم مستعدون للاستكشاف؟", "من أنا برأيكم يا قمريون؟ أنا إنتريبيد، المركبة القمرية لأبولو 12، وثاني مركبة مأهولة تهبط على القمر! انطلقت في 14 نوفمبر 1969 على متن صاروخ ساتورن الخامس العملاق، أحمل القائد بيت كونراد وآلان بين. وفي 19 نوفمبر هبطت في محيط العواصف، على بعد 180 متراً فقط من المسبار سيرفيور 3، في أول هبوط دقيق في تاريخ القمر!", "تخيلوا يا قمريون! استكشف رائداي القمر لمدة 7 ساعات و45 دقيقة في رحلتي مشي، بينما انتظر ريتشارد غوردون في المدار فوقنا. نزلا إلى فوهة سيرفيور لزيارة سيرفيور 3 وأعادا نحو 10 كيلوغرامات من أجزائه، إضافة إلى 34.35 كيلوغراماً من الصخور والتربة!", "تركت هدية خلفي يا قمريون! نصب رائداي محطة علمية تعمل بالطاقة النووية بستة أجهزة تستمع للزلازل القمرية وتقيس الرياح الشمسية. واستمرت في إرسال الاكتشافات إلى الأرض حتى 30 سبتمبر 1977، قرابة ثماني سنوات! وعندما ارتطمت مرحلة الصعود الخاصة بي بالقمر، سببت أول زلزال قمري اصطناعي مسجل.", "لكل جزء فيّ وظيفة خاصة يا قمريون! من مرحلة الهبوط الثمانية الأضلاع بأرجلها الأربع، إلى مقصورة الطاقم بنافذتيها المثلثتين ومحرك الهبوط بقوة 45 ألف نيوتن، ساعدتني كل قطعة على الهبوط بأمان. هل أنتم مستعدون للاستكشاف؟", "مرحباً يا قمريون! نحن مسابير سيرفيور، مسابير ناسا الآلية إلى القمر في الستينيات! هبط خمسة منا بين 1966 و1968. كانت مهمتنا إثبات أن الهبوط الناعم على القمر ممكن، وأن تربته صلبة بما يكفي ليمشي عليها رواد أبولو بأمان!", "نحن عائلة يا قمريون، لكن لكل منا بيته! هبطت سيرفيور 1 و3 و5 و6 على سهول مستوية مثل محيط العواصف وبحر الهدوء لاستكشاف أماكن آمنة لأبولو. أما سيرفيور 7 فهبطت قرب فوهة تيكو الصخرية لتستكشف المرتفعات الوعرة!", "فعلنا أكثر مما توقع أي أحد! سيرفيور 1 حققت أول هبوط ناعم لأمريكا على القمر عام 1966 وأرسلت 11,240 صورة. سيرفيور 3 حفرت خنادق بعمق 17.5 سنتيمتراً وزارها رواد أبولو 12 عام 1969. وسيرفيور 6 قامت بأول إقلاع من القمر وقفزت ثلاثة أمتار! معاً أرسلنا قرابة 90 ألف صورة.", "لكل جزء فينا وظيفة خاصة يا قمريون! من ألواحنا الشمسية التي جمعت ضوء الشمس إلى كاميرات التلفاز ومجارف التربة الآلية، ساعدتنا كل قطعة على استكشاف القمر. هل أنتم مستعدون؟", "مرحباً يا قمريون! نحن فايكنغ 1 وفايكنغ 2، أول مسبارَي هبوط لناسا يعملان بنجاح على المريخ! هبطنا عام 1976 ولا نزال في الأماكن نفسها. كانت مهمتنا التقاط أول صور واضحة من سطح المريخ، ورصد طقسه، وإجراء ثلاث تجارب بيولوجية على التربة بحثاً عن علامات للحياة!", "نحن توأمان يا قمريون، لكننا هبطنا على بعد 6500 كيلومتر من بعضنا! هبطت فايكنغ 1 في سهل كرايس، أي السهل الذهبي، في 20 يوليو 1976 وسط كثبان رملية وصخور. وهبطت فايكنغ 2 في سهل يوتوبيا في 3 سبتمبر 1976، وهو سهل صخري مستوٍ يتشكل فيه الصقيع الأبيض شتاءً!", "صُنعنا لنعمل 90 يوماً، لكننا عملنا سنوات في أماكننا! عملت فايكنغ 1 أكثر من 6 سنوات حتى نوفمبر 1982، ودرست فايكنغ 2 سهل يوتوبيا قرابة 4 سنوات حتى أبريل 1980. معاً أرسلنا 4500 صورة من السطح واكتشفنا العناصر الكيميائية الأساسية للحياة!", "لكل جزء فينا وظيفة خاصة يا قمريون! من مولدات الطاقة النووية وصواري الطقس إلى الكاميرات ومجارف التربة التي غذّت مختبراتنا البيولوجية، ساعدتنا كل قطعة على استكشاف الكوكب الأحمر. هل أنتم مستعدون؟", "مرحباً يا قمريون! أنا سوجورنر، أول مركبة جوالة لناسا على المريخ! هبطت في 4 يوليو 1997 داخل مسبار مارس باثفايندر بفضل وسائد هوائية عملاقة مرتدة! كانت مهمتي إثبات أن مركبة آلية تستطيع التجول على المريخ ودراسة صخوره وتربته. ووجدت حصى مستديراً يدل على أن المريخ كان دافئاً ورطباً قديماً!", "استكشفت أنا وباثفايندر وادي آريس، وهو وادٍ مستوٍ حفرته فيضانات قديمة، حيث ارتدّ باثفايندر 15 مرة قبل أن يفتح منحدراتي! واقتربت من صخور مريخية ضخمة سُمّيت بارناكل بيل ويوغي لأختبر مما تتكون!", "حجمي بحجم فرن ميكروويف فقط، 10.6 كيلوغرامات، لكنني فقت كل التوقعات! صُنعت لسبعة أيام فقط، لكنني استكشفت المريخ 83 يوماً مريخياً حتى سبتمبر 1997. التقطت 550 صورة واختبرت أكثر من 15 صخرة مريخية. واليوم أبقى في وادي آريس رائدةً لكل المركبات الجوالة!", "لكل جزء فيّ وظيفة خاصة يا قمريون! من لوحي الشمسي المسطح إلى عجلاتي الست وجهاز تحليل الصخور، ساعدتني كل قطعة على استكشاف الكوكب الأحمر. هل أنتم مستعدون؟", "مرحباً يا قمريون! نحن لسنا واحداً بل مستكشفان آليان مغامران! نحن سبيريت وأوبورتيونيتي، توأما ناسا الجوالان على المريخ، وهبطنا على جانبين متقابلين من الكوكب الأحمر في يناير 2004. كانت مهمتنا دراسة صخور المريخ وتربته والبحث عن أدلة على الماء. واكتشفنا دليلاً على وجود ماء سائل على المريخ منذ زمن بعيد جداً!", "نحن توأمان لكن لكلٍّ منا مكان هبوط مختلف! هبطت سبيريت في فوهة غوسيف التي ظن العلماء أنها كانت بحيرة. وهبطت أوبورتيونيتي في سهل ميريديياني حيث دلّت المعادن على وجود ماء قديماً.", "قطعنا مسافات أبعد بكثير مما توقع أحد! قطعت سبيريت 7.7 كيلومترات على المريخ قبل انتهاء مهمتها. وقطعت أوبورتيونيتي 45.16 كيلومتراً مذهلة قبل أن ينقطع الاتصال بها في يونيو 2018، لتصبح من أطول المستكشفين الآليين سيراً على عالم آخر!", "لكل جزء فينا وظيفة خاصة يا قمريون! من ألواحنا الشمسية التي جمعت ضوء الشمس إلى كاميراتنا التي التقطت مناظر رائعة للمريخ، ساعدتنا كل قطعة على استكشاف الكوكب الأحمر. هل أنتم مستعدون؟", "مرحباً يا قمريون! نحن فينيكس التي هبطت في مايو 2008، وإنسايت التي هبطت في نوفمبر 2018، مسباران آليان بجسم واحد ثلاثي الأرجل وأجنحة شمسية دائرية! بدونا متشابهين لكن لكلٍّ مهمة: حفرت فينيكس التربة لتكشف جليد الماء تحت السطح، ووضعت إنسايت جهاز قياس الزلازل على الأرض لتسمع زلازل المريخ!", "هبطنا في منطقتين مختلفتين تماماً من الكوكب الأحمر! هبطت فينيكس في فاستيتاس بوريالس في القطب المريخي المتجمد لتحفر بحثاً عن الجليد. وهبطت إنسايت في سهل إليزيوم، سهل هادئ مستوٍ قرب خط الاستواء، مثالي لسماع نبض المريخ!", "حققنا اكتشافات تاريخية قبل أن نفقد الطاقة الشمسية! حفرت فينيكس جليد ماء أبيض لامعاً ورصدت ثلجاً مريخياً قبل أن تفقد طاقتها في الشتاء، نوفمبر 2008. ورصدت إنسايت أكثر من 1300 زلزال مريخي وكشفت طبقات المريخ الداخلية العميقة قبل أن يغطي الغبار ألواحها في ديسمبر 2022!", "لكل جزء فينا وظيفة خاصة يا قمريون! من ألواحنا الشمسية الدائرية إلى مجرفة فينيكس التي حفرت الجليد وجهاز إنسايت القبّي لقياس الزلازل، ساعدتنا كل قطعة على استكشاف المريخ. هل أنتم مستعدون؟", "مرحباً يا قمريون! أنا نير شوميكر، مسبار ناسا الآلي للكويكبات الذي أُطلق عام 1996! كنت أول مركبة في التاريخ تدور حول كويكب، وأول من هبط على واحد! كانت مهمتي الدوران حول الكويكب إيروس 433 القريب من الأرض على شكل حبة فول سوداني، ورسم خريطة لفوهاته وصخوره عن قرب، ومعرفة مما تتكون الكويكبات القديمة!", "قبل أن أستقر على إيروس زرت عالمين صخريين! في 1997 مررت بجوار الكويكب ماتيلد 253، كويكب داكن مليء بالفوهات في الحزام الرئيسي. ثم دخلت مدار إيروس 433 في 14 فبراير 2000 وهبطت قرب منطقة هيميروس في 12 فبراير 2001!", "لم أُصنع لأكون مركبة هبوط، ومع ذلك نجوت من الهبوط على كويكب! دُرت حول إيروس عاماً كاملاً والتقطت 160 ألف صورة، أي عشرة أضعاف البيانات المخطط لها، وأرسلت بيانات علمية إضافية أسبوعين آخرين. ومنذ 28 فبراير 2001 أستريح بهدوء على سطح إيروس 433!", "لكل جزء فيّ وظيفة خاصة يا قمريون! من ألواحي الشمسية الأربعة الشبيهة بالمروحة إلى مقياس المسافة بالليزر ومطياف أشعة غاما الذي درس إيروس من سطحه، ساعدتني كل قطعة على استكشاف كويكب. هل أنتم مستعدون؟", "مرحباً يا قمريون! أنا داون، مسبار ناسا بين الكواكب الذي أُطلق عام 2007! بفضل محركاتي الأيونية فائقة الكفاءة، كنت أول مركبة تدور حول عالمين مختلفين خارج الأرض! كانت مهمتي السفر إلى حزام الكويكبات بين المريخ والمشتري ورسم خريطة لأكبر عالمين فيه، فيستا وسيريس، لكشف أسرار ولادة نظامنا الشمسي!", "دُرت حول عالمين مختلفين جداً ورسمت خريطتيهما! فيستا من 2011 إلى 2012 كوكب أولي صخري فيه فوهة ريازيلفيا العملاقة وجبل أعلى من ضعف إيفرست. وسيريس من 2015 إلى 2018 كوكب قزم جليدي مشهور ببقع الملح البيضاء المتوهجة داخل فوهة أوكاتور!", "محركاتي الأيونية الزرقاء المتوهجة أخذتني أبعد مما حلم أحد! قضيت 14 شهراً أرسم خريطة فوهات فيستا ووديانها قبل أن أنطلق إلى سيريس التي دُرت حولها منذ مارس 2015. وبعد أن نفد وقودي في نوفمبر 2018، أبقى في مدار دائم غير مدفوع حول سيريس!", "لكل جزء فيّ وظيفة خاصة يا قمريون! من أجنحتي الشمسية العملاقة ودافعاتي الأيونية إلى كاميراتي التي رسمت فيستا وسيريس ثلاثية الأبعاد، ساعدتني كل قطعة على استكشاف حزام الكويكبات. هل أنتم مستعدون؟"];
         const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window, voiceBtn = document.getElementById('mission-voice');
         let voiceMode = 1; // 1 English (default), 2 Arabic, 0 off
@@ -4094,7 +4250,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         function stopVoice() {
             if (canSpeak) speechSynthesis.cancel();
             stopClip();
-            if (window.SolvixAudio) window.SolvixAudio.duck(false);
+            if (window.WingAudio) window.WingAudio.duck(false);
         }
         const clean = t => t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
         function speechMs(i, total) {
@@ -4104,14 +4260,14 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         function speakSlide(i) {
             if (!voiceOn()) return;
             stopVoice();
-            if (window.SolvixAudio) window.SolvixAudio.duck(true);
+            if (window.WingAudio) window.WingAudio.duck(true);
             const lang = voiceMode === 2 ? 'ar' : 'en';
             const clip = clips[clipIdFor(i, lang)];
             if (clip) {
                 clipAudio = getAudio(clip.src);
                 try { clipAudio.currentTime = 0; } catch (e) { }
                 clipAudio.play().catch(() => { /* a blocked autoplay stays silent; the words still arrive */ });
-                clipAudio.onended = () => { if (window.SolvixAudio) window.SolvixAudio.duck(false); };
+                clipAudio.onended = () => { if (window.WingAudio) window.WingAudio.duck(false); };
                 if (i + 1 < missionSlides.length) {
                     preloadClipById(clipIdFor(i + 1, lang));
                 }
@@ -4201,7 +4357,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         if (slideWatch) missionSlides.forEach(fig => slideWatch.observe(fig));
 
         function showMissionSlide(index) {
-            if (window.SolvixHeader) window.SolvixHeader.lock(1000);
+            if (window.WingHeader) window.WingHeader.lock(1000);
             clearInterval(missionTimer); clearTimeout(missionDelay); stopVoice();
             missionText.forEach(parts => parts.forEach(part => { part.node.nodeValue = '' }));
             currentMissionSlide = index;
@@ -4402,6 +4558,24 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         const $ = id => document.getElementById(id);
 
         /* ===== PUZZLE GAME: rebuild each spacecraft from real jigsaw pieces ===== */
+        /* v6.3 · saved progress used to live under the wing's old name. The old
+           keys are read once, copied to the new ones, and left alone after that:
+           a learner who has solved nine puzzles should not lose them to a
+           rename. Nothing below refers to the old prefix again. */
+        const PZ_KEY = 'wing.puzzles', HB_KEY = 'wing.hangar';
+        /* the wing used to save under keys that carried its old product name.
+           Those two strings are the only trace left of it: read once here so a
+           returning visitor keeps their progress, then never written again. */
+        (function migrateSaves() {
+            try {
+                [['solvix_pz', PZ_KEY], ['solvix_hb', HB_KEY]].forEach(([was, now]) => {
+                    const kept = localStorage.getItem(was);
+                    if (kept && !localStorage.getItem(now)) localStorage.setItem(now, kept);
+                    if (kept) localStorage.removeItem(was);
+                });
+            } catch (e) { /* storage disabled: the wing still works */ }
+        })();
+
         const PZ = (() => {
             const $ = id => document.getElementById(id);
             const SIZES = [
@@ -4413,7 +4587,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             const src = i => document.querySelector('#mission figure[data-m="' + i + '"] img').src;
             const levelFor = i => Math.min(SIZES.length - 1, i);
             let inited = false, dev = 0, sizeI = 1, img = null, st = null, timer = null, t0 = 0, acc = 0, started = false, won = false, z = 10, loadId = 0, drag = null, hint = false, active = false;
-            let done = []; try { done = JSON.parse(localStorage.getItem('solvix_pz') || '[]') } catch (e) { }
+            let done = []; try { done = JSON.parse(localStorage.getItem(PZ_KEY) || '[]') } catch (e) { }
             const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
             const elapsed = () => acc + (started && !won ? performance.now() - t0 : 0);
 
@@ -4525,7 +4699,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             function win() {
                 if (won) return; stopTimer(); won = true; sfx.win();
                 const ms = acc; $('pz-full').classList.add('on');
-                if (!done.includes(dev)) { done.push(dev); try { localStorage.setItem('solvix_pz', JSON.stringify(done)) } catch (e) { } }
+                if (!done.includes(dev)) { done.push(dev); try { localStorage.setItem(PZ_KEY, JSON.stringify(done)) } catch (e) { } }
                 document.querySelectorAll('.pz-chip').forEach((b, i) => b.classList.toggle('ok', done.includes(i)));
                 $('pz-win-t').textContent = dev < 8 ? 'Good job! Excellent!' : '🏆 Excellent work! Journey complete!';
                 $('pz-win-p').textContent = (dev < 8 ? missions[dev].t + ' is rebuilt! ' : 'You rebuilt all 9 spacecraft! ') + 'Level ' + (dev + 1) + ' · ' + SIZES[sizeI].c * SIZES[sizeI].r + ' pieces · Time ' + fmt(ms) + ' · ' + done.length + '/9 complete';
@@ -4649,9 +4823,9 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                     ]
                 },
                 {
-                    name: 'Solvix Scout', short: 'Solvix Scout',
+                    name: 'Scout', short: 'Scout',
                     custom: true,
-                    fact: 'Solvix Scout is a new exploration craft built from rover wheels, solar wings, cameras, and a communications dish.',
+                    fact: 'The Scout is a new exploration craft built from rover wheels, solar wings, cameras, and a communications dish.',
                     parts: [
                         { n: 'Left solar wing', k: 'scoutWing', x: 225, y: 205, s: wing(1) },
                         { n: 'Right solar wing', k: 'scoutWing', x: 575, y: 205, s: wing(-1) },
@@ -4687,7 +4861,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 
             let inited = false, active = false, choosingCraft = false, li = 0, S = null, svg, drag = null, hint = false, timer = null, t0 = 0, acc = 0, started = false, won = false, loadId = 0;
             let craftName = '', world = '', activeEvent = null, missionSuccess = false;
-            let done = []; try { done = JSON.parse(localStorage.getItem('solvix_hb') || '[]') } catch (e) { }
+            let done = []; try { done = JSON.parse(localStorage.getItem(HB_KEY) || '[]') } catch (e) { }
             const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
             const elapsed = () => acc + (started && !won ? performance.now() - t0 : 0);
             const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e };
@@ -4758,7 +4932,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             }
             function win() {
                 if (won) return; stopTimer(); won = true; sfx.win();
-                if (!done.includes(li)) { done.push(li); try { localStorage.setItem('solvix_hb', JSON.stringify(done)) } catch (e) { } }
+                if (!done.includes(li)) { done.push(li); try { localStorage.setItem(HB_KEY, JSON.stringify(done)) } catch (e) { } }
                 document.querySelectorAll('#hb-chips .pz-chip').forEach((b, i) => b.classList.toggle('ok', done.includes(i)));
                 $('hb-win-t').textContent = 'Good job! Excellent!';
                 $('hb-win-p').textContent = S.L.name + ' is fully assembled! ' + S.L.fact;
@@ -4942,7 +5116,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         })();
 
         /* --------------- merged: which machine is open --------------- */
-        const VEHICLES = (window.SolvixExplore && window.SolvixExplore.vehicles) || [];
+        const VEHICLES = (window.WingExplore && window.WingExplore.vehicles) || [];
         let currentVehicle = 0, viewerVehicle = -1, pendingViewer = -1;
 
         const VEHICLE_ALIASES = {
@@ -4991,7 +5165,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             document.body.classList.remove('in-mission');
             if (typeof slideReading !== 'undefined') slideReading = -1;
             viewerVehicle = -1;
-            if (window.SolvixViewer) window.SolvixViewer.unmount();
+            if (window.WingViewer) window.WingViewer.unmount();
         }
 
         function syncVehicle(mi) {
@@ -5009,14 +5183,14 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             viewerVehicle = mi;
             const loading = document.getElementById('mission-loading');
             if (loading) loading.hidden = false;
-            if (window.SolvixViewer) {
-                window.SolvixViewer.mount(v.model, v.world === 'Asteroid belt' ? 'Deep space' : v.world, () => { if (loading) loading.hidden = true; });
+            if (window.WingViewer) {
+                window.WingViewer.mount(v.model, v.world === 'Asteroid belt' ? 'Deep space' : v.world, () => { if (loading) loading.hidden = true; });
             } else {
                 pendingViewer = mi;
             }
         }
 
-        window.addEventListener('solvix:viewer-ready', () => {
+        window.addEventListener('wing:viewer-ready', () => {
             if (cur === 'mission' && pendingViewer >= 0) { const mi = pendingViewer; pendingViewer = -1; viewerVehicle = -1; syncVehicle(mi); }
         });
 
@@ -5054,12 +5228,12 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             cur = 'mission';
             jumpToTop();
 
-            if (options.withTransfer && window.SolvixExplore && from && from !== target) {
-                if (window.SolvixHeader) window.SolvixHeader.lock(3200);
+            if (options.withTransfer && window.WingExplore && from && from !== target) {
+                if (window.WingHeader) window.WingHeader.lock(3200);
                 document.body.classList.add('is-hopping');
                 paintRoute('mission', 'mission');
                 jumpToTop();
-                window.SolvixExplore.transfer(from, target, () => {
+                window.WingExplore.transfer(from, target, () => {
                     jumpToTop();
                     document.body.classList.remove('is-hopping');
                     jumpToTop();
@@ -5081,7 +5255,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             navigateToDevice(nextIdx, { withTransfer: true });
         }
 
-        if (window.SolvixExplore) window.SolvixExplore.init(openVehicleFromGlobe);
+        if (window.WingExplore) window.WingExplore.init(openVehicleFromGlobe);
 
         // The bar gets out of the way on the way down and comes back on the way up.
         (() => {
@@ -5099,7 +5273,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             };
             // A new page, a new slide or a scroll we started ourselves must not be
             // mistaken for the reader scrolling down.
-            window.SolvixHeader = {
+            window.WingHeader = {
                 show: () => { bar.classList.remove('is-tucked'); upDistance = 0; },
                 // Moving to another page or slide keeps the bar exactly as it was:
                 // only the scroll movement we start ourselves is ignored.
@@ -5162,7 +5336,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
            on home — which is why '#comic/mars/0/comic' flipped the reader away
            the moment it opened. Resolve by first segment, so a deep link is
            judged by the page it belongs to, not the whole path. */
-        const SM_OWNED = ['memory', 'journey', 'memory-worlds', 'quiz', 'comic'];
+        const SM_OWNED = ['memory', 'journey', 'memory-worlds', 'quiz', 'comic', 'atlas'];
         const smHead = function (h) {
             const head = String(h || '').replace(/^#+/, '').split('/')[0].split('?')[0];
             return SM_OWNED.indexOf(head) !== -1;
@@ -5196,7 +5370,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             if (p === '/worlds' || key === 'worlds') return { page: 'worlds', deviceIndex: -1, isDeviceRoute: false };
             if (p === '/game' || key === 'game') return { page: 'game', deviceIndex: -1, isDeviceRoute: false };
             if (p === '/mission' || key === 'mission') return { page: 'mission', deviceIndex: currentVehicle, isDeviceRoute: true };
-            if (p === '/home' || key === 'home' || p === '/' || p === '/solvix' || p === '/index.html') {
+            if (p === '/home' || key === 'home' || p === '/' || p === '/index.html') {
                 return { page: 'home', deviceIndex: -1, isDeviceRoute: false };
             }
             return { page: pg[key] || 'home', deviceIndex: -1, isDeviceRoute: false };
@@ -5249,7 +5423,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             }
             if (id === 'home') taglineBooted = true;
             if (id === 'mission') {
-                if (from !== 'mission' && window.SolvixAudio) window.SolvixAudio.enter();
+                if (from !== 'mission' && window.WingAudio) window.WingAudio.enter();
                 enterVehicle(currentVehicle);
                 const expectedUrl = getVehicleUrl(currentVehicle);
                 if (window.location.pathname.startsWith('/devices') && window.location.pathname !== expectedUrl) {
@@ -5258,16 +5432,16 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             } else {
                 clearInterval(missionTimer); clearTimeout(missionDelay); stopVoice(); leaveVehicle();
             }
-            if (window.SolvixAudio) window.SolvixAudio.scene(id);
-            if (window.SolvixExplore) { if (id === 'worlds') window.SolvixExplore.show(); else window.SolvixExplore.hide(); }
+            if (window.WingAudio) window.WingAudio.scene(id);
+            if (window.WingExplore) { if (id === 'worlds') window.WingExplore.show(); else window.WingExplore.hide(); }
             document.body.classList.toggle('rocks', id !== 'home');
             GM.show(id === 'game' ? 'menu' : 'none');
-            if (window.SolvixHeader) {
-                window.SolvixHeader.lock(900);
-                if (id === 'mission') window.SolvixHeader.show();
+            if (window.WingHeader) {
+                window.WingHeader.lock(900);
+                if (id === 'mission') window.WingHeader.show();
             }
             jumpToTop();
-            if (window.SolvixNav) window.SolvixNav.settle(h);
+            if (window.WingNav) window.WingNav.settle(h);
         }
 
         /* The flight engine: a short, choreographed camera move between pages. */
@@ -5346,7 +5520,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                     endTimer = setTimeout(function () { wipe(); flying = false; }, 480);
                 }, 280);
             }
-            window.SolvixNav = {
+            window.WingNav = {
                 canFly: function () { return booted && !calm(); },
                 settle: function (h) { lastKey = h; placeInk(!booted); booted = true; },
                 fly: fly,
@@ -5372,8 +5546,8 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             const h = cur; const id = pg[h] || 'soon';
             const current = document.querySelector('.page.on');
             const same = current && current.id === id && (!routeInfo.isDeviceRoute || currentVehicle === viewerVehicle);
-            if (!window.SolvixNav || !window.SolvixNav.canFly() || same) { paintRoute(h, id); return; }
-            window.SolvixNav.fly(h, id, function () { paintRoute(h, id); });
+            if (!window.WingNav || !window.WingNav.canFly() || same) { paintRoute(h, id); return; }
+            window.WingNav.fly(h, id, function () { paintRoute(h, id); });
         }
 
         /* Move to another page of the app. The fragment is the address, so it
@@ -5396,7 +5570,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             if (!a) return;
             const href = a.getAttribute('href');
             if (!href || href === '#' || href.startsWith('#!') || a.target === '_blank') return;
-            if (a.closest('#nav') && window.SolvixAudio) window.SolvixAudio.ui();
+            if (a.closest('#nav') && window.WingAudio) window.WingAudio.ui();
 
             // Device link
             if (href.startsWith('/devices')) {
@@ -5471,6 +5645,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
          query, so a browser that had visited before kept running the old reader
          against the new markup and the front door did nothing. -->
 <script src="js/sm-comic.js?v=6.0"></script>
+<script src="js/atlas.js?v=6.3"></script>
 <script>
         /* ============ MERGED ROUTER · Space Memory routes ============ */
         window.addEventListener('DOMContentLoaded', function () {
@@ -5479,9 +5654,10 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 'journey': 'journey',
                 'memory-worlds': 'memory-worlds',
                 'quiz': 'quiz',
-                'comic': 'comic'
+                'comic': 'comic',
+                'atlas': 'atlas'
             };
-            const SM_DATA = { 'memory': 'home', 'journey': 'journey', 'memory-worlds': 'worlds', 'quiz': 'quiz', 'comic': 'comic' };
+            const SM_DATA = { 'memory': 'home', 'journey': 'journey', 'memory-worlds': 'worlds', 'quiz': 'quiz', 'comic': 'comic', 'atlas': 'atlas' };
             const pageEls = () => Array.from(document.querySelectorAll('.page'));
             const idFor = h => SM_ROUTES[h] || null;
             /* v6.0 · routing by first segment, so a member page can carry a
@@ -5500,15 +5676,15 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 });
                 document.body.dataset.smPage = (document.getElementById(id) || {}).id === id ? (SM_DATA[id] || '') : '';
                 window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-                if (window.SolvixAudio && window.SolvixAudio.scene) window.SolvixAudio.scene(id.startsWith('memory') || id === 'journey' || id === 'quiz' || id === 'comic' ? 'mission' : id);
-                if (window.SolvixNav && window.SolvixNav.settle) window.SolvixNav.settle(id);
+                if (window.WingAudio && window.WingAudio.scene) window.WingAudio.scene(id.startsWith('memory') || id === 'journey' || id === 'quiz' || id === 'comic' ? 'mission' : id);
+                if (window.WingNav && window.WingNav.settle) window.WingNav.settle(id);
                 if (window.__SM_MOUNT__) window.__SM_MOUNT__(SM_DATA[id] || '');
                 /* the intercept above uses pushState, which fires no hashchange,
                    so hand the same hash to the member page that owns it */
                 if (window.__SM_COMIC_ROUTE__) window.__SM_COMIC_ROUTE__();
             }
 
-            // intercept hash links to the SM routes before the SOLVIX handler sees them
+            // intercept hash links to the SM routes before the wing handler sees them
             document.addEventListener('click', function (e) {
                 const a = e.target.closest('a[href^="#"]');
                 if (!a) return;
@@ -5731,8 +5907,8 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             /* the sliding highlight measures the visible strip, so let it
                re-measure once the panel has handed the width back */
             try {
-                if (window.SolvixNav && window.SolvixNav.place) {
-                    requestAnimationFrame(function () { window.SolvixNav.place(); });
+                if (window.WingNav && window.WingNav.place) {
+                    requestAnimationFrame(function () { window.WingNav.place(); });
                 }
             } catch (e) { /* the wing works without it */ }
         }
@@ -5766,7 +5942,8 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                title a browser history can actually be read from */
         var PAGES = {
             home: '', memory: 'Space Memory', journey: 'Journey', 'memory-worlds': 'Artifacts',
-            worlds: 'Explore', game: 'Games', quiz: 'Quiz', comic: 'Comic', mission: 'Mission'
+            worlds: 'Explore', game: 'Games', quiz: 'Quiz', comic: 'Comic', mission: 'Mission',
+            atlas: 'Sky Atlas'
         };
         function currentKey() {
             var h = (location.hash || '').replace(/^#/, '');
@@ -5786,7 +5963,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 }
                 if (rival || !explore.classList.contains('on')) {
                     explore.classList.add('on');
-                    if (window.SolvixNav && window.SolvixNav.place) window.SolvixNav.place();
+                    if (window.WingNav && window.WingNav.place) window.WingNav.place();
                 }
             }
             var links = nav.querySelectorAll('a');
@@ -5811,7 +5988,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         window.addEventListener('hashchange', sync);
         window.addEventListener('popstate', sync);
         /* Every route change in this app ends in a class toggle on #nav a —
-           from the SOLVIX router, from Space Memory's router, or from a
+           from the wing's router, from Space Memory's router, or from a
            pushState that fires no event at all — so the nav's own class
            attributes are the one signal all three share. */
         if (window.MutationObserver) {
@@ -7007,6 +7184,144 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         .gm-card .gm-ic .pxi, .gm-card.hard .gm-ic .pxi { filter: none; }
         /* v6.2 · the games standfirst was still the pre-v5.9 cyan */
         #game .sub, .gm .sub { color: var(--cream-soft); margin-left: auto; margin-right: auto; }
+
+        /* ---------------------------------------------------------------
+           SKY ATLAS · v6.3
+           Nine plates. A plate is a card like any other card in the wing:
+           the same 18px radius, the same hairline, the drawing inset on its
+           own paper. The two wide plates take the full width, because a
+           ruler and a diagram both need length.
+           --------------------------------------------------------------- */
+        .atlas-head { max-width: 720px; margin: 0 auto 34px; text-align: center; }
+        .atlas-lede {
+            margin: 16px auto 0;
+            max-width: 60ch;
+            font-family: var(--font-body);
+            font-size: clamp(15px, 1.5vw, 17px);
+            line-height: 1.62;
+            color: var(--cream-soft);
+        }
+        .atlas-source {
+            margin: 12px auto 0;
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            line-height: 1.6;
+            color: var(--cream-dim);
+        }
+        .atlas-source a { color: var(--cream); text-decoration: underline; text-underline-offset: 3px; }
+        .atlas-source a:hover { color: var(--orange); }
+        .atlas-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        @media (max-width: 820px) { .atlas-grid { grid-template-columns: minmax(0, 1fr); } }
+        .atlas-plate {
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            overflow: hidden;
+            border: 1px solid var(--site-line);
+            border-radius: var(--w-card-radius);
+            background: var(--site-surface);
+        }
+        .atlas-plate.is-wide { grid-column: 1 / -1; }
+        .atlas-canvas {
+            border-bottom: 1px solid var(--site-line);
+            background:
+                radial-gradient(120% 90% at 50% 0%, rgba(167, 139, 250, .10), transparent 70%),
+                radial-gradient(90% 70% at 20% 100%, rgba(233, 107, 66, .08), transparent 70%),
+                #05070f;
+        }
+        .atlas-canvas canvas { display: block; width: 100%; height: 250px; }
+        .atlas-canvas-tall canvas { height: 200px; }
+        @media (min-width: 700px) { .atlas-canvas-tall canvas { height: 240px; } }
+        .atlas-plate figcaption { padding: 16px 18px 20px; }
+        .atlas-n {
+            margin: 0 0 6px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: #f0a189;
+        }
+        .sm-scope .atlas-h2, .atlas-h2 {
+            margin: 0 0 8px;
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: clamp(17px, 1.7vw, 21px);
+            line-height: 1.25;
+            letter-spacing: -.015em;
+            color: var(--cream);
+        }
+        .atlas-text {
+            margin: 0;
+            font-family: var(--font-body);
+            font-size: 13.5px;
+            line-height: 1.62;
+            color: var(--cream-dim);
+        }
+        .atlas-text b { color: var(--cream-soft); font-weight: 600; }
+        .atlas-stars { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 0; padding: 0; list-style: none; }
+        .atlas-stars button {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-height: 32px;
+            padding: 0 12px;
+            border: 1px solid var(--site-line-hi);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--cream);
+            font-family: var(--font-ui);
+            font-size: 12.5px;
+            cursor: pointer;
+            transition: border-color .18s ease, background-color .18s ease, color .18s ease;
+        }
+        .atlas-stars button span { font-size: 11px; color: var(--cream-dim); }
+        .atlas-stars button:hover, .atlas-stars button:focus-visible {
+            border-color: var(--cream);
+            background: rgba(246, 245, 236, .08);
+            color: var(--cream);
+        }
+        .atlas-stars button:hover span, .atlas-stars button:focus-visible span { color: var(--cream-soft); }
+
+        .atlas-index {
+            margin-top: 26px;
+            padding: 22px 22px 10px;
+            border: 1px solid var(--site-line);
+            border-radius: var(--w-card-radius);
+            background: var(--site-surface);
+        }
+        .atlas-index-head { max-width: 62ch; margin-bottom: 16px; }
+        .atlas-chapters {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 26px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            font-family: var(--font-body);
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--cream-dim);
+        }
+        @media (max-width: 760px) { .atlas-chapters { grid-template-columns: minmax(0, 1fr); } }
+        .atlas-chapters li {
+            display: flex;
+            gap: 10px;
+            padding: 7px 0;
+            border-bottom: 1px solid var(--site-line);
+        }
+        .atlas-chapters li:last-child { border-bottom: 0; }
+        .atlas-chapters b {
+            flex: 0 0 auto;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: .04em;
+            color: var(--cream-dim);
+            direction: ltr;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .atlas-stars button { transition: none; }
+        }
 
         /* v6.2 · the mission stage was the last cyan chrome inside the wing:
            cream labels, a paper pill, none of the old glow */

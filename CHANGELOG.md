@@ -6,6 +6,78 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v6.3 — 2026-11-17 — "The Sky Atlas, and the end of the old name"
+
+> **"Open a PR and build visuals in the space wing part based on this video — extract the
+> caption fully first, plan the visuals and search for more videos and visuals, remove the name
+> volix from the space wing."**
+
+Both halves are in this pass: a ninth wing page built out of one 10-hour chaptered video, and the
+removal of the wing's original product name from everything a visitor or a developer can see.
+
+### The Sky Atlas (`#atlas`)
+
+Nine canvas plates, drawn in code, each with a paragraph saying why it matters:
+
+1. **Orion** — eight stars at their real relative magnitudes, the belt, the sword, the nebula;
+   four Arabic names in clickable chips that light their star in the plate.
+2. **Magnitude** — nine objects from the Sun (−26.7) to the Hubble limit (31), bar lengths in
+   proportion to light, the naked-eye limit at 6 in orange.
+3. **Dark adaptation** — the 0–30 minute curve, marks at 10 and 20 minutes, a dashed drop where
+   one white light undoes it.
+4. **Glass** — a 7° field against a 1° field at the same scale, and `7×50` decoded: 7×
+   magnification, 50 mm front lens.
+5. **Distance** — six stops from 8 light-minutes to Eta Carinae at 7,500 light-years, a photon
+   walking the ruler, and the words *not to scale*.
+6. **Lensing** — one quasar, four rays bent around a cluster, a dashed Einstein ring.
+7. **The Moon** — the eight phases, terminator computed from the phase angle.
+8. **H–R** — log temperature against log luminosity, the main sequence, seven named stars.
+9. **Black hole** — the shadow, the photon ring, the accretion disk in perspective.
+
+And, under them, **all twenty-eight chapters** of the source with their timestamps — the full
+extraction, in order, so a reader can go to the minute a claim is made. The source is
+*Astronomy For Dummies* (5th ed., 2023) as read in the Ketab Podcast series
+(`youtu.be/Pg4UUHoe-WU`, 10:41:21).
+
+The page is the wing's ninth, chained **Comic → Atlas → Explore**, and it uses the wing's own
+chrome (`sm-scope`, `sm-eyebrow`, `sm-page-title`, `sm-btn`) rather than a new visual language —
+the standing complaint about the wing was that it felt like a separate site, and a new page is
+exactly where that reappears if you let it.
+
+### The plates are checked, not assumed
+
+Headless Chromium cannot run in this sandbox (no `libnss3`), so the plates are rendered through
+`jsdom` + `@napi-rs/canvas` against the real `space/js/atlas.js`. The first render pass found
+**eight real layout bugs** — the Moon drew all eight faces full, the H–R labels clipped at the
+right edge, the light-year distances collided with the axis, the lensing rays were drawn through
+the cluster, the black hole's "accretion disk" label was drawn off the canvas — all fixed and
+re-rendered. The Moon is additionally verified by pixel scan: the eight lit spans come out
+`none / 7 / 24 / 41 / full / 41 / 24 / 7`, mirror-symmetric. 83 DOM assertions cover the page,
+the routing, the plates and the rename.
+
+The full write-up is `docs/audits/AUDIT-v6.3-atlas.md`; the plan, the sources searched and the
+rejected ideas are `docs/plans/ATLAS-PLAN.md`; the renders are `docs/screenshots/v6.3/`.
+
+### The old product name is gone from the wing
+
+| Was | Is |
+|---|---|
+| `window.SolvixAudio / Nav / Explore / Viewer / Header / Globe / Planets / Dual` | `window.Wing*` |
+| `solvixTwin`, `solvix:viewer-ready`, `solvix:globe-ready`, `solvix:planets-ready` | `wingTwin`, `wing:*` |
+| storage `solvix_pz`, `solvix_hb`; audio key `solvix.audio` | `wing.puzzles`, `wing.hangar`, `wing.audio` |
+| `/solvix` route alias, `<h1>SOLVIX</h1>`, "Solvix Scout" | gone, `<h1>Space Wing</h1>`, "Scout" |
+
+Saved progress migrates: the two old keys are read once, copied to `wing.puzzles` and
+`wing.hangar` if those are empty, then deleted. (The first version of that migration read and
+wrote the *new* key on both sides — a no-op; caught by the new test, fixed.) Those two strings
+are the only trace of the old name left in the wing, and the suite asserts it stays that way.
+
+`space/README.md` was rewritten around the new name and now documents the atlas page; the root
+`README.md`'s six passages naming the product were rewritten; Arabic strings in
+`js/core/i18n.js` that still said it were replaced. `CHANGELOG.md` and the v6.1 audit keep the
+name where they describe what the app was called at the time — rewriting history is not a rename.
+
+---
 ## v6.2 — 2026-11-17 — "One site, page by page"
 
 > **"Continue on improving ui ux consistency and navigation of every single part in the site

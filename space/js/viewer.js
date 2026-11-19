@@ -6,7 +6,7 @@ let scene = null;
 let host = null;
 
 function unmount() {
-  if (window.SolvixDual) window.SolvixDual.detach();
+  if (window.WingDual) window.WingDual.detach();
   if (scene) {
     try {
       scene.dispose();
@@ -91,8 +91,8 @@ function mount(model, world, onReady) {
         if (onReady) onReady();
       },
     });
-    window.SolvixViewer.instance = scene;
-    if (window.SolvixDual) window.SolvixDual.attach(scene, model);
+    window.WingViewer.instance = scene;
+    if (window.WingDual) window.WingDual.attach(scene, model);
     // The first frame is drawn inside the constructor, before this function
     // has the instance back, so the framing is applied on the next frame — and
     // again once the streamed model has replaced itself.
@@ -137,5 +137,5 @@ if (typeof window !== 'undefined') {
   }
 }
 
-window.SolvixViewer = { mount, unmount, preloadModel, preloadMoonGround, preloadMarsGround };
-window.dispatchEvent(new Event('solvix:viewer-ready'));
+window.WingViewer = { mount, unmount, preloadModel, preloadMoonGround, preloadMarsGround };
+window.dispatchEvent(new Event('wing:viewer-ready'));

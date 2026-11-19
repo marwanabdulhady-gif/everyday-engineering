@@ -1,6 +1,6 @@
 /* =========================================================
    SPACE MEMORY v2 — merged runtime
-   Everything Space Memory needs, scoped so it can live beside SOLVIX.
+   Everything Space Memory needs, scoped so it can live beside the wing.
    - starfield + cosmic canvas (#sm-canvas)
    - AI mission assistant (scoped ids: sm-ai*)
    - discovery + quiz progress (localStorage, shared)
@@ -226,7 +226,7 @@
       });
     }
 
-    /* ---------- WORLD MAP (Space Memory's own, beside SOLVIX's globe) ---------- */
+    /* ---------- WORLD MAP (Space Memory's own, beside the wing's globe) ---------- */
     function mountWorlds() {
       const $ = id => document.getElementById(id);
       /* One selected state, as everywhere else in the wing: the accent fill
@@ -329,7 +329,7 @@
       /* soft page sound parity with the 3D side */
       const origOpen = window.openModal;
       window.openModal = function (k, b) {
-        if (window.SolvixAudio && window.SolvixAudio.ui) window.SolvixAudio.ui();
+        if (window.WingAudio && window.WingAudio.ui) window.WingAudio.ui();
         return origOpen(k, b);
       };
     }
