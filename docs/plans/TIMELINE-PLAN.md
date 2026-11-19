@@ -336,3 +336,65 @@ Tried and rejected: a plan of each machine from its own .glb bounding boxes. Rea
 the Lunar Module), wrong picture (five shell primitives dominate the model, so the drawing is a
 birdcage). Deleted. The stage itself remains off-limits until there is a GPU in the harness — the audit
 records the exact trade and offers the alternative.
+
+## 11 · v6.10 — the web, simulated
+
+### The decision this pass had to make
+
+Two requests stood in the way of "dig deeper": the page described the cosmic web in words, and if you
+zoomed the corridor far enough out the dust in the background resolved into a web that was **purely
+decorative** — 430 dots scattered on a sphere, no physics, drawn to look like structure. Plate 07 was
+planned in §10 as a diagram of the web. The honest version is not a diagram. It is the approximation
+itself, run in the browser, with its own limits printed on it.
+
+### What is computed
+
+| Quantity | Value | Why that value |
+|---|---|---|
+| particles | 380 × 146 = **55,480** | fills a 1100 px plate at ~2.6 px per cell, and runs in ~40 ms |
+| box | **240 Mpc** | one cell = 0.63 Mpc, near the scale where the approximation is used for initial conditions |
+| modes | **32** | enough directions that the web is not a grid, cheap enough to sum per particle |
+| wavenumber | `k = 2π/(12 + pow(rnd,1.15)·90)` rad/cell | wavelengths 12–102 cells: smooth on the grid, no pixel noise |
+| amplitude | `k^-0.8` | close to a scale-invariant draw; steeper and the field is mush, flatter and it is one blob |
+| displacement | rms **3.4 cells** at growth 1 | measured (see below): 1.3 |∇| per cell per rms unit means ≈0.8 rms units puts the first fold at growth ≈1 |
+| seed | `424242` | the run is the run every visit |
+
+### How the scale was chosen
+
+Not by taste. `gradcheck.mjs` differentiates the displacement field numerically and reports the mean and
+maximum of |∂ψ/∂x|: at rms 14.199 the mean is 1.3067 per cell and the max 4.81. A caustic is where the
+Jacobian vanishes, i.e. at |∇| = 1 — so the fold arrives at about 0.8 rms units of displacement. At
+scale 3.4 that is growth ≈ 1.0, which is what the plate calls *today*. Growth 1.4 is therefore past the
+first fold, and the plate says so.
+
+### The three bugs, because they are the pass
+
+1. **Units.** `k` as cycles-across-the-box gave up to ~14 rad per cell. The field was white noise and the
+   particles wrapped many times through the box. A wavelength has to be a decent number of *cells*.
+2. **Mass.** The 2×2 density downsample averaged its four children instead of summing them, which
+   quartered the mass and reported a 98 % void fraction at every growth — a spectacular number that was
+   entirely an artefact. Every statistic now nets against the sum, and an assertion checks that the
+   painted field still holds all 55,480 particles.
+3. **The lattice.** Sampling at integer positions produced a moiré weave. Jittered by ±0.46 cell.
+
+And one method failure worth recording: `simtune.mjs` swept five parameter sets and printed identical
+statistics for all five, because it re-implemented the field rather than calling it. A tuning harness
+that does not call the code under test is a random number generator with a table. `webstat.mjs` (jsdom +
+`@napi-rs/canvas`, real code path) and `gradcheck.mjs` (units) are what decided.
+
+### The interface
+
+A slider, two buttons, one instruction. Default is growth 1 — *today* — because the reader should meet the
+web first; the slider is how they find out it was never drawn. `Run it` sweeps 0.04 → 1.54 in eleven
+seconds, `Start of the run` returns to 0.06, and reduced motion suppresses the sweep. The plate prints
+growth, redshift, δ rms, peak overdensity and void fraction, and past the fold prints the caveat in orange.
+
+### The other two thirds of the request
+
+**UI.** Hover on a corridor ring brightens it and turns the cursor into a pointer; while the tour runs
+the plate names what it is passing; the plates became contiguous and the table moved below them.
+
+**Models.** The control layer, not the mesh. The model canvas now takes focus, declares
+`aria-keyshortcuts`, and the arrow keys orbit the camera around the OrbitControls target by converting
+the camera offset to spherical coordinates, clamping the poles and putting it back. The bundle itself is
+still untouchable in this harness, and §10's reasoning has not changed.

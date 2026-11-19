@@ -216,7 +216,7 @@ The plate height rule matters here: `prayers` uses `.atlas-canvas-xltall` (320 p
 mobile) because six labelled marks on an arc do not fit in 240 px. `render.mjs` reads the real
 height from the modifier class — it used to hard-code 640×250 and squashed every tall plate.
 
-## Deep Time — the 3D timeline (v6.5, deepened through v6.9)
+## Deep Time — the 3D timeline (v6.5, deepened through v6.10)
 
 `#timeline` is the wing's only 3D page. Fifteen stations from the Planck time to now, in a corridor
 that recedes in perspective; drag to orbit, scroll to fly, click a ring, or use the scrubber and the
@@ -231,15 +231,31 @@ recombination's 3,000 K, cold blue for everything since. The key is printed on t
 upper-right corner counts the age at the playhead continuously (`timeAt`, interpolated in log time)
 instead of snapping between stations.
 
+**Plate 07 is a simulation, not a picture of one.** A two-dimensional Zel'dovich approximation,
+computed at mount: `380 × 146 = 55,480` particles in a 240 Mpc box, displaced by the gradient of a seed
+`424242` sum of 32 plane waves (wavelengths 12–102 cells), moved along straight lines by one growth
+factor. The particle positions *are* the physics — the plate scatters them additively, so a bright node
+is a place where particles actually piled up. Growth, redshift, δ rms, peak overdensity and void
+fraction are measured from a 95 × 60 bilinear-splat density grid built in the same pass; the field is
+scaled to 3.4 cells of rms displacement so the first caustic lands at growth ≈ 1, and past it the plate
+says in orange that the model has nothing more to say. Slider `#timeline-growth` (0.02–1.6, default
+today), `[data-web=play]` sweeps it over 11 s, `[data-web=reset]` returns to the start; reduced motion
+disables the sweep. `WingTimeline.web` exposes `build · growth · setGrowth · stats · field · sim` so the
+harness can assert mass conservation (the painted field sums to 55,480), determinism, containment and
+monotonicity.
+
 **It is not one ruler, and the page says so.** A linear timeline makes the first 99.99 % invisible;
-a single log axis puts ten of the fifteen stations inside its last 4 %. So there are six plates:
+a single log axis puts ten of the fifteen stations inside its last 4 %. So there are seven plates:
 the corridor (three labelled segments, each with its own scale), the **true ruler** (60.6 decades to
 scale, with the bracket over the crowded 4 % and a linear bar underneath where five stations vanish
 inside 4 px), the **cosmic calendar** (13.8 Gyr as one year, one second = 437 years, everything
 anyone ever wrote in the last thirty seconds of 31 December), and — added in v6.6 — **the light path**:
 one integration over ΛCDM gives, for four emitters, where the light set out, how long it has been
 travelling and where the source is now (the CMB: out from 41 Mly, 13.79 Gyr of travel, 45.2 Gly away,
-receding at 3.1 c), plus Andromeda as the control that is not receding at all.
+receding at 3.1 c), plus Andromeda as the control that is not receding at all. Then **spacetime, three
+ways** (the same light cone in proper distance, comoving distance and conformal time — the teardrop, the
+standing galaxies, and the 45° line), **the axis itself** (all fifteen stations in four evidence lanes,
+zoomable), and **the web, simulated** (plate 07, below).
 
 The 3D is a **look-at camera into a 2D canvas**, not WebGL: the same frame can be rendered and
 inspected outside a browser through `.tmp/shot/render.mjs`, which is how every plate was checked.

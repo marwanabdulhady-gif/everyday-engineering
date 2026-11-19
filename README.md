@@ -2,6 +2,16 @@
 
 **Seventy-four interactive 3D models in one static site — plus a Space Wing of thirteen spacecraft.** Thirty-six lectures about the engineered world you already live in — houses, water, power, networks, machines, roads and systems — plus a **Heritage Collection** of fourteen inventions from *1001 Inventions: Muslim Heritage in Our World*, a **Robotics Collection** of twenty-four lectures from TTC's *Robotics* course (Dr John Long), and the **Space Wing** (`space/`): the mission viewer and the Space Memory archive merged into a second document that ships beside this one. Every record has a written story, an explorable 3D model, sliders, a cinematic story mode and a quiz.
 
+**v6.10 makes the web, instead of drawing it.** Deep Time gains a seventh plate that is a **real
+simulation**: 55,480 particles on a 380 × 146 grid in a 240 Mpc box, each given a displacement from a
+seeded 32-mode field, moved in a straight line by one growth factor. **No gravity** — and yet voids
+empty, sheets form, filaments meet at nodes, because that is what the Zel'dovich approximation does. The
+plate reports growth, redshift, δ rms, peak overdensity and void fraction **computed from the same pass
+that paints it** (σ 0.75 and 21 % void at today; 1.02 and 36 % past the fold), and it prints the honesty
+where the physics ends: *past the first fold, the model has nothing more to say here.* A slider runs the
+growth and two buttons run it for you. Plus whole-page polish: rings **brighten under the pointer**, the
+tour **names what it is passing**, and the **3D models can now be turned with the arrow keys** — the last
+interaction on the page a keyboard could not reach.
 **v6.9 makes the corridor a shot.** The Deep Time corridor no longer slides down a tunnel — it
 **banks** into its own turn, its **lens opens with speed**, the dust field turns into **streaks that
 stream from the focus of expansion**, and every ring **flashes white as the camera flies through it**. A

@@ -1641,6 +1641,7 @@
         .mis-stage { position: relative; z-index: 1; width: 100%; height: calc(100vh - 64px); height: calc(100svh - 64px); margin: 0; border: 0; border-radius: 0; overflow: hidden; background: radial-gradient(60% 70% at 50% 40%, rgba(21, 74, 108, .55), rgba(4, 14, 30, .92)); box-shadow: 0 30px 80px rgba(0, 0, 0, .45), inset 0 0 60px rgba(37, 182, 255, .08) }
         #machine-host { position: absolute; inset: 0 }
         .machine-canvas { display: block; width: 100%; height: 100%; pointer-events: none }
+        .machine-canvas:focus-visible { outline: 1px solid var(--orange); outline-offset: -4px }
         .machine-fallback { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; color: var(--cy2) }
         /* v6.8 · the still that stands in when there is no WebGL */
         .machine-poster {
@@ -3543,6 +3544,24 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                     </figcaption>
                 </figure>
 
+                <figure class="atlas-plate is-wide">
+                    <div class="atlas-canvas atlas-canvas-web">
+                        <canvas data-time="web" tabindex="0" role="img" aria-label="A two-dimensional simulation of the growth of the cosmic web: 55,480 particles start on an even grid and each one moves in a straight line along the gradient of a seeded random field, scaled by a growth factor. Voids empty, sheets form, then filaments, then bright nodes where the filaments meet. The slider below runs the growth from almost uniform to past the first fold, where two streams cross and the approximation stops being valid."></canvas>
+                    </div>
+                    <div class="sp-controls tl-web-controls" role="group" aria-label="Run the simulation">
+                        <label for="timeline-growth">Growth</label>
+                        <input id="timeline-growth" type="range" min="2" max="160" value="100" step="1"
+                               aria-label="Growth factor of the displacement field, from almost uniform to past the first fold">
+                        <button type="button" data-web="play" aria-pressed="false">Run it</button>
+                        <button type="button" data-web="reset">Start of the run</button>
+                    </div>
+                    <figcaption>
+                        <p class="atlas-n">07 &middot; the web, simulated</p>
+                        <h2 class="atlas-h2">Fifty-five thousand particles, and no gravity at all</h2>
+                        <p class="atlas-text">This is not a photograph of the cosmic web or a still from someone else's render: it is a <b>two-dimensional Zel&rsquo;dovich approximation</b>, computed here. Particles begin on a nearly regular grid; a seeded random field gives each one a direction, and a single growth factor scales how far it has travelled along that line. Nothing pulls on anything. Yet voids empty, sheets form, the sheets break into filaments, and the filaments meet at nodes — which is why the approximation is still used to make the initial conditions of real cosmological simulations. It is exact <b>only until the first caustic</b>: push the growth past the fold and two streams cross, where real gravity takes over and this model has nothing more to say. The run is seeded, so it is the same web every visit: <b>55,480 particles on a 380 &times; 146 grid in a 240 Mpc box</b>, one cell 0.63 Mpc, with the growth factor's redshift shown beside it. The slider starts at today and runs back to a nearly uniform field; the buttons run it forward on their own.</p>
+                    </figcaption>
+                </figure>
+
                 <details class="tl-table-wrap">
                     <summary>The same fifteen stations as a table — for screens that cannot draw the corridor</summary>
                     <div data-time-table><noscript><p class="atlas-text">Open this page with JavaScript to load the table.</p></noscript></div>
@@ -4006,7 +4025,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
     <script type="module" src="js/globe.js"></script>
     <script type="module" src="js/planets-extra.js"></script>
     <script src="js/dual-craft.js"></script>
-    <script type="module" src="js/viewer.js?v=6.8"></script>
+    <script type="module" src="js/viewer.js?v=6.10"></script>
     <script>
         const c = document.getElementById('st'), x = c.getContext('2d'); let W, H, S = [], SH = [];
         function rs() { W = c.width = innerWidth; H = c.height = innerHeight; S = Array.from({ length: Math.min(260, W * H / 6000 | 0) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.5 + .3, p: Math.random() * 6.28, v: Math.random() * .03 + .01, d: Math.random() * .15 + .03 })) }
@@ -6091,7 +6110,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 <script src="js/sm-comic.js?v=6.0"></script>
 <script src="js/atlas.js?v=6.3"></script>
 <script src="js/falak.js?v=6.4"></script>
-<script src="js/timeline.js?v=6.9"></script>
+<script src="js/timeline.js?v=6.10"></script>
 <script>
         /* ============ MERGED ROUTER · Space Memory routes ============ */
         window.addEventListener('DOMContentLoaded', function () {
@@ -7868,6 +7887,13 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         .atlas-canvas-spacetime canvas { display: block; width: 100%; height: 430px; }
         @media (min-width: 700px) { .atlas-canvas-spacetime canvas { height: 480px; } }
         .atlas-canvas-axis canvas { display: block; width: 100%; height: 330px; }
+        .atlas-canvas-web canvas { display: block; width: 100%; height: 360px; background: #04070f; }
+        @media (min-width: 700px) { .atlas-canvas-web canvas { height: 430px; } }
+        .tl-web-controls { align-items: center; }
+        .tl-web-controls label { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .16em;
+            text-transform: uppercase; color: rgba(246,245,236,.5); }
+        .tl-web-controls input[type="range"] { flex: 1 1 200px; min-width: 140px; height: 24px;
+            margin: 0; background: transparent; accent-color: var(--orange); cursor: pointer; }
         .atlas-canvas-axis canvas:focus-visible { outline: 1px solid var(--orange); outline-offset: -2px; }
         @media (min-width: 700px) { .atlas-canvas-axis canvas { height: 360px; } }
         .tl-axis-controls { align-items: center; }

@@ -101,6 +101,35 @@ function posterCard(model, world) {
   return card;
 }
 
+/* v6.10 · the machine can be turned from the keyboard.
+ * Dragging was the only way to orbit a model, which left the one interaction
+ * on the page that a keyboard could not reach. OrbitControls has no key
+ * handling, so this turns the camera around the same target by hand: the
+ * offset is converted to spherical coordinates, moved, and put back. */
+function orbitBy(scene, dYaw, dPitch) {
+  try {
+    const controls = scene && scene.controls;
+    const camera = scene && scene.camera;
+    if (!controls || !camera || !controls.target) return;
+    const target = controls.target;
+    const off = camera.position.clone().sub(target);
+    const radius = off.length();
+    if (!(radius > 0.001)) return;
+    const theta = Math.atan2(off.x, off.z) + dYaw;
+    const phi = Math.max(0.22, Math.min(Math.PI - 0.22, Math.acos(Math.max(-1, Math.min(1, off.y / radius))) + dPitch));
+    camera.position.set(
+      target.x + radius * Math.sin(phi) * Math.sin(theta),
+      target.y + radius * Math.cos(phi),
+      target.z + radius * Math.sin(phi) * Math.cos(theta)
+    );
+    camera.lookAt(target);
+    controls.update();
+    if (controls.saveState) controls.saveState();
+  } catch (error) {
+    /* a camera that will not move is not a broken page */
+  }
+}
+
 function mount(model, world, onReady) {
   host = document.getElementById('machine-host');
   if (!host) return;
@@ -109,7 +138,10 @@ function mount(model, world, onReady) {
   const canvas = document.createElement('canvas');
   canvas.className = 'machine-canvas';
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'Interactive 3D model of the machine');
+  canvas.setAttribute('tabindex', '0');
+  canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown');
+  canvas.setAttribute('aria-label',
+    'Interactive 3D model of the machine. Press the arrow keys to turn it, or drag it with the pointer.');
   host.appendChild(canvas);
 
   const zone = document.getElementById('machine-zone');
@@ -123,6 +155,16 @@ function mount(model, world, onReady) {
       },
     });
     window.WingViewer.instance = scene;
+    canvas.addEventListener('keydown', (ev) => {
+      const step = 0.12;
+      let used = true;
+      if (ev.key === 'ArrowLeft') orbitBy(scene, -step, 0);
+      else if (ev.key === 'ArrowRight') orbitBy(scene, step, 0);
+      else if (ev.key === 'ArrowUp') orbitBy(scene, 0, -step * 0.7);
+      else if (ev.key === 'ArrowDown') orbitBy(scene, 0, step * 0.7);
+      else used = false;
+      if (used) ev.preventDefault();
+    });
     if (window.WingDual) window.WingDual.attach(scene, model);
     // The first frame is drawn inside the constructor, before this function
     // has the instance back, so the framing is applied on the next frame — and

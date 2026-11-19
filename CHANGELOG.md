@@ -6,6 +6,84 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v6.10 — 2026-11-17 — "the web, simulated"
+
+> **"Dig deeper and improve the 3d models and simulation more, improve the whole ui ux experience."**
+
+The page had diagrams of the cosmic web. It now runs one.
+
+### 1 · Plate 07 — a real simulation, not a picture of one
+
+- **The physics.** A two-dimensional **Zel'dovich approximation**: 55,480 particles laid on a
+  380 × 146 grid in a 240 Mpc box, each given a displacement from the gradient of a seeded sum of
+  32 plane waves, moved in a straight line by a single growth factor. No gravity, no forces, no
+  relaxation — one displacement field, one scale, and the web falls out of it because that is what
+  the approximation does.
+- **It is computed, not drawn.** `buildWeb()` runs the draw at mount: 32 modes with
+  `k = 2π / (12 + pow(rnd(), 1.15) · 90)` rad per cell (wavelengths 12–102 cells, so the field is
+  smooth on the grid rather than noise), amplitude `k^-0.8`, then one global scale set so the rms
+  displacement is **3.4 cells** at growth 1. The particle positions are the physics; the plate is a
+  scatter of *those*, additively blended, so brightness is where particles actually pile up.
+- **The numbers it reports are the numbers it computed.** Growth factor, redshift `1/g − 1`,
+  δ rms, peak overdensity, void fraction — all read off a 95 × 60 bilinear-splat density grid in the
+  same pass. Measured: **g 0.35 → σ 0.24, peak 2.2×, 1 % void; g 1.0 → σ 0.75, peak 11.9×, 21 %
+  void; g 1.4 → σ 1.02, peak 12.0×, 36 % void.**
+- **It admits where it stops.** Zel'dovich is exact only until the first caustic — the first place two
+  streams cross. Past growth 1 the plate says so in orange: *"past the first fold: the model has
+  nothing more to say here."* That is the honest edge of the approximation, labelled rather than
+  hidden.
+- **The run is the same run every visit:** seed `rand(424242)`, one draw, no time dependence.
+- **It is yours to run.** A growth slider (0.02–1.6) and two buttons: *Run it* sweeps the growth over
+  eleven seconds, *Start of the run* returns to a nearly uniform field. Reduced motion disables the
+  sweep. The plate defaults to **today** — a reader should meet the web, then discover that it was
+  never drawn.
+
+### 2 · Everything that made the first attempt wrong
+
+- **Modes in the wrong units.** `k` started as cycles-across-the-box, up to ~14 rad per cell: per-pixel
+  noise, and positions wrapped many times per box. Radians-per-cell with a floor of twelve cells is the
+  difference between a web and static.
+- **Averaging instead of summing.** The density downsample averaged its four children, quietly
+  quartering the mass — which produced a beautiful 98 % void fraction out of nothing. Statistics that
+  ignore mass conservation lie.
+- **A regular lattice shows its own grid.** Sampling at perfect integer positions made a moiré weave
+  that read as fabric. The seed positions are now jittered by up to ±0.46 of a cell.
+- **Two sweeps that proved nothing.** `simtune.mjs`, a standalone sweep of five parameter sets, printed
+  identical statistics for all five because it did not exercise the real code path. Deleted from the
+  reasoning, kept in the harness as a caution. `gradcheck.mjs` (units) was what actually settled the
+  scale.
+
+### 3 · UI, whole page
+
+- **The corridor highlights what is under the pointer** — hovered rings brighten and go cream, the
+  cursor becomes a pointer, so "click a ring" is discoverable before it is clicked.
+- **The tour names what it is passing.** While the shot runs, the plate prints *PASSING ·
+  RECOMBINATION* in the top left; the panel is a scroll away in cinema mode.
+- **The machine can be turned from the keyboard.** The model canvas takes focus, declares
+  `aria-keyshortcuts`, and arrow keys orbit the camera around the same target OrbitControls uses
+  (spherical offset, clamped at the poles). The one interaction on the page that a keyboard could not
+  reach now has a key for it, and a focus ring that says so.
+- **Plate order.** The accessible table sat between plates 06 and 07; the plates are now contiguous and
+  the table follows them.
+
+### 4 · Still not shipped
+
+The models themselves. `detail-viewer.js` is a minified three.js bundle and this harness has no WebGL,
+so improving their materials or lighting would be unverifiable by the only method this repository
+trusts. The .glb bounding-box reader stays deleted. What changed for the models this pass is the
+control layer above the canvas, where the change can be tested.
+
+### Verification
+
+**373 assertions** (up from 335), `timelinecheck` 30/30. New plate-07 assertions cover the seeded
+determinism (the same field twice), the particle count, mass conservation (every one of the 55,480
+particles lands in a cell), that all particles stay inside the box, that contrast, peak and void
+fraction all rise with growth, and the clamps on the slider. Renders in `docs/screenshots/v6.10/`:
+`web.png` at today, `web-g055.png`, `web-g1.png`, `web-g145.png` past the fold, `narrow-web.png` at
+380 px, and `cine-pass.png` with the passing caption.
+
+---
+
 ## v6.9 — 2026-11-19 — "the cinema"
 
 > **"Use the repos to push all of our 3d models and our ux experience to a whole unique super

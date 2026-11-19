@@ -286,7 +286,7 @@
     u: 0.0, sel: 'planck', yaw: 0.26, pitch: 0.14, playing: false, t0: 0,
     /* the cinematic layer: how fast the camera is travelling, how far it is
        banking into the turn, and which rings were flown through just now */
-    speed: 0, roll: 0, pulses: {}, yawBase: null, pitchBase: null
+    speed: 0, roll: 0, pulses: {}, yawBase: null, pitchBase: null, hover: null
   };
 
   /* ---------------------------------------------------------
@@ -495,11 +495,11 @@
     drawable.sort(function (a, b) { return b.centre.z - a.centre.z; });
 
     drawable.forEach(function (d) {
-      var s = d.s, isSel = state.sel === s.id;
+      var s = d.s, isSel = state.sel === s.id, isHover = state.hover === s.id;
       var near = Math.max(0, Math.min(1, 1.25 - d.centre.z / 9));
       /* hot rings also read brighter, not just warmer: the same ramp drives
          hue and weight, so the furnace is the brightest thing on the plate */
-      var a = isSel ? 0.95 : Math.min(0.94, (0.24 + near * 0.5) * (0.85 + 0.5 * heatU(s.tempK)));
+      var a = isSel ? 0.95 : Math.min(0.94, (0.24 + near * 0.5) * (0.85 + 0.5 * heatU(s.tempK)) * (isHover ? 1.7 : 1));
       a = a.toFixed(3);
       if (!d.pts) {
         dot(ctx, d.centre.x, d.centre.y, isSel ? 3.4 : 2, isSel ? W.orange : heatCSS(s.tempK, 0.8));
@@ -507,9 +507,9 @@
         return;
       }
       ctx.save();
-      ctx.strokeStyle = isSel ? 'rgba(233,107,66,' + a + ')' : heatCSS(s.tempK, a);
+      ctx.strokeStyle = isSel ? 'rgba(233,107,66,' + a + ')' : isHover ? 'rgba(246,245,236,' + a + ')' : heatCSS(s.tempK, a);
       ctx.globalAlpha = 1;
-      ctx.lineWidth = isSel ? 1.7 : 1;
+      ctx.lineWidth = isSel ? 1.7 : isHover ? 1.5 : 1;
       ctx.beginPath();
       d.pts.forEach(function (q, k) { k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); });
       ctx.stroke();
@@ -677,6 +677,15 @@
     ctx.closePath();
     ctx.fill();
     ctx.restore();
+
+    /* while the tour runs, the plate says what it is passing — the panel does
+       the same thing, but the panel is a scroll away in full screen */
+    if (state.playing) {
+      var passing = STATIONS[cur.n - 1];
+      label(ctx, 'PASSING · ' + passing.name.toUpperCase(), narrowC ? bx1 : 14, 44, {
+        color: 'rgba(233,107,66,.95)', size: 7.6, align: narrowC ? 'right' : 'left', track: 1.2
+      });
+    }
 
     label(ctx, narrowC ? 'drag to orbit' : 'drag to orbit · scroll to fly · click a ring', 14, h - 8,
       { color: 'rgba(246,245,236,.30)', size: 6.6, track: .5 });
@@ -1104,6 +1113,245 @@
     ctx.fillRect(left, y - hgt + 1, m + pad * 2, hgt + 4);
     ctx.restore();
     label(ctx, text, x, y, o);
+  }
+
+  /* ---------------------------------------------------------
+     07 · the web — a simulation you can turn
+     ---------------------------------------------------------
+     Not a picture of the cosmic web: a two-dimensional
+     Zel'dovich approximation of how it forms. Particles start
+     on a grid and move in straight lines along the gradient of
+     a Gaussian random field, scaled by the growth factor. Where
+     the field compresses, matter piles into sheets and then
+     filaments, and the voids between them empty out — the whole
+     morphology of the web, from one displacement field and no
+     gravity at all.
+
+     It is exact only until the first caustic: where two streams
+     cross, this model has nothing more to say and real gravity
+     would. Pushing growth past 1 shows that fold rather than
+     hiding it.
+     --------------------------------------------------------- */
+  /* the run is built lazily: ninety thousand particles times thirty-two modes
+     is a fifth of a second of arithmetic, and the plate is far down the page */
+  var WEB_SIM = null;
+  var WEB_PENDING = false;
+
+  function buildWeb() {
+    var rnd = rand(424242);
+    var NW = 380, NH = 146, N = NW * NH;
+    var qx = new Float32Array(N), qy = new Float32Array(N);
+    var dx = new Float32Array(N), dy = new Float32Array(N);
+    var modes = [], m, a, k;
+    for (m = 0; m < 32; m += 1) {
+      a = rnd() * 6.2832;
+      /* k in radians per cell: the wavelengths that make a web live between
+         about a tenth and a third of the box, and a mode has to be smooth on
+         the grid or the displacement is just noise */
+      k = 6.2832 / (12 + Math.pow(rnd(), 1.15) * 90);
+      modes.push({ kx: Math.cos(a) * k, ky: Math.sin(a) * k, ph: rnd() * 6.2832, amp: Math.pow(k, -0.8) });
+    }
+    var i = 0, y, x, s2 = 0;
+    for (y = 0; y < NH; y += 1) {
+      for (x = 0; x < NW; x += 1) {
+        qx[i] = x + (rnd() - 0.5) * 0.92; qy[i] = y + (rnd() - 0.5) * 0.92;
+        var ux = 0, uy = 0;
+        for (m = 0; m < modes.length; m += 1) {
+          var md = modes[m];
+          var si = Math.sin(md.kx * x + md.ky * y + md.ph) * md.amp;
+          ux -= si * md.kx;
+          uy -= si * md.ky;
+        }
+        dx[i] = ux; dy[i] = uy;
+        s2 += ux * ux + uy * uy;
+        i += 1;
+      }
+    }
+    var rms = Math.sqrt(s2 / N) || 1;
+    var scale = 3.4 / rms;               /* rms displacement at growth 1 */
+    for (i = 0; i < N; i += 1) { dx[i] *= scale; dy[i] *= scale; }
+    return { NW: NW, NH: NH, N: N, qx: qx, qy: qy, dx: dx, dy: dy, modes: modes.length };
+  }
+
+  var WEB = { growth: 1, playing: false, t0: 0, drawn: 0 };
+  var WEB_BOX_MPC = 240;
+
+  /* the colour of a cell, from underdense to the brightest node */
+  function webColour(u) {
+    var stops = [
+      [0.00, [6, 9, 20]],
+      [0.26, [18, 26, 48]],
+      [0.46, [40, 62, 104]],
+      [0.62, [72, 112, 168]],
+      [0.76, [143, 182, 232]],
+      [0.88, [232, 220, 192]],
+      [1.00, [255, 253, 246]]
+    ];
+    u = Math.max(0, Math.min(1, u));
+    for (var i = 0; i < stops.length - 1; i += 1) {
+      if (u <= stops[i + 1][0]) {
+        var a = stops[i], b = stops[i + 1];
+        var f = (u - a[0]) / ((b[0] - a[0]) || 1);
+        return [
+          Math.round(a[1][0] + (b[1][0] - a[1][0]) * f),
+          Math.round(a[1][1] + (b[1][1] - a[1][1]) * f),
+          Math.round(a[1][2] + (b[1][2] - a[1][2]) * f)
+        ];
+      }
+    }
+    return stops[stops.length - 1][1];
+  }
+
+  /* where the particles are, and how crowded — once per frame */
+  function webField(growth) {
+    var sim = WEB_SIM;
+    if (!sim) return null;
+    var N = sim.N, NW = sim.NW, NH = sim.NH;
+    var GW = 95, GH = 60;                    /* the smoothing length of the readout */
+    var grid = new Float32Array(GW * GH);
+    var px = new Float32Array(N), py = new Float32Array(N);
+    var i, x, y;
+    for (i = 0; i < N; i += 1) {
+      x = sim.qx[i] + growth * sim.dx[i];
+      y = sim.qy[i] + growth * sim.dy[i];
+      x -= NW * Math.floor(x / NW);
+      y -= NH * Math.floor(y / NH);
+      px[i] = x; py[i] = y;
+      var fx = x / NW * GW - 0.5, fy = y / NH * GH - 0.5;
+      var ix = Math.floor(fx), iy = Math.floor(fy);
+      var tx = fx - ix, ty = fy - iy;
+      var x0 = Math.min(GW - 1, Math.max(0, ix)), x1 = Math.min(GW - 1, Math.max(0, ix + 1));
+      var y0 = Math.min(GH - 1, Math.max(0, iy)), y1 = Math.min(GH - 1, Math.max(0, iy + 1));
+      grid[y0 * GW + x0] += (1 - tx) * (1 - ty);
+      grid[y0 * GW + x1] += tx * (1 - ty);
+      grid[y1 * GW + x0] += (1 - tx) * ty;
+      grid[y1 * GW + x1] += tx * ty;
+    }
+    var mean = N / (GW * GH), maxC = 0, sum2 = 0, voids = 0, cells = GW * GH, c;
+    for (c = 0; c < cells; c += 1) {
+      if (grid[c] > maxC) maxC = grid[c];
+      var d = grid[c] / mean - 1;
+      sum2 += d * d;
+      if (d < -0.5) voids += 1;
+    }
+    return {
+      px: px, py: py, counts: grid, cw: GW, ch: GH,
+      mean: mean, max: maxC, sigma: Math.sqrt(sum2 / cells), voidFrac: voids / cells
+    };
+  }
+
+  function plateWeb(cv) {
+    var box = fit(cv); if (!box) return;
+    var ctx = box.ctx, w = box.w, h = box.h;
+    var narrowW = w < 640;
+
+    label(ctx, 'THE WEB, SIMULATED', 12, 15, { color: W.creamDim, size: 8, track: 1.6 });
+    label(ctx, narrowW
+      ? 'two dimensions, one displacement field, no gravity'
+      : 'a two-dimensional Zel\u2019dovich approximation: one displacement field, no gravity, and the web falls out of it',
+      12, 28, { color: 'rgba(246,245,236,.40)', size: narrowW ? 6.6 : 7.2 });
+
+    var top = narrowW ? 40 : 42, bottom = h - 52;
+    var padX = narrowW ? 12 : 190;
+    var plotW = w - padX - 14;
+    var plotH = bottom - top;
+    var aspect = 380 / 146;
+    /* keep the box square-ish in cells: the figure must not stretch the physics */
+    if (plotW / plotH > aspect) plotW = plotH * aspect;
+    else plotH = plotW / aspect;
+    var x0 = 12, y0 = top + ((bottom - top) - plotH) / 2;
+
+    if (!WEB_SIM) {
+      label(ctx, 'COMPUTING THE RUN \u2014 55,480 PARTICLES, 32 MODES', x0 + 12, y0 + plotH / 2,
+        { color: 'rgba(246,245,236,.45)', size: 7.4, track: 1.2 });
+      return;
+    }
+    var field = webField(WEB.growth);
+    WEB.drawn += 1;
+    WEB.lastField = field;
+
+    /* the box */
+    ctx.save();
+    ctx.fillStyle = 'rgba(4,7,16,1)';
+    ctx.fillRect(x0, y0, plotW, plotH);
+    ctx.restore();
+
+    /* the particles themselves, additive: ninety thousand points at a tenth
+       of an alpha make their own density map, and the filaments come out of
+       the overlap rather than out of a colour stretch */
+    var N = WEB_SIM.N, i, cx, cy;
+    var cellPx = plotW / WEB_SIM.NW;
+    var dot = Math.max(0.9, Math.min(2.4, cellPx * 0.62));
+    var peak = Math.max(1.5, field.max / field.mean);
+    var logPeak = Math.log(1 + peak);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (i = 0; i < N; i += 1) {
+      cx = Math.min(field.cw - 1, Math.floor(field.px[i] / WEB_SIM.NW * field.cw));
+      cy = Math.min(field.ch - 1, Math.floor(field.py[i] / WEB_SIM.NH * field.ch));
+      var n = field.counts[cy * field.cw + cx] / field.mean;
+      var u = Math.max(0, Math.min(1, (Math.log(1 + n) / logPeak - 0.22) / 0.82));
+      var col = webColour(0.14 + u * 0.86);
+      ctx.fillStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (0.13 + u * 0.29).toFixed(3) + ')';
+      ctx.fillRect(x0 + field.px[i] / WEB_SIM.NW * plotW - dot / 2, y0 + plotH - field.py[i] / WEB_SIM.NH * plotH - dot / 2, dot, dot);
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(246,245,236,.16)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x0 + 0.5, y0 + 0.5, plotW - 1, plotH - 1);
+
+    /* the reading column */
+    var rx = x0 + plotW + 18;
+    if (!narrowW) {
+      var rows = [
+        ['GROWTH', WEB.growth.toFixed(2)],
+        ['REDSHIFT', WEB.growth > 1 ? 'past z = 0' : WEB.growth > 0.021 ? 'z \u2248 ' + (1 / WEB.growth - 1).toFixed(1) : 'z \u2248 40'],
+        ['\u03b4 RMS', field.sigma.toFixed(2)],
+        ['PEAK OVERDENSITY', (field.max / field.mean).toFixed(1) + '\u00d7'],
+        ['VOID FRACTION', (field.voidFrac * 100).toFixed(0) + ' %']
+      ];
+      label(ctx, 'THE RUN', rx, top + 6, { color: 'rgba(246,245,236,.55)', size: 7, track: 1.2 });
+      rows.forEach(function (r, k) {
+        var yy = top + 24 + k * 26;
+        label(ctx, r[0], rx, yy, { color: 'rgba(246,245,236,.34)', size: 6.3, track: .6 });
+        label(ctx, r[1], rx, yy + 10, { color: k === 0 ? W.orange : W.cream, size: k === 0 ? 11 : 9.5, track: .2 });
+      });
+      var noteY = top + 24 + rows.length * 26 + 8;
+      var cols = Math.max(18, Math.floor((w - rx - 14) / 3.9));
+      var words = '240 Mpc across: 55,480 particles on a 380 \u00d7 146 grid, one cell 0.63 Mpc. The displacement field is one seeded draw, so this is the same run every visit.'.split(' ');
+      var lines = [], line = '';
+      words.forEach(function (word) {
+        if ((line + ' ' + word).trim().length > cols) { lines.push(line.trim()); line = word; }
+        else line += ' ' + word;
+      });
+      if (line.trim()) lines.push(line.trim());
+      lines.forEach(function (ln, k) {
+        label(ctx, ln, rx, noteY + k * 10, { color: 'rgba(246,245,236,.30)', size: 6.2 });
+      });
+    }
+
+    /* the label of the growth axis, under the box */
+    if (narrowW) {
+      label(ctx, 'g ' + WEB.growth.toFixed(2) + ' \u00b7 \u03b4 ' + field.sigma.toFixed(2) + ' \u00b7 peak ' + (field.max / field.mean).toFixed(1) + '\u00d7 \u00b7 void ' + (field.voidFrac * 100).toFixed(0) + '%',
+        w - 12, 15, { color: 'rgba(246,245,236,.42)', size: 6.4, align: 'right' });
+    }
+    var by = y0 + plotH + 13;
+    label(ctx, narrowW ? 'ZEL\u2019DOVICH \u00b7 EXACT TO THE FIRST CAUSTIC' : 'ZEL\u2019DOVICH APPROXIMATION \u00b7 EXACT ONLY UNTIL THE FIRST CAUSTIC', x0, by,
+      { color: 'rgba(246,245,236,.30)', size: narrowW ? 6.0 : 6.2, track: .5 });
+    if (!narrowW) {
+      label(ctx, WEB.growth > 1 ? 'PAST THE FIRST FOLD: THE MODEL HAS NOTHING MORE TO SAY HERE' : 'the box is 240 Mpc across; the grid is 380 \u00d7 146',
+        x0 + plotW, by, { color: WEB.growth > 1 ? W.orange : 'rgba(246,245,236,.30)', size: 6.2, align: 'right' });
+    }
+
+    /* the colour key: a thin bar of the ramp */
+    var kx = x0, ky = h - 30, kw = narrowW ? w - 24 : 150;
+    for (i = 0; i <= kw; i += 1) {
+      var c = webColour(i / kw);
+      ctx.fillStyle = 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+      ctx.fillRect(kx + i, ky, 1.2, 3);
+    }
+    label(ctx, 'VOID', kx, ky + 10, { color: 'rgba(246,245,236,.40)', size: 6.0, track: .5 });
+    label(ctx, 'NODE', kx + kw, ky + 10, { color: 'rgba(246,245,236,.40)', size: 6.0, track: .5, align: 'right' });
   }
 
   /* ---------------------------------------------------------
@@ -1589,6 +1837,7 @@
     if (plates.calendar) plateCalendar(plates.calendar);
     if (plates.light) plateLight(plates.light);
     if (plates.axis) plateAxis(plates.axis);
+    if (plates.web) plateWeb(plates.web);
     if (plates.spacetime) plateSpacetime(plates.spacetime);
   }
 
@@ -1800,6 +2049,7 @@
     plates.calendar = document.querySelector('canvas[data-time="calendar"]');
     plates.light = document.querySelector('canvas[data-time="light"]');
     plates.axis = document.querySelector('canvas[data-time="axis"]');
+    plates.web = document.querySelector('canvas[data-time="web"]');
     plates.spacetime = document.querySelector('canvas[data-time="spacetime"]');
 
     var pinch = null, drag = null;
@@ -1816,6 +2066,19 @@
       state.pitch = Math.max(-0.5, Math.min(0.6, drag.pitch - dy * 0.003));
       drawAll();
     });
+    cv.addEventListener('pointermove', function (ev) {
+      if (drag) return;
+      var s = hitTest(ev, cv);
+      var id = s ? s.id : null;
+      if (id !== state.hover) {
+        state.hover = id;
+        cv.style.cursor = id ? 'pointer' : 'grab';
+        drawAll();
+      }
+    });
+    cv.addEventListener('pointerleave', function () {
+      if (state.hover) { state.hover = null; cv.style.cursor = ''; drawAll(); }
+    });
     cv.addEventListener('pointerup', function (ev) {
       if (drag && drag.moved < 6) {
         var s = hitTest(ev, cv);
@@ -1829,6 +2092,53 @@
       state.sel = null;
       scrub(state.u + (ev.deltaY > 0 ? 0.022 : -0.022));
     }, { passive: false });
+
+    /* plate 07 — the run: a growth slider, and a button that plays it */
+    var growthEl = document.querySelector('#timeline-growth');
+    var playBtn = document.querySelector('[data-web="play"]');
+
+    function webSync() {
+      if (growthEl) {
+        growthEl.value = String(Math.round(WEB.growth * 100));
+        growthEl.setAttribute('aria-valuetext', 'growth ' + WEB.growth.toFixed(2) + ', redshift about ' +
+          (WEB.growth > 0.02 ? Math.round(1 / WEB.growth - 1) : 40));
+      }
+      if (plates.web) plateWeb(plates.web);
+    }
+    if (growthEl) {
+      growthEl.addEventListener('input', function () {
+        WEB.playing = false;
+        if (playBtn) { playBtn.textContent = 'Run it'; playBtn.setAttribute('aria-pressed', 'false'); }
+        WEB.growth = Math.max(0.02, Math.min(1.6, Number(growthEl.value) / 100));
+        if (plates.web) plateWeb(plates.web);
+      });
+    }
+    function runWeb() {
+      if (!WEB.playing || REDUCED) return;
+      var t = ((performance.now() - WEB.t0) % 11000) / 11000;
+      WEB.growth = 0.04 + t * 1.5;
+      webSync();
+      requestAnimationFrame(runWeb);
+    }
+    document.querySelectorAll('[data-web]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.getAttribute('data-web') === 'play') {
+          WEB.playing = !WEB.playing;
+          b.textContent = WEB.playing ? 'Pause' : 'Run it';
+          b.setAttribute('aria-pressed', WEB.playing ? 'true' : 'false');
+          if (WEB.playing) {
+            WEB.t0 = performance.now() - ((WEB.growth - 0.04) / 1.5) * 11000;
+            runWeb();
+          }
+        } else {
+          WEB.playing = false;
+          if (playBtn) { playBtn.textContent = 'Run it'; playBtn.setAttribute('aria-pressed', 'false'); }
+          WEB.growth = 0.06;
+          webSync();
+        }
+      });
+    });
+    if (playBtn && !plates.web) playBtn.disabled = true;
 
     /* plate 06 — the axis itself: zoom about the cursor, drag to pan,
        drag the band to travel, click a dot to take the corridor there */
@@ -2004,6 +2314,7 @@
       if (typeof st.speed === 'number') state.speed = st.speed;
       if (typeof st.roll === 'number') state.roll = st.roll;
       if (st.pulses) state.pulses = st.pulses;
+      if (typeof st.playing === 'boolean') state.playing = st.playing;
     }
 
     paintPanel();
@@ -2041,6 +2352,18 @@
     });
     buildTable();
     window.__WING_TIMELINE_REDRAW__ = drawAll;
+
+    /* the web's run is built off the critical path, then the plate redraws */
+    if (!WEB_SIM && !WEB_PENDING) {
+      WEB_PENDING = true;
+      var build = function () {
+        WEB_SIM = buildWeb();
+        WEB_PENDING = false;
+        if (plates.web) plateWeb(plates.web);
+      };
+      if (window.requestIdleCallback) setTimeout(build, 180);
+      else setTimeout(build, 120);
+    }
   }
 
   window.WingTimeline = {
@@ -2056,6 +2379,17 @@
       step: function (px, gap) { return axisStep(axisSpan(), px, gap); },
       ticks: function (px, gap) { return axisTickDecades(axisStep(axisSpan(), px, gap)); },
       lanes: LANES, counts: axisCounts, gutter: axisGutter
+    },
+    web: {
+      build: function () { if (!WEB_SIM) WEB_SIM = buildWeb(); if (plates.web) plateWeb(plates.web); return !!WEB_SIM; },
+      growth: function () { return WEB.growth; },
+      setGrowth: function (g) { WEB.growth = Math.max(0.02, Math.min(1.6, g)); if (plates.web) plateWeb(plates.web); return WEB.growth; },
+      stats: function () {
+        var f = webField(WEB.growth);
+        return { particles: WEB_SIM.N, modes: WEB_SIM.modes, sigma: f.sigma, voidFrac: f.voidFrac, peak: f.max / f.mean, boxMpc: WEB_BOX_MPC };
+      },
+      field: function () { return webField(WEB.growth); },
+      sim: function () { return WEB_SIM; }
     },
     fly: function () { return fly ? { from: fly.from, to: fly.to, u: fly.u } : null; },
     ease: easeInOut,
