@@ -224,3 +224,40 @@ the grading became an enum with a legend, replacing the free-text `known` field 
 - the **light-horizon sphere** in the corridor: physically real, visually inert after the first stars
   (the horizon is 99.9 % of its present size by the time oxygen appears). Recorded in
   `docs/audits/AUDIT-v6.6-timeline.md` §7 rather than drawn as decoration.
+
+---
+
+## 8 · v6.7 — the light cone (third search)
+
+### What the search added
+
+The gap in v6.6 was the one figure every cosmology course uses and this page did not have: the
+**spacetime diagram**. Four references converged on it:
+
+- the **Cosmic Light Cone** demo (plain canvas) for the three coordinate systems and the horizon set;
+- **Davis & Lineweaver 2004** for the canonical composition and the teardrop;
+- `maveric-007/cosmos-explorer` for the sentence that makes it checkable — *the radius is comoving
+  distance, not a linear time fraction*;
+- `dforero0896/cosmic_web_explorer` as the example of an honest *simulated* layer (which this page
+  still does not have, and now says so in the legend).
+
+### The decision that shaped the plate
+
+One canvas with a **mode switch**, not three cramped panels side by side. Three panels at 340 px each
+would have made the conformal 45° line unreadable *and* untrue in pixels; a switch keeps one diagram at
+full width, and the reader's own button-press is the explanation of what a coordinate system is.
+
+The conformal panel is **square by construction**. That is not styling: with different pixel scales on
+the two axes, "light travels at 45°" is a sentence the layout has already contradicted.
+
+### Grammar note
+
+The page now teaches the same fifteen stations four ways — a corridor you fly, a ruler that admits its
+own compression, a calendar you can count, a distance bar, and a causal diagram — plus a table. The
+rule from §1 of this plan still holds: no single ruler, and every compression labelled.
+
+### Still deferred
+
+- coordinate morphing (animation);
+- the event horizon in the corridor;
+- a cosmic-web layer (needs WebGL or shipped simulation data).

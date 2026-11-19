@@ -3491,6 +3491,27 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                     </figcaption>
                 </figure>
 
+                <figure class="atlas-plate is-wide">
+                    <div class="atlas-canvas atlas-canvas-spacetime">
+                        <canvas data-time="spacetime" role="img" aria-label="A spacetime diagram of the universe in three coordinate systems, switched below. Our worldline is the orange vertical line at the left edge; our past light cone is the pale curve that carries every galaxy we can see; the particle horizon is how far light has come since the Big Bang; the event horizon bounds the light that can still reach us; the Hubble sphere marks where expansion carries things away at the speed of light. In proper distance galaxies move and the light cone is a teardrop; in comoving distance they stand still; in conformal time light travels at forty-five degrees and every horizon becomes a straight line."></canvas>
+                    </div>
+                    <div class="sp-controls" role="group" aria-label="Coordinate system">
+                        <button type="button" data-spacetime="proper" class="is-on" aria-pressed="true">Proper distance</button>
+                        <button type="button" data-spacetime="comoving" aria-pressed="false">Comoving</button>
+                        <button type="button" data-spacetime="conformal" aria-pressed="false">Conformal time</button>
+                    </div>
+                    <figcaption>
+                        <p class="atlas-n">05 · spacetime, three ways</p>
+                        <h2 class="atlas-h2">The same universe, three coordinate systems, one light cone</h2>
+                        <p class="atlas-text">This is the figure cosmologists actually use, computed here from two integrals over the scale factor — cosmic time and conformal time — so every curve follows from Planck 2018's numbers rather than being drawn by eye. <b>In proper distance</b> the light cone is a <i>teardrop</i>: early on, expansion carried light away from us faster than it could make headway, and the most distant galaxies we see now were once receding. <b>In comoving coordinates</b> the galaxies stand still and only the light moves. <b>In conformal time</b> light travels at exactly 45°, every horizon straightens into a line, and the whole causal structure of the universe — what could ever have influenced what — becomes a triangle. Press the three buttons: nothing on the diagram moves through space; only the coordinate system does.</p>
+                    </figcaption>
+                </figure>
+
+                <details class="tl-table-wrap">
+                    <summary>The same fifteen stations as a table — for screens that cannot draw the corridor</summary>
+                    <div data-time-table><noscript><p class="atlas-text">Open this page with JavaScript to load the table.</p></noscript></div>
+                </details>
+
                 <section class="falak-panel" aria-labelledby="tl-sources-title">
                     <div class="falak-panel-head">
                         <h2 class="atlas-h2" id="tl-sources-title">What this page was built from</h2>
@@ -6034,7 +6055,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 <script src="js/sm-comic.js?v=6.0"></script>
 <script src="js/atlas.js?v=6.3"></script>
 <script src="js/falak.js?v=6.4"></script>
-<script src="js/timeline.js?v=6.6"></script>
+<script src="js/timeline.js?v=6.7"></script>
 <script>
         /* ============ MERGED ROUTER · Space Memory routes ============ */
         window.addEventListener('DOMContentLoaded', function () {
@@ -7808,6 +7829,28 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         .timeline-canvas canvas:active { cursor: grabbing; }
         .atlas-canvas-light canvas { display: block; width: 100%; height: 400px; }
         @media (min-width: 700px) { .atlas-canvas-light canvas { height: 430px; } }
+        .atlas-canvas-spacetime canvas { display: block; width: 100%; height: 430px; }
+        @media (min-width: 700px) { .atlas-canvas-spacetime canvas { height: 480px; } }
+        .sp-controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px 0; }
+        .sp-controls button { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em;
+            text-transform: uppercase; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+            color: var(--cream-dim); background: transparent; border: 1px solid var(--site-line); }
+        .sp-controls button:hover { color: var(--cream); border-color: var(--site-line-hi); }
+        .sp-controls button.is-on { color: #05070f; background: var(--cream); border-color: var(--cream); }
+        .tl-table-wrap { margin: 34px 0 40px; border: 1px solid var(--site-line); border-radius: var(--w-card-radius);
+            background: var(--site-surface); padding: 16px 20px; }
+        .tl-table-wrap summary { cursor: pointer; font-family: var(--font-body); font-size: 13px; color: var(--cream); }
+        .tl-table-wrap summary::marker { color: var(--orange); }
+        .tl-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-family: var(--font-body); font-size: 12px; }
+        .tl-table caption { text-align: left; font-size: 11.5px; color: var(--cream-dim); padding-bottom: 10px; }
+        .tl-table th { text-align: left; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .12em;
+            text-transform: uppercase; color: var(--cream-dim); font-weight: 500; padding: 6px 10px 6px 0;
+            border-bottom: 1px solid var(--site-line); }
+        .tl-table td { padding: 7px 10px 7px 0; border-bottom: 1px solid rgba(246,245,236,.07); color: var(--cream-dim); vertical-align: top; }
+        .tl-table td:first-child { color: var(--orange); font-family: var(--font-mono); font-size: 10px; }
+        .tl-table td.name { color: var(--cream); }
+        .tl-table .ar { color: var(--cream-dim); }
+        .tl-table td.known { white-space: nowrap; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; }
         .tl-legend { margin: 22px 0 34px; padding: 18px 20px; border: 1px solid var(--site-line);
             border-radius: var(--w-card-radius); background: var(--site-surface); }
         .tl-legend-head { font-size: 12.5px; line-height: 1.6; color: var(--cream-dim); margin: 0 0 14px;

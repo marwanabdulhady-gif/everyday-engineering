@@ -2,7 +2,14 @@
 
 **Seventy-four interactive 3D models in one static site — plus a Space Wing of thirteen spacecraft.** Thirty-six lectures about the engineered world you already live in — houses, water, power, networks, machines, roads and systems — plus a **Heritage Collection** of fourteen inventions from *1001 Inventions: Muslim Heritage in Our World*, a **Robotics Collection** of twenty-four lectures from TTC's *Robotics* course (Dr John Long), and the **Space Wing** (`space/`): the mission viewer and the Space Memory archive merged into a second document that ships beside this one. Every record has a written story, an explorable 3D model, sliders, a cinematic story mode and a quiz.
 
-**v6.6 digs into the Deep Time page.** The corridor's colour is now a **measured quantity**: every one
+**v6.7 adds the light cone.** Deep Time gains the figure cosmology actually uses: a spacetime diagram
+that switches between **proper distance** (where the light cone is a teardrop — the widest it ever gets
+is 5.85 billion light-years), **comoving distance** (galaxies stand still as four vertical lines) and
+**conformal time** (the panel is square, so light really is at 45° and every horizon straightens into a
+line). Everything is integrated from Planck 2018's parameters — 13.79 Gyr, a 46.1 Gly particle horizon,
+a 16.7 Gly event horizon, a 14.5 Gly Hubble sphere — and the same fifteen stations are also printed as
+a six-column table for screens that cannot draw a canvas. All five plates now have layouts checked at
+380 px, which found three real defects. **v6.6 digs into the Deep Time page.** The corridor's colour is now a **measured quantity**: every one
 of the fifteen stations carries a temperature in kelvin (10³² K → 2.7255 K) and every ring is tinted
 from it — white at the furnace, ember red at recombination, cold blue for everything since — with the
 key printed on the plate and a continuous age readout where the date used to snap. The evidence
@@ -68,7 +75,7 @@ mission viewer and the Space Memory archive, merged:
 | `#comic` | Marv's comic — flip-book reader, 15 pages |
 | `#atlas` | **Sky Atlas** — fifteen drawn plates, and the 28 chapters behind them (v6.3, v6.4) |
 | `#falak` | **الفلك الشرعي** — eight plates, prayer times and qibla computed in the browser (v6.4) |
-| `#timeline` | **Deep Time** — a 3D timeline of the universe, 15 stations, four plates (v6.6) |
+| `#timeline` | **Deep Time** — a 3D timeline of the universe, 15 stations, five plates (v6.7) |
 | `#mission`, `#devices/<id>` | 3D mission dossier (9 vehicles) |
 
 It stays a separate document for a reason: it carries its own engine, its own router, its own

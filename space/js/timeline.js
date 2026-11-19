@@ -489,7 +489,8 @@
     /* labels live in a gutter at the right, in one manifest with a date
        column, each on a leader line — floating them over the rings reads as
        noise at this density */
-    var cands = drawable.filter(function (d) { return d.centre.z < 27; });
+    var narrowC = w < 640;
+    var cands = narrowC ? [] : drawable.filter(function (d) { return d.centre.z < 27; });
     cands.sort(function (a, b) { return a.centre.y - b.centre.y; });
     var gx = w - 16, minY = 76, maxY = h - 84;
     var gap = cands.length > 11 ? 21 : 26;
@@ -521,13 +522,13 @@
 
     /* HUD — top left, top right, bottom segment bar */
     label(ctx, 'DEEP TIME', 14, 16, { color: W.creamDim, size: 8, track: 2.4 });
-    label(ctx, '15 stations · log time, three segments', 14, 29,
+    label(ctx, narrowC ? '15 stations · three segments' : '15 stations · log time, three segments', 14, 29,
       { color: 'rgba(246,245,236,.42)', size: 7.4, track: .7 });
 
     var cur = nearestStation(state.u);
     var live = timeAt(state.u);
-    label(ctx, ageText(live) + ' AFTER THE BIG BANG', w - 14, 18,
-      { color: W.orange, size: 10.5, align: 'right', track: .4 });
+    label(ctx, narrowC ? ageText(live) : ageText(live) + ' AFTER THE BIG BANG', w - 14, 18,
+      { color: W.orange, size: narrowC ? 9 : 10.5, align: 'right', track: .4 });
     label(ctx, String(cur.n).padStart(2, '0') + ' / 15 · ' + cur.name.toUpperCase(), w - 14, 31,
       { color: 'rgba(246,245,236,.55)', size: 7.4, align: 'right', track: .9 });
     /* colour is the temperature, and that is worth saying once */
@@ -556,12 +557,17 @@
       hairline(ctx, x0 + 2, by, x0 + 2, by + 3, 'rgba(246,245,236,.22)');
       hairline(ctx, x1 - 2, by, x1 - 2, by + 3, 'rgba(246,245,236,.22)');
       var live = state.u >= sg.from && state.u <= sg.to;
-      label(ctx, sg.name.toUpperCase(), (x0 + x1) / 2, by + 12,
-        { color: live ? W.cream : 'rgba(246,245,236,.34)', size: 6.8, align: 'center', track: .8 });
-      label(ctx, sg.span, (x0 + x1) / 2, by + 21,
-        { color: live ? 'rgba(246,245,236,.55)' : 'rgba(246,245,236,.26)', size: 6.4, align: 'center' });
+      if (!narrowC) {
+        label(ctx, sg.name.toUpperCase(), (x0 + x1) / 2, by + 12,
+          { color: live ? W.cream : 'rgba(246,245,236,.34)', size: 6.8, align: 'center', track: .8 });
+        label(ctx, sg.span, (x0 + x1) / 2, by + 21,
+          { color: live ? 'rgba(246,245,236,.55)' : 'rgba(246,245,236,.26)', size: 6.4, align: 'center' });
+      } else if (live) {
+        label(ctx, sg.name.toUpperCase() + ' · ' + sg.span, w / 2, by + 14,
+          { color: W.cream, size: 6.6, align: 'center', track: .6 });
+      }
     });
-    label(ctx, 'drag to orbit · scroll to fly · click a ring', 14, h - 8,
+    label(ctx, narrowC ? 'drag to orbit' : 'drag to orbit · scroll to fly · click a ring', 14, h - 8,
       { color: 'rgba(246,245,236,.30)', size: 6.6, track: .5 });
   }
 
@@ -852,57 +858,62 @@
     var box = fit(cv); if (!box) return;
     var ctx = box.ctx, w = box.w, h = box.h;
 
-    label(ctx, 'HOW FAR IS THAT LIGHT NOW', 12, 15, { color: W.creamDim, size: 8, track: 1.6 });
-    label(ctx, 'one integration, four emitters. each bar runs from where the light set out to where its source is today — the light did not travel its length.',
-      12, 28, { color: 'rgba(246,245,236,.40)', size: 7.2 });
+    var narrowL = w < 760;
+    label(ctx, 'HOW FAR IS THAT LIGHT NOW', 12, 15, { color: W.creamDim, size: narrowL ? 7.4 : 8, track: 1.6 });
+    label(ctx, narrowL ? 'each bar runs from where the light set out to where its source is now.'
+      : 'one integration, four emitters. each bar runs from where the light set out to where its source is today — the light did not travel its length.',
+      12, 28, { color: 'rgba(246,245,236,.40)', size: narrowL ? 6.4 : 7.2 });
 
-    var x0 = Math.min(180, w * 0.24);
-    var xCol = w - 176;                 /* the numbers sit in their own column */
-    var x1 = xCol - 26;
+    var x0 = narrowL ? 12 : Math.min(180, w * 0.24);
+    var xCol = w - (narrowL ? 96 : 176);  /* the numbers sit in their own column */
+    var x1 = xCol - (narrowL ? 10 : 26);
     var maxGly = 48;
     var X = function (g) { return x0 + (x1 - x0) * (g / maxGly); };
 
     var rows = LIGHT_ROWS.length;
-    var rowH = Math.min(62, (h - 128) / rows);
-    var yTop = 52;
+    var rowH = narrowL ? Math.min(64, (h - 96) / rows) : Math.min(62, (h - 128) / rows);
+    var yTop = narrowL ? 46 : 52;
     var axisY = yTop + rowH * rows + 4;
 
     LIGHT_ROWS.forEach(function (r, i) {
-      var y = yTop + rowH * i + rowH * 0.44;
+      var y = yTop + rowH * i + rowH * (narrowL ? 0.30 : 0.44);
       var isLocal = !!r.local;
-      label(ctx, '0' + (i + 1) + ' · ' + r.name, 12, y - 9, { color: 'rgba(246,245,236,.82)', size: 7.8 });
+      label(ctx, '0' + (i + 1) + ' · ' + r.name, 12, y - (narrowL ? 12 : 9),
+        { color: 'rgba(246,245,236,.82)', size: narrowL ? 6.9 : 7.8 });
       label(ctx, isLocal ? '2.54 Mly · the exception' :
         'z = ' + (r.z >= 100 ? '1,100' : r.z) + ' · light left ' +
         (r.travel < 1 ? Math.round(r.travel * 1000) + ' Myr' : r.travel.toFixed(2) + ' Gyr') + ' ago',
-        12, y + 3, { color: 'rgba(246,245,236,.36)', size: 6.6 });
-      label(ctx, r.note, 12, y + 14, { color: 'rgba(246,245,236,.26)', size: 6.3 });
+        12, y + (narrowL ? -2 : 3), { color: 'rgba(246,245,236,.36)', size: 6.6 });
+      if (!narrowL) label(ctx, r.note, 12, y + 14, { color: 'rgba(246,245,236,.26)', size: 6.3 });
 
       /* the bar: from where the light set out to where the source is now */
       var a = X(r.then), b = X(r.now);
       var col = isLocal ? 'rgba(233,107,66,.9)' : 'rgba(246,245,236,.42)';
-      hairline(ctx, a, y - 4, b, y - 4, col, 1.2);
+      var by2 = narrowL ? y + 12 : y - 4;
+      hairline(ctx, a, by2, b, by2, col, 1.2);
       /* a leader from the bar's end to the number, so the eye is never asked
          to guess which row a distant label belongs to */
       ctx.save();
       ctx.setLineDash([1, 3]);
-      hairline(ctx, b + 7, y - 4, xCol - 8, y - 4, 'rgba(246,245,236,.16)');
+      if (!narrowL) hairline(ctx, b + 7, by2, xCol - 8, by2, 'rgba(246,245,236,.16)');
       ctx.restore();
-      hairline(ctx, a, y - 9, a, y + 1, isLocal ? W.orange : 'rgba(246,245,236,.66)');
+      hairline(ctx, a, by2 - 5, a, by2 + 5, isLocal ? W.orange : 'rgba(246,245,236,.66)');
       ctx.save();
       ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.moveTo(b, y - 7.6); ctx.lineTo(b + 5.4, y - 4); ctx.lineTo(b, y - 0.4);
+      ctx.moveTo(b, by2 - 3.6); ctx.lineTo(b + 5.4, by2); ctx.lineTo(b, by2 + 3.6);
       ctx.closePath(); ctx.fill();
       ctx.restore();
-      dot(ctx, a, y - 4, 1.8, isLocal ? W.orange : 'rgba(246,245,236,.75)');
+      dot(ctx, a, by2, 1.8, isLocal ? W.orange : 'rgba(246,245,236,.75)');
 
-      label(ctx, glyFmt(r.now), w - 12, y - 9, {
-        color: isLocal ? W.orange : W.cream, size: 9.4, align: 'right'
+      label(ctx, glyFmt(r.now), w - 12, narrowL ? y - 6 : y - 9, {
+        color: isLocal ? W.orange : W.cream, size: narrowL ? 8.4 : 9.4, align: 'right'
       });
-      label(ctx, isLocal ? 'approaching at 110 km/s — gravity, not expansion' :
-        'receding now at ' + (r.rec >= 1 ? r.rec.toFixed(1) + ' × c' : r.rec.toFixed(2) + ' c'),
-        w - 12, y + 2, { color: 'rgba(246,245,236,.48)', size: 6.8, align: 'right' });
-      label(ctx, 'set out from ' + glyFmt(r.then), w - 12, y + 13,
+      label(ctx, isLocal ? (narrowL ? 'coming at us' : 'approaching at 110 km/s — gravity, not expansion') :
+        (narrowL ? 'receding at ' + (r.rec >= 1 ? r.rec.toFixed(1) + ' c' : r.rec.toFixed(2) + ' c')
+          : 'receding now at ' + (r.rec >= 1 ? r.rec.toFixed(1) + ' × c' : r.rec.toFixed(2) + ' c')),
+        w - 12, y + (narrowL ? 4 : 2), { color: 'rgba(246,245,236,.48)', size: narrowL ? 6.2 : 6.8, align: 'right' });
+      if (!narrowL) label(ctx, 'set out from ' + glyFmt(r.then), w - 12, y + 13,
         { color: 'rgba(246,245,236,.32)', size: 6.5, align: 'right' });
     });
 
@@ -914,12 +925,270 @@
       label(ctx, g === 0 ? '0' : g + ' Gly', xg, axisY + 14,
         { color: 'rgba(246,245,236,.34)', size: 6.4, align: g === 0 ? 'left' : 'center' });
     }
-    label(ctx, 'PRESENT-DAY (COMOVING) DISTANCE FROM US', x0, axisY + 30,
-      { color: 'rgba(246,245,236,.28)', size: 6.2, track: .8 });
-    label(ctx, 'the CMB set out 41 Mly away, has been travelling 13.79 Gyr, and is now 45.2 Gly away — expansion did the rest',
-      w - 12, axisY + 30, { color: 'rgba(233,107,66,.78)', size: 6.4, align: 'right' });
-    label(ctx, 'H₀ 67.4 km/s/Mpc · Ωm 0.315 · ΩΛ 0.685 · ΛCDM, integrated here, not copied',
+    label(ctx, narrowL ? 'PRESENT-DAY DISTANCE · GLY' : 'PRESENT-DAY (COMOVING) DISTANCE FROM US',
+      x0, axisY + 28, { color: 'rgba(246,245,236,.28)', size: 6.2, track: .8 });
+    if (!narrowL) label(ctx, 'the CMB set out 41 Mly away, has been travelling 13.79 Gyr, and is now 45.2 Gly away — expansion did the rest',
+      w - 12, axisY + 28, { color: 'rgba(233,107,66,.78)', size: 6.4, align: 'right' });
+    label(ctx, narrowL ? 'H₀ 67.4 · Ωm .315 · ΩΛ .685 · integrated here'
+      : 'H₀ 67.4 km/s/Mpc · Ωm 0.315 · ΩΛ 0.685 · ΛCDM, integrated here, not copied',
       w - 12, h - 8, { color: 'rgba(246,245,236,.24)', size: 6, align: 'right' });
+  }
+
+  /* ---------------------------------------------------------
+     05 · spacetime, three ways — the Davis & Lineweaver figure,
+     computed here. The whole diagram follows from two integrals
+     over the scale factor:
+        t(a)   = (1/H0) ∫ dln a / E(a)                  [Gyr]
+        η(a)   = (c/H0) ∫ dln a / (a E(a))              [Gly]
+     and everything else is a rearrangement of them.
+     --------------------------------------------------------- */
+  var ETA_MAX = 0, AGE_NOW = 0, HORIZON_NOW = 0, C_H0_GLY = 14.5051, HUBBLE_GYR2 = 14.5077;
+  var COSMO = (function () {
+    function E(a) { return Math.sqrt(OM * Math.pow(a, -3) + OL + OR * Math.pow(a, -4)); }
+    var rows = [], t = 0, eta = 0;
+    var x0 = Math.log(1e-8), x1 = 0, N = 3000, prev = x0;
+    rows.push({ x: x0, a: Math.exp(x0), t: 0, eta: 0 });
+    for (var i = 1; i <= N; i++) {
+      var x = x0 + (x1 - x0) * i / N;
+      var xm = (x + prev) / 2, am = Math.exp(xm), dx = x - prev;
+      t += HUBBLE_GYR2 * (dx / E(am));
+      eta += C_H0_GLY * (dx / (am * E(am)));
+      rows.push({ x: x, a: Math.exp(x), t: t, eta: eta });
+      prev = x;
+    }
+    AGE_NOW = t; HORIZON_NOW = eta;
+    /* η at t = ∞: the event horizon is the difference */
+    var e2 = eta, p2 = 0, N2 = 4000, A2 = Math.log(1e5);
+    for (var j = 1; j <= N2; j++) {
+      var x2 = p2 + (A2 - p2) * j / N2, xm2 = (x2 + p2) / 2, am2 = Math.exp(xm2);
+      e2 += C_H0_GLY * ((x2 - p2) / (am2 * E(am2)));
+      p2 = x2;
+    }
+    ETA_MAX = e2;
+    rows.forEach(function (r) {
+      r.chi = HORIZON_NOW - r.eta;     /* comoving distance, seen now */
+      r.horizon = r.eta;               /* particle horizon, comoving */
+      r.event = ETA_MAX - r.eta;       /* comoving event horizon */
+      r.hub = C_H0_GLY / E(r.a);       /* proper Hubble radius */
+      r.hubCom = r.hub / r.a;
+    });
+    return { rows: rows, now: rows[rows.length - 1] };
+  })();
+
+  var SPACETIME = { mode: 'proper' };
+  var SP_MODES = [
+    { id: 'proper', name: 'Proper distance' },
+    { id: 'comoving', name: 'Comoving' },
+    { id: 'conformal', name: 'Conformal' }
+  ];
+
+  function chip(ctx, text, x, y, opts) {
+    var o = opts || {};
+    ctx.save();
+    ctx.font = (o.size || 7) + 'px ' + (W.mono || 'monospace');
+    var m = ctx.measureText(text).width;
+    var pad = 3, hgt = (o.size || 7);
+    var left = o.align === 'right' ? x - m - pad : x - pad;
+    ctx.fillStyle = 'rgba(5,7,15,.86)';
+    ctx.fillRect(left, y - hgt + 1, m + pad * 2, hgt + 4);
+    ctx.restore();
+    label(ctx, text, x, y, o);
+  }
+
+  function plateSpacetime(cv) {
+    var box = fit(cv); if (!box) return;
+    var ctx = box.ctx, w = box.w, h = box.h;
+    var mode = SPACETIME.mode;
+    var conformal = mode === 'conformal';
+
+    var narrow = w < 760;
+    var x0 = narrow ? 44 : 62, yt = narrow ? 66 : 58, yb = h - 44;
+    /* the conformal panel is square on purpose: 1 Gly across must be the same
+       number of pixels as 1 Gly up, or "light travels at 45°" is a lie told by
+       the aspect ratio */
+    var plotW = narrow ? (conformal ? Math.min(w - 60, yb - yt) : w - 56)
+      : (conformal ? Math.min(w - 300, yb - yt) : w - 262);
+    var x1 = x0 + plotW;
+    var XMAX = 48, YMAX = conformal ? 48 : 13.79;
+    var X = function (g) { return x0 + plotW * (Math.min(XMAX, Math.max(0, g)) / XMAX); };
+    var Y = function (v) { return yb - (yb - yt) * (Math.min(YMAX, Math.max(0, v)) / YMAX); };
+
+    label(ctx, 'SPACETIME, THREE WAYS', 12, 15, { color: W.creamDim, size: narrow ? 7.4 : 8, track: 1.6 });
+    var sub = narrow
+      ? (mode === 'proper' ? 'proper distance across, time up: the cone is a teardrop'
+        : mode === 'comoving' ? 'comoving distance across, time up: galaxies stand still'
+          : 'one Gly each way, so light runs at 45°')
+      : (conformal
+        ? 'conformal time up, comoving distance across — and one Gly across is the same length as one Gly up, so light really does run at 45°.'
+        : (mode === 'proper'
+          ? 'proper distance across, cosmic time up: galaxies move, and the light cone is a teardrop — expansion once carried light away faster than it could approach.'
+          : 'comoving distance across, cosmic time up: the galaxies stand still (those four vertical lines) and all the motion is in the light.'));
+    label(ctx, sub, 12, narrow ? 28 : 28, { color: 'rgba(246,245,236,.40)', size: narrow ? 6.4 : 7.2 });
+
+    /* frame */
+    ctx.save();
+    ctx.strokeStyle = 'rgba(246,245,236,.22)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x0, yt, plotW, yb - yt);
+    ctx.restore();
+    var g;
+    for (g = 0; g <= 40; g += 10) {
+      var gx = X(g);
+      hairline(ctx, gx, yb, gx, yb - 4, 'rgba(246,245,236,.22)');
+      label(ctx, String(g), gx, yb + 14, { color: 'rgba(246,245,236,.36)', size: 6.4, align: g === 0 ? 'left' : 'center' });
+      if (conformal) label(ctx, String(g), x0 - 8, Y(g) + 2.2, { color: 'rgba(246,245,236,.36)', size: 6.4, align: 'right' });
+    }
+    if (!conformal) {
+      for (g = 0; g <= 12; g += 4) {
+        label(ctx, String(g), x0 - 8, Y(g) + 2.2, { color: 'rgba(246,245,236,.36)', size: 6.4, align: 'right' });
+      }
+    }
+    label(ctx, 'COMOVING DISTANCE FROM US · GLY', x0, yb + 30, { color: 'rgba(246,245,236,.28)', size: 6.2, track: .8 });
+    label(ctx, conformal ? 'CONFORMAL TIME · GLY' : 'COSMIC TIME · GYR', 12, yt - 12,
+      { color: 'rgba(246,245,236,.28)', size: 6.2, track: .8 });
+
+    function xOf(r, kind) {
+      var v = kind === 'cone' ? r.chi : kind === 'horizon' ? r.horizon
+        : kind === 'event' ? r.event : r.hubCom;
+      return X(mode === 'proper' ? v * r.a : v);
+    }
+    function yOf(r) { return Y(conformal ? r.eta : r.t); }
+
+    function curve(kind, color, width, dash) {
+      var pts = [];
+      COSMO.rows.forEach(function (r, i) {
+        if (i % 3) return;
+        pts.push([xOf(r, kind), yOf(r)]);
+      });
+      ctx.save();
+      if (dash) ctx.setLineDash(dash);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      var started = false;
+      pts.forEach(function (q) {
+        var inside = q[0] >= x0 - 1 && q[0] <= x1 + 1;
+        if (!inside) { started = false; return; }
+        if (!started) { ctx.moveTo(q[0], q[1]); started = true; } else ctx.lineTo(q[0], q[1]);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* comoving galaxies: fixed χ, so vertical in comoving and conformal,
+       and a·χ (a fan) in proper distance */
+    [8, 20, 34, 46].forEach(function (chi) {
+      var pts = [];
+      COSMO.rows.forEach(function (r, i) {
+        if (i % 4) return;
+        pts.push([X(mode === 'proper' ? chi * r.a : chi), yOf(r)]);
+      });
+      ctx.save();
+      ctx.strokeStyle = 'rgba(246,245,236,.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      pts.forEach(function (q, i) { i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); });
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    curve('hub', 'rgba(143,208,160,.60)', 1, [3, 3]);
+    curve('event', 'rgba(185,169,221,.60)', 1, [1, 3]);
+    curve('horizon', 'rgba(143,182,232,.85)', 1.4);
+    curve('cone', 'rgba(246,245,236,.95)', 1.8);
+
+    /* our worldline, and the "now" line where the cone closes */
+    hairline(ctx, x0, yb, x0, yt, 'rgba(233,107,66,.95)', 1.8);
+    if (!conformal) {
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      hairline(ctx, x0, Y(AGE_NOW), x1, Y(AGE_NOW), 'rgba(233,107,66,.30)', 1);
+      ctx.restore();
+      label(ctx, 'now · 13.79 Gyr', x1 - 4, Y(AGE_NOW) - 6, { color: 'rgba(233,107,66,.75)', size: 6.4, align: 'right' });
+    }
+    label(ctx, 'us', x0 + 5, yt - 5, { color: W.orange, size: 6.6 });
+    label(ctx, 'the Big Bang', x1 - 4, narrow ? yb - 18 : yb + 14,
+      { color: 'rgba(246,245,236,.42)', size: 6.4, align: 'right' });
+
+    /* plate 04's emitters, sitting on the light cone — only where they do not
+       pile into the origin (that is what the offset below is for) */
+    if (mode !== 'proper') {
+      var ladders = 0;
+      LIGHT_ROWS.forEach(function (r) {
+        if (r.local) return;
+        var a = 1 / (1 + r.z);
+        var xv = X(comovingGly(r.z)), yv = Y(ageAtZ(r.z));
+        dot(ctx, xv, yv, 2.2, 'rgba(246,245,236,.9)');
+        var name = r.id === 'cmb' ? 'the CMB' : r.id === 'sun' ? "the Sun's gas"
+          : r.id === 'gnz11' ? 'GN-z11' : 'z = 6';
+        var lift = ladders * 11;
+        var right = xv > x1 - 70;
+        label(ctx, name, right ? xv - 7 : xv + 6, yv - 5 - lift,
+          { color: 'rgba(246,245,236,.55)', size: 6.2, align: right ? 'right' : 'left' });
+        ladders++;
+      });
+    }
+
+    /* the reading column, to the right of the frame */
+    var lx = x1 + 22, ly = yt + 4;
+    if (!narrow) [['rgba(246,245,236,.95)', 'our past light cone'],
+     ['rgba(143,182,232,.90)', 'particle horizon'],
+     ['rgba(185,169,221,.90)', 'event horizon'],
+     ['rgba(143,208,160,.90)', 'Hubble sphere'],
+     ['rgba(233,107,66,.95)', 'us, now']
+    ].forEach(function (it, i) {
+      hairline(ctx, lx, ly + i * 14, lx + 15, ly + i * 14, it[0], 1.6);
+      label(ctx, it[1], lx + 21, ly + i * 14 + 2.2, { color: 'rgba(246,245,236,.55)', size: 6.6 });
+    });
+    var fy = ly + 92;
+    if (!narrow) [['HORIZON NOW', '46.1 Gly', 'rgba(143,182,232,.85)'],
+     ['EVENT HORIZON', '16.7 Gly', 'rgba(185,169,221,.85)'],
+     ['HUBBLE SPHERE', '14.5 Gly', 'rgba(143,208,160,.85)'],
+     ['AGE', '13.79 Gyr', 'rgba(233,107,66,.9)']
+    ].forEach(function (f, i) {
+      label(ctx, f[0], lx, fy + i * 12, { color: 'rgba(246,245,236,.34)', size: 6, track: .6 });
+      label(ctx, f[1], x1 + 136, fy + i * 12, { color: f[2], size: 6.6, align: 'right' });
+    });
+
+    /* one paragraph that belongs to the current coordinate system, wrapped to
+       whatever column is left of the frame */
+    function wrap(text, width) {
+      var words = text.split(' '), lines = [], line = '';
+      words.forEach(function (word) {
+        if ((line + ' ' + word).trim().length > width) { lines.push(line.trim()); line = word; }
+        else line += ' ' + word;
+      });
+      if (line.trim()) lines.push(line.trim());
+      return lines;
+    }
+    var colW = narrow ? 0 : w - lx - 12;
+    var note = mode === 'proper'
+      ? 'The light cone never leaves the first six billion light-years of proper distance. Light that set out when the universe was small was carried outwards by expansion faster than it could make headway, so the cone swells and then falls back to us — the teardrop.'
+      : mode === 'comoving'
+        ? 'The galaxies are the four vertical lines: fixed comoving distance, no motion at all. Everything that moves on this panel is light. The cone starts 46 Gly away at the Big Bang and ends on us.'
+        : 'Both horizons are straight lines here, and the light cone runs at exactly 45°, because one Gly across is drawn the same length as one Gly up. The triangle they enclose is everything that could ever have influenced us.';
+    if (!narrow) {
+      var chars = Math.max(30, Math.floor(colW / 4.05));
+      var lines = wrap(note, chars);
+      lines.forEach(function (line, i) {
+        label(ctx, line, lx, (mode === 'conformal' ? yb - 74 : yb - 12) - (lines.length - 1 - i) * 10.4,
+          { color: 'rgba(246,245,236,.34)', size: 6.2 });
+      });
+    }
+
+    /* the widest point of the teardrop is the number worth pointing at */
+    if (mode === 'proper') {
+      var best = COSMO.rows[0];
+      COSMO.rows.forEach(function (r) { if (r.chi * r.a > best.chi * best.a) best = r; });
+      var bx = X(best.chi * best.a), byy = Y(best.t);
+      hairline(ctx, bx, byy, bx + 14, byy - 22, 'rgba(246,245,236,.30)');
+      chip(ctx, 'the widest the cone ever gets: ' + (best.chi * best.a).toFixed(2) + ' Gly', bx + 18, byy - 26,
+        { color: 'rgba(246,245,236,.55)', size: 6.6 });
+      dot(ctx, bx, byy, 1.8, 'rgba(246,245,236,.7)');
+    }
+    if (mode === 'conformal') {
+      chip(ctx, '45°', X(24) + 10, Y(24) + 14, { color: 'rgba(246,245,236,.55)', size: 7.4 });
+    }
   }
 
   /* ---------------------------------------------------------
@@ -932,6 +1201,47 @@
     if (plates.ruler) plateRuler(plates.ruler);
     if (plates.calendar) plateCalendar(plates.calendar);
     if (plates.light) plateLight(plates.light);
+    if (plates.spacetime) plateSpacetime(plates.spacetime);
+  }
+
+  /* the page must survive a canvas that cannot draw: the same fifteen
+     stations, as a table, built from the same array the corridor uses */
+  function buildTable() {
+    var host = document.querySelector('[data-time-table]');
+    if (!host || host.querySelector('table')) return;
+    var table = document.createElement('table');
+    table.className = 'tl-table';
+    var cap = document.createElement('caption');
+    cap.textContent = 'Fifteen stations, the numbers the corridor draws. Temperature and the share of ' +
+      'cosmic time are computed from the same data as the plates.';
+    table.appendChild(cap);
+    var head = document.createElement('thead');
+    var hr = document.createElement('tr');
+    ['#', 'Station', 'Date', 'Temperature then', 'How this date is known', 'Share of cosmic time']
+      .forEach(function (h) { var th = document.createElement('th'); th.textContent = h; hr.appendChild(th); });
+    head.appendChild(hr); table.appendChild(head);
+    var body = document.createElement('tbody');
+    STATIONS.forEach(function (st, i) {
+      var tr = document.createElement('tr');
+      var cells = [];
+      var c0 = document.createElement('td'); c0.textContent = String(i + 1).padStart(2, '0'); cells.push(c0);
+      var c1 = document.createElement('td'); c1.className = 'name';
+      c1.appendChild(document.createTextNode(st.name + ' '));
+      var ar = document.createElement('span'); ar.className = 'ar'; ar.dir = 'rtl'; ar.lang = 'ar';
+      ar.textContent = st.ar; c1.appendChild(ar); cells.push(c1);
+      var c2 = document.createElement('td'); c2.textContent = st.date; cells.push(c2);
+      var c3 = document.createElement('td'); c3.textContent = st.temp; cells.push(c3);
+      var c4 = document.createElement('td'); c4.className = 'known'; c4.textContent = st.known; cells.push(c4);
+      var fr = fraction(st.t);
+      var c5 = document.createElement('td');
+      c5.textContent = fr >= 0.999 ? '99.99 %' : fr >= 0.01 ? (fr * 100).toFixed(1) + ' %'
+        : fr >= 1e-6 ? (fr * 100).toFixed(4) + ' %' : '0.0000 %';
+      cells.push(c5);
+      cells.forEach(function (c) { tr.appendChild(c); });
+      body.appendChild(tr);
+    });
+    table.appendChild(body);
+    host.appendChild(table);
   }
 
   function paintPanel() {
@@ -1052,6 +1362,7 @@
     plates.ruler = document.querySelector('canvas[data-time="ruler"]');
     plates.calendar = document.querySelector('canvas[data-time="calendar"]');
     plates.light = document.querySelector('canvas[data-time="light"]');
+    plates.spacetime = document.querySelector('canvas[data-time="spacetime"]');
 
     var pinch = null, drag = null;
 
@@ -1115,6 +1426,18 @@
     paintPanel();
     drawAll();
 
+    document.querySelectorAll('[data-spacetime]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        SPACETIME.mode = b.getAttribute('data-spacetime');
+        document.querySelectorAll('[data-spacetime]').forEach(function (o) {
+          var on = o === b;
+          o.classList.toggle('is-on', on);
+          o.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        drawAll();
+      });
+    });
+
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) { if (e.isIntersecting) drawAll(); });
@@ -1133,6 +1456,7 @@
     window.addEventListener('resize', function () {
       clearTimeout(t); t = setTimeout(drawAll, 140);
     });
+    buildTable();
     window.__WING_TIMELINE_REDRAW__ = drawAll;
   }
 
@@ -1141,6 +1465,7 @@
     select: select, scrub: scrub, play: play,
     logPos: logPos, calendarDay: calendarDay, fraction: fraction,
     light: LIGHT_ROWS, comovingGly: comovingGly, ageAtZ: ageAtZ, heat: heat, heatU: heatU,
+    spacetime: SPACETIME, cosmo: COSMO, modes: SP_MODES,
     timeAt: timeAt, ageText: ageText, hashStation: hashStation,
     nearest: function (u) { return nearestStation(u); },
     T_NOW: T_NOW, LOG_MIN: LOG_MIN, LOG_MAX: LOG_MAX

@@ -6,6 +6,70 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v6.7 — 2026-11-19 — "Deep Time, third pass: the light cone"
+
+> **"Dig deeper and continue on searching, making and improving a 3d timeline of the universe."**
+
+Search again, then build. This pass adds the figure cosmologists actually use — the **spacetime
+diagram in three coordinate systems** — plus a text version of the whole page for screens that
+cannot draw it, plus real mobile layouts for all five plates.
+
+### The search
+
+| Found | Taken |
+|---|---|
+| **Cosmic Light Cone** (emergentmind, plain-canvas demo) | the three panels — proper / comoving / conformal — and the observation that switching coordinates slides the same curves between pictures. Taken as a **mode switch on one plate**: three buttons, one diagram |
+| **Davis & Lineweaver 2004**, *Expanding Confusion* (CSIRO/ANU) | the canonical figure and its numbers: our past light cone is a teardrop in proper distance; 46 Glyr to the particle horizon; an event horizon that cuts light off for ever. Taken as the geometry, and the teardrop annotated at its widest point (5.85 Gly, at z = 1.59) |
+| `maveric-007/cosmos-explorer` | "the shell radius is **comoving distance, not a linear time fraction**". Taken as a test: the horizon must come out at 46.13 Gly, not at 13.79/13.79 |
+| `dforero0896/cosmic_web_explorer` | WebGPU 2LPT cosmic web with a T-web knot/filament/void classifier and CSV export — an honest simulated layer. Not taken (no WebGL here), but it is the reason the *simulated* word exists in the legend |
+| `lucascranach/cranach-timeline` | a 3D timeline in WebGPU with a focused-year beam. Taken: nothing yet; noted as the closest *timeline grammar* to this corridor built on a modern stack |
+
+### 1 · Plate 05 · spacetime, three ways
+
+One plate, three coordinate systems, one switch. Everything on it comes from two integrals over the
+scale factor, computed at load:
+
+```
+t(a) = (1/H₀) ∫ dln a / E(a)        → 13.7909 Gyr at a = 1
+η(a) = (c/H₀) ∫ dln a / (a E(a))    → 46.135 Gly at a = 1
+```
+
+and the rest is rearrangement: comoving distance to an object = η_now − η(a); particle horizon = η(a);
+event horizon = η(∞) − η(a) with η(∞) = 62.8 Gly; Hubble sphere = c/H(a).
+
+| |  |  |
+|---|---|---|
+| **proper distance** | light cone is a **teardrop**, widest 5.85 Gly at z = 1.59 | galaxies move outward as a·χ |
+| **comoving** | cone starts 46 Gly away and ends on us | galaxies are four vertical lines |
+| **conformal** | **45°, exactly** — the panel is square so one Gly across is one Gly up | every horizon straightens into a line |
+
+The conformal panel is square *on purpose*: with a different pixel scale on the two axes, "light travels
+at 45°" would be a claim the aspect ratio had already broken.
+
+### 2 · The same fifteen stations as a table
+
+A `<details>` under plate 05 holds a six-column table — number, station (with its Arabic name in HTML,
+`dir="rtl"`), date, temperature then, how the date is known, share of cosmic time — built from the same
+`STATIONS` array the corridor draws from. If the canvas cannot draw, the page still has the content.
+
+### 3 · Five plates that fit a phone
+
+The v6.6 plates assumed a 1100 px canvas and quietly spilled their right-hand columns on a phone. All
+five now have narrow layouts, checked by rendering at **380 px**: the corridor drops its fifteen-row
+manifest (the panel and the buttons carry the names), plate 04 stacks its bars under their labels,
+plate 05 drops the reading column and keeps the diagram. Screenshots: `docs/screenshots/v6.7/narrow-*.png`.
+
+### Verification
+
+- **269 assertions** (up from 247): the age, the 46.1 Gly horizon, the 16.7 Gly event horizon, the
+  14.5 Gly Hubble sphere, monotone η and falling χ across a 3,000-row table, the teardrop's 5.85 Gly
+  maximum, the table's fifteen rows × six columns × fifteen RTL Arabic cells, and the three buttons.
+- Re-rendered and looked at: `spacetime.png`, `spacetime-comoving.png`, `spacetime-conformal.png`, plus
+  three narrow plates.
+- `docs/audits/AUDIT-v6.7-timeline.md`; plan section 8.
+
+---
+
 ## v6.6 — 2026-11-19 — "Deep Time, second pass: dig deeper"
 
 > **"Dig deeper and continue on searching, making and improving a 3d timeline of the universe."**
