@@ -53,10 +53,11 @@ of `merged/`, not the folder itself. `<base href="./">` means it also works from
 | `#game` | Jigsaw (easy) + spacecraft builder expedition (hard) | Engine |
 | `#quiz` | 5-question mission check + AI help | Archive |
 | `#comic` | Marv's comic — flip-book reader, 15 pages | Archive |
-| `#atlas` | **Sky Atlas** — nine drawn plates, 28 chapters (v6.3) | Archive |
+| `#atlas` | **Sky Atlas** — fifteen drawn plates, 28 chapters (v6.3, v6.4) | Archive |
+| `#falak` | **الفلك الشرعي** — eight plates, computed prayer times and qibla (v6.4) | Archive |
 | `#mission` / `#devices/<id>` | 3D mission dossier (9 vehicles) | Engine |
 
-The merged nav lists all nine, in story order.
+The merged nav lists every page, in story order — the wing strip now reads `Atlas · Falak · Explore`.
 
 ## Worlds (v5.5)
 
@@ -134,10 +135,10 @@ F., Elgner, S., Schroeder, S.E., Jaumann, R., Raymond, C.A., Russell, C.T., *Daw
 Vesta Global Mosaics V1.0*, NASA PDS, 2015. Occator's bright salt in `ceres.jpg` sits at 19.8°N,
 120.7°W, exactly where Dawn photographed it.
 
-## Sky Atlas (v6.3)
+## Sky Atlas (v6.3, extended v6.4)
 
-The page that answers "what am I actually looking at?". Nine plates, each a small canvas drawn
-in code — no images, no CDN — behind one paragraph of prose that says why the plate matters.
+The page that answers "what am I actually looking at?". **Fifteen** plates, each a small canvas
+drawn in code — no images, no CDN — behind one paragraph of prose that says why the plate matters.
 
 | Plate | What it draws | The chapter it comes from |
 |---|---|---|
@@ -150,6 +151,12 @@ in code — no images, no CDN — behind one paragraph of prose that says why th
 | 07 The Moon | the eight phases, terminator computed from the phase angle | the Earth–Moon pair |
 | 08 H–R diagram | temperature against luminosity, the main sequence, seven named stars | the H–R chapter |
 | 09 Black hole | the shadow, the photon ring, the accretion disk in perspective | black holes |
+| 10 Comets and meteors | the radiant as perspective, a shower as the Earth crossing a debris stream | meteors and comets |
+| 11 The Sun | the core's fusion rate, the photon's 100,000-year walk out, the surface we actually see | the Sun's energy and fate |
+| 12 The planets | every planet and the Sun on one axis, because a diagram that is not to scale is a lie | comparative planetology |
+| 13 Galaxies | Hubble's three shapes and the hundred billion stars in each | galaxies and cosmology |
+| 14 The life of a star | mass against ending, on one track: dwarf, neutron star, black hole | star birth and death |
+| 15 Exoplanets | the transit dip: you never see the planet, you watch the star blink | exoplanets |
 
 Rules the plates keep: no Arabic inside a canvas (canvas cannot shape it — the Arabic names for
 the Orion stars live in the HTML chips and light the matching star in the plate), no
@@ -161,7 +168,52 @@ resize, and exposes `window.__WING_ATLAS_REDRAW__()` for tests.
 Adding a plate: one `<figure class="atlas-plate">` with a `canvas[data-plate="name"]` and an
 `aria-label`, one entry in the `PLATES` map in `js/atlas.js`, one function that draws into the
 box it is handed (width, height and time). The grid is two-up above 820px and one-up below;
-`.is-wide` spans both columns, for the two plates that need the width.
+`.is-wide` spans both columns, for the three plates that need the width (`lightyear`, `lens`,
+`planets`).
+
+## الفلك الشرعي — the falak page (v6.4)
+
+`#falak` sits between the atlas and Explore because it is the same sky, asked a different
+question: not *what is that* but *when is it*. It is built from four Arabic courses — خانجي's
+eight lectures in *الفلك الشرعي*, الطائي's thirty-four in general astronomy (lecture 27 is the
+science of calendars), and شيخ العمود's four on the sky — and it explains rather than lists.
+
+**Nothing on the page is a stored number.** `js/falak.js` implements the chain — Julian day →
+declination and equation of time → hour angle → altitude → the angle the sun has to reach — and
+every plate draws what the formulas produce. Change the city and the maths moves; there is no
+row of times to load. The conventions are printed, not hidden, because the authorities differ:
+Umm al-Qura 18.5° / 90 min (120 in Ramadan), MWL 18/17, Egyptian 19.5/17.5, Karachi 18/18,
+ISNA 15/15, and Asr at 1× or 2× shadow. The page computes both Asr columns.
+
+That power comes with a duty, and the page states it three times — in the readout, under the
+table and in the footer: **these are computed numbers, not a calendar and not a ruling.** Follow
+your local authority.
+
+| Plate | `data-falak` | What it draws |
+|---|---|---|
+| 01 خط الزوال | `meridian` | the noon altitude, the meridian, the shadow at 11:00 / 12:00 / 13:00 |
+| 02 أوقات الصلاة | `prayers` | the whole day on one horizon line: six marks, the −18° band, the Asr shadow triangle |
+| 03 الشفق | `twilight` | a cross-section of the sky and the −6 / −12 / −18° depths the schools read differently |
+| 04 القبلة | `qibla` | an azimuthal map on the Kaaba, 4 000 and 8 000 km rings, six cities by true bearing |
+| 05 الاستهلال | `hilal` | elongation against altitude: Danjon, the ICOP minima, naked eye vs binoculars |
+| 06 الشهر | `month` | 354 daily ticks in a ring, twelve boundaries, the 11-day annual drift |
+| 07 منازل القمر | `mansions` | the ecliptic cut into 28 houses of 12°51′, the moon one a night |
+| 08 ميل الشمس | `season` | the sun's declination over the year, and the prayer times riding it |
+
+The table above the plates is live: six city buttons (`aria-pressed`), a seven-row table with
+both Asr columns, and a readout of qibla bearing, distance to the Kaaba, declination and the
+current sun altitude. `window.WingFalak` exposes `cities`, `times`, `qibla`, `distance`, `sun`,
+`clock` and `setCity()` for the test suite.
+
+Verified against published values rather than asserted: Makkah 21 June 2024 gives `05:39 12:25
+19:06` against Umm al-Qura's `05:40 12:25 19:06`, and the qibla bearings were re-implemented
+independently in Python and agree to 0.01°. The suite asserts the Makkah five, all six bearings,
+the Jeddah–Kaaba distance, the ordering of the six times in every city, and the sunrise/sunset
+symmetry about noon.
+
+The plate height rule matters here: `prayers` uses `.atlas-canvas-xltall` (320 px desktop, 300
+mobile) because six labelled marks on an arc do not fit in 240 px. `render.mjs` reads the real
+height from the modifier class — it used to hard-code 640×250 and squashed every tall plate.
 
 ## Site chrome (v5.3)
 

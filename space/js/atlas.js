@@ -572,6 +572,356 @@
   }
 
   /* ---------------------------------------------------------
+     10 · A SHOWER IS THE EARTH WALKING INTO A COMET
+     --------------------------------------------------------- */
+  function plateRadiant(ctx, w, h) {
+    sparkle(ctx, w, h, 60, 31, .30);
+    var rx = w * .30, ry = h * .62;
+    var r = rand(77);
+    /* the radiant is an illusion of perspective: the grains are parallel and
+       we are looking down the stream. The fan opens upward so the two labels
+       along the bottom never sit under a streak. */
+    for (var i = 0; i < 13; i++) {
+      var a = -Math.PI + .28 + (Math.PI - .56) * (i / 12) + (r() - .5) * .12;
+      var off = 4 + r() * 26, len = 60 + r() * 120;
+      var sx = rx + Math.cos(a) * off, sy = ry + Math.sin(a) * off;
+      var ex = rx + Math.cos(a) * (off + len), ey = ry + Math.sin(a) * (off + len);
+      ctx.save();
+      var g = ctx.createLinearGradient(sx, sy, ex, ey);
+      g.addColorStop(0, 'rgba(246,245,236,0)');
+      g.addColorStop(.72, 'rgba(246,245,236,.5)');
+      g.addColorStop(1, 'rgba(233,107,66,.95)');
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 1 + r() * 1.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.restore();
+    }
+    /* the constellation the radiant sits in, drawn faint */
+    var perseus = [[.10, .30], [.17, .44], [.13, .58], [.22, .70], [.34, .74], [.42, .60], [.36, .44]];
+    ctx.save();
+    ctx.strokeStyle = 'rgba(246,245,236,.18)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    perseus.forEach(function (p2, i2) {
+      var X = p2[0] * w, Y = p2[1] * h;
+      i2 ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+    });
+    ctx.stroke();
+    ctx.restore();
+    perseus.forEach(function (p2) { dot(ctx, p2[0] * w, p2[1] * h, 1.4, 'rgba(246,245,236,.4)'); });
+
+    glow(ctx, rx, ry, 40, '233,107,66', .26);
+    dot(ctx, rx, ry, 2.4, W.cream);
+    label(ctx, 'THE RADIANT', rx - 4, ry + 26, { color: W.orange, size: 8.5, track: 1.2 });
+    label(ctx, 'IN PERSEUS, EVERY AUGUST', rx - 4, ry + 38, { color: W.creamDim, size: 7.5, track: 1 });
+
+    /* the cause, off to the side: one comet, one ring of dust */
+    var cx2 = w * .76, cy2 = h * .40;
+    for (var d = 0; d < 26; d++) {
+      var t = d / 25, ang = t * 6.283;
+      dot(ctx, cx2 + Math.cos(ang) * 46, cy2 + Math.sin(ang) * 20, 1.1, 'rgba(167,139,250,.30)');
+    }
+    dot(ctx, cx2 + 62, cy2 + 6, 2.4, W.cream);
+    glow(ctx, cx2 + 62, cy2 + 6, 18, '167,139,250', .40);
+    label(ctx, 'COMET SWIFT–TUTTLE', cx2 + 62, cy2 + 24, { color: W.creamDim, size: 7.5, align: 'center', track: 1 });
+    label(ctx, 'ONE ORBIT, ONE RING OF DUST', cx2, cy2 + 52, { color: W.creamDim, size: 7.5, align: 'center', track: 1 });
+
+    label(ctx, '50–100 AN HOUR · NO TELESCOPE NEEDED', 12, h - 12, { color: W.creamDim, size: 8.5 });
+    label(ctx, 'SWIFT–TUTTLE RETURNS 2126', w - 12, h - 12, { color: W.creamDim, size: 8, align: 'right', track: 1 });
+  }
+
+  /* ---------------------------------------------------------
+     11 · THE SUN, WHICH WE ONLY EVER SEE THE SKIN OF
+     --------------------------------------------------------- */
+  function plateSun(ctx, w, h) {
+    sparkle(ctx, w, h, 40, 53, .16);
+    var cx = w * .27, cy = h * .52, R = Math.min(w * .095, h * .30);
+    glow(ctx, cx, cy, R * 2.4, '233,107,66', .24);
+    /* the corona, as a haze the photosphere sits inside */
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R * 1.75, 0, 6.283);
+    ctx.fillStyle = 'rgba(233,107,66,.09)'; ctx.fill();
+    ctx.restore();
+    [
+      { a: 1.00, c: 'rgba(246,245,236,.92)' },
+      { a: .70, c: 'rgba(246,245,236,.26)' },
+      { a: .46, c: 'rgba(233,107,66,.36)' },
+      { a: .20, c: 'rgba(246,245,236,.96)' }
+    ].forEach(function (rg) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, R * rg.a, 0, 6.283);
+      ctx.fillStyle = rg.c; ctx.fill();
+      ctx.restore();
+    });
+    /* one radial cut, so it reads as a section and not as a target */
+    ctx.save();
+    ctx.strokeStyle = 'rgba(5,7,15,.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * .92, cy - R * .38); ctx.stroke();
+    ctx.restore();
+
+    /* two sunspots, with their leader line, kept clear of the key */
+    var sx = cx + R * 1.22, sy = cy - R * .42;
+    dot(ctx, sx, sy, 3.4, 'rgba(5,7,15,.85)');
+    dot(ctx, sx + 9, sy + 6, 2, 'rgba(5,7,15,.7)');
+    hairline(ctx, sx + 6, sy + 14, cx + R * .9, cy + R * 1.1, W.lineHi);
+    label(ctx, 'SUNSPOTS · 11-YEAR CYCLE', cx + R * .55, cy + R * 1.22, { color: W.creamDim, size: 8, track: 1 });
+
+    var kx = w * .58, ky = 46;
+    [
+      ['CORE · 15 000 000 K', 'rgba(246,245,236,.96)'],
+      ['RADIATIVE ZONE', 'rgba(246,245,236,.26)'],
+      ['CONVECTIVE ZONE', 'rgba(233,107,66,.36)'],
+      ['PHOTOSPHERE · 5 800 K', 'rgba(246,245,236,.92)']
+    ].forEach(function (k, i) {
+      dot(ctx, kx, ky + i * 19, 3.2, k[1]);
+      label(ctx, k[0], kx + 12, ky + i * 19, { color: W.creamDim, size: 8, track: 1 });
+    });
+    label(ctx, 'CORONA · 1–2 000 000 K', kx, ky + 4 * 19 + 2, { color: W.orange, size: 8, track: 1.1 });
+    label(ctx, 'the surface is the coolest part of it', w - 12, h - 11, { color: W.creamDim, size: 8.5, align: 'right' });
+  }
+
+  /* ---------------------------------------------------------
+     12 · THE PLANETS, DRAWN TO ONE SCALE OR NOT AT ALL
+     --------------------------------------------------------- */
+  function platePlanets(ctx, w, h) {
+    var P = [
+      { n: 'MERCURY', r: 2440 }, { n: 'VENUS', r: 6052 }, { n: 'EARTH', r: 6371, home: true },
+      { n: 'MARS', r: 3390 }, { n: 'JUPITER', r: 69911 }, { n: 'SATURN', r: 58232 },
+      { n: 'URANUS', r: 25362 }, { n: 'NEPTUNE', r: 24622 }, { n: 'PLUTO', r: 1188 }
+    ];
+    /* one scale for all nine, and the scale is set by the biggest one that
+       still fits the height: everything else follows, however small it gets */
+    var pad = 16, gap = 22;
+    var bigR = Math.min(h * .30, w * .095);
+    var k = bigR / 69911;
+    var baseY = h - 50;
+    hairline(ctx, pad, baseY, w - pad, baseY, W.line);
+    var earthPx = 6371 * k * 2;
+
+    var x = pad;
+    P.forEach(function (p, i) {
+      var rr = Math.max(p.r * k, 2.1);
+      var cxx = x + rr;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cxx, baseY - rr, rr, 0, 6.283);
+      ctx.fillStyle = p.home ? 'rgba(233,107,66,.85)' : 'rgba(246,245,236,.16)';
+      ctx.fill();
+      ctx.strokeStyle = p.home ? W.orange : 'rgba(246,245,236,.55)';
+      ctx.lineWidth = p.home ? 1.6 : 1;
+      ctx.stroke();
+      ctx.restore();
+      var row = i % 2 === 0 ? 12 : 24;
+      label(ctx, p.n, cxx, baseY + row, {
+        color: p.home ? W.orange : W.creamDim, size: 7.5, align: 'center', track: .8
+      });
+      if (p.r > 20000) {
+        label(ctx, (p.r / 6371).toFixed(1) + '× EARTH', cxx, baseY + row + 11, {
+          color: W.creamDim, size: 6.5, align: 'center'
+        });
+      }
+      x += rr * 2 + gap;
+    });
+
+    label(ctx, 'NINE BODIES, ONE SCALE · EARTH IS THE ORANGE ONE', pad, 16, { color: W.creamDim, size: 8, track: 1.2 });
+    label(ctx, 'ON THIS CANVAS EARTH IS ' + Math.round(earthPx) + ' PX ACROSS, AND PLUTO IS ONE', pad, 30, {
+      color: 'rgba(246,245,236,.45)', size: 7.5, track: .8
+    });
+    label(ctx, 'JUPITER IS 11 EARTHS ACROSS · PLUTO IS SMALLER THAN OUR MOON', w - pad, 16, {
+      color: W.creamDim, size: 8, align: 'right', track: 1
+    });
+  }
+
+  /* ---------------------------------------------------------
+     13 · THREE SHAPES, A HUNDRED BILLION STARS EACH
+     --------------------------------------------------------- */
+  function plateGalaxies(ctx, w, h) {
+    sparkle(ctx, w, h, 50, 91, .20);
+    var cy = h * .44, r = rand(131);
+    var labels = [
+      ['SPIRAL', 'MILKY WAY IS ONE'],
+      ['ELLIPTICAL', 'OLD, RED, QUIET'],
+      ['IRREGULAR', 'TORN, YOUNG, BRIGHT']
+    ];
+    var R = Math.min(w / 3 * .30, h * .34);
+    labels.forEach(function (l, gi) {
+      var cx = w / 3 * (gi + .5);
+      var i, d, th;
+      if (gi === 0) {
+        glow(ctx, cx, cy, R * 1.5, '167,139,250', .16);
+        for (i = 0; i < 150; i++) {
+          var arm = i % 2;
+          d = .12 + .88 * Math.sqrt(r());
+          th = (arm ? Math.PI : 0) + 3.5 * (1 - d) + (r() - .5) * .28;
+          dot(ctx, cx + Math.cos(th) * d * R, cy + Math.sin(th) * d * R * .62,
+            .5 + (1 - d) * 1.3, 'rgba(246,245,236,' + (.18 + (1 - d) * .62) + ')');
+        }
+        glow(ctx, cx, cy, R * .42, '246,245,236', .55);
+        dot(ctx, cx, cy, 3.4, 'rgba(246,245,236,.95)');
+      } else if (gi === 1) {
+        glow(ctx, cx, cy, R * 1.5, '246,245,236', .14);
+        for (i = 0; i < 130; i++) {
+          d = Math.sqrt(r());
+          th = r() * 6.283;
+          dot(ctx, cx + Math.cos(th) * d * R * .92, cy + Math.sin(th) * d * R * .70,
+            .5 + (1 - d) * 1.4, 'rgba(246,245,236,' + (.14 + (1 - d) * .55) + ')');
+        }
+        glow(ctx, cx, cy, R * .55, '246,245,236', .50);
+        dot(ctx, cx, cy, 4, 'rgba(246,245,236,.9)');
+      } else {
+        glow(ctx, cx, cy, R * 1.5, '167,139,250', .13);
+        /* a bar someone pulled: bright knot, then a scatter that tails off */
+        for (i = 0; i < 120; i++) {
+          var t = r();
+          var bx = (t - .5) * R * 1.7;
+          var by = (r() - .5) * R * .30 * (1 - Math.abs(t - .5));
+          dot(ctx, cx + bx, cy + by, .5 + r() * 1.2, 'rgba(246,245,236,' + (.16 + r() * .5) + ')');
+        }
+        for (i = 0; i < 45; i++) {
+          var ang = -.5 + r() * 1.2, dd = R * (.55 + r() * .7);
+          dot(ctx, cx + Math.cos(ang) * dd, cy + Math.sin(ang) * dd * .8 - R * .18,
+            .5 + r() * 1.1, 'rgba(246,245,236,' + (.14 + r() * .45) + ')');
+        }
+        glow(ctx, cx - R * .55, cy, R * .30, '233,107,66', .35);
+      }
+      label(ctx, l[0], cx, cy + h * .40, { color: gi === 0 ? W.cream : W.creamDim, size: 8.5, align: 'center', track: 1.2 });
+      label(ctx, l[1], cx, cy + h * .40 + 12, { color: W.creamDim, size: 7.5, align: 'center', track: .9 });
+    });
+    label(ctx, 'HUBBLE SORTED THEM BY SHAPE — THEN FOUND THE SHAPE IS A STORY', 12, 14, { color: W.creamDim, size: 8, track: 1 });
+  }
+
+  /* ---------------------------------------------------------
+     14 · WHAT A STAR DOES WITH ITS MASS
+     --------------------------------------------------------- */
+  function plateStarLife(ctx, w, h) {
+    function node(x, y, r, fill, ring) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283);
+      ctx.fillStyle = fill; ctx.fill();
+      if (ring) { ctx.strokeStyle = ring; ctx.lineWidth = 1.2; ctx.stroke(); }
+      ctx.restore();
+    }
+    function arrow(x1, y1, x2, y2) {
+      ctx.save();
+      ctx.strokeStyle = W.lineHi; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      var a = Math.atan2(y2 - y1, x2 - x1);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - Math.cos(a - .42) * 5, y2 - Math.sin(a - .42) * 5);
+      ctx.lineTo(x2 - Math.cos(a + .42) * 5, y2 - Math.sin(a + .42) * 5);
+      ctx.closePath();
+      ctx.fillStyle = W.lineHi; ctx.fill();
+      ctx.restore();
+    }
+    var X = function (f) { return w * f; };
+
+    /* — low mass, above the rule — */
+    var a = h * .30;
+    glow(ctx, X(.08), a, 22, '167,139,250', .34);
+    node(X(.08), a, 3.2, 'rgba(246,245,236,.8)');
+    label(ctx, 'NEBULA', X(.08), a - 18, { color: W.creamDim, size: 7.5, align: 'center', track: 1 });
+    arrow(X(.10), a, X(.20), a);
+    node(X(.22), a, 6.5, 'rgba(246,245,236,.9)');
+    label(ctx, 'PROTOSTAR', X(.22), a - 18, { color: W.creamDim, size: 7.5, align: 'center', track: 1 });
+    arrow(X(.24), a, X(.38), a);
+    glow(ctx, X(.42), a, 19, '233,107,66', .34);
+    node(X(.42), a, 7, W.orange);
+    label(ctx, 'MAIN SEQUENCE', X(.42), a - 19, { color: W.orange, size: 7.5, align: 'center', track: 1 });
+    label(ctx, 'the Sun is here, 4.6 Gyr in', X(.42), a + 18, { color: W.creamDim, size: 6.8, align: 'center' });
+    arrow(X(.44), a, X(.60), a);
+    node(X(.65), a, 11, 'rgba(233,107,66,.50)', 'rgba(233,107,66,.9)');
+    label(ctx, 'RED GIANT', X(.65), a - 20, { color: W.creamDim, size: 7.5, align: 'center', track: 1 });
+    arrow(X(.69), a, X(.84), a);
+    node(X(.88), a, 3.4, 'rgba(246,245,236,.95)');
+    label(ctx, 'WHITE DWARF', X(.88), a - 14, { color: W.creamDim, size: 7, align: 'center', track: .8 });
+    label(ctx, 'a cooling ember, planet-sized', X(.88), a + 14, { color: 'rgba(246,245,236,.42)', size: 6.5, align: 'center' });
+
+    /* — the rule, and the massive path under it — */
+    hairline(ctx, 14, h * .52, w - 14, h * .52, W.line);
+    label(ctx, 'UNDER 8 SUNS', w - 14, h * .52 - 9, { color: 'rgba(246,245,236,.42)', size: 7, align: 'right', track: .9 });
+    label(ctx, 'MORE THAN 8 SUNS', w - 14, h * .52 + 10, { color: 'rgba(246,245,236,.42)', size: 7, align: 'right', track: .9 });
+
+    var b = h * .74;
+    glow(ctx, X(.08), b, 26, '167,139,250', .30);
+    node(X(.08), b, 4, 'rgba(246,245,236,.8)');
+    label(ctx, 'BIG NEBULA', X(.08), b - 18, { color: W.creamDim, size: 7.5, align: 'center', track: 1 });
+    arrow(X(.10), b, X(.20), b);
+    node(X(.23), b, 9, 'rgba(246,245,236,.92)');
+    label(ctx, 'MASSIVE STAR', X(.23), b - 20, { color: W.creamDim, size: 7.5, align: 'center', track: 1 });
+    label(ctx, 'burns in millions of years', X(.23), b + 18, { color: 'rgba(246,245,236,.42)', size: 6.5, align: 'center' });
+    arrow(X(.26), b, X(.38), b);
+
+    /* the supernova: rays out of a small core */
+    var sx = X(.42), sy = b;
+    for (var i = 0; i < 12; i++) {
+      var ang = i / 12 * 6.283;
+      hairline(ctx, sx + Math.cos(ang) * 6, sy + Math.sin(ang) * 6,
+        sx + Math.cos(ang) * (16 + (i % 3) * 4), sy + Math.sin(ang) * (16 + (i % 3) * 4), 'rgba(233,107,66,.75)');
+    }
+    dot(ctx, sx, sy, 2.6, W.cream);
+    label(ctx, 'SUPERNOVA', sx, sy + 30, { color: W.orange, size: 7.5, align: 'center', track: 1 });
+
+    arrow(X(.46), sy - 4, X(.66), b - 20);
+    node(X(.70), b - 22, 3.6, 'rgba(246,245,236,.95)');
+    label(ctx, 'NEUTRON STAR', X(.74), b - 22, { color: W.creamDim, size: 7, track: .8 });
+    arrow(X(.46), sy + 4, X(.70), b + 20);
+    node(X(.73), b + 22, 6, '#05070f', 'rgba(246,245,236,.85)');
+    label(ctx, 'BLACK HOLE', X(.77), b + 22, { color: W.creamDim, size: 7, track: .8 });
+
+    label(ctx, 'MASS DECIDES THE ENDING', w - 14, 14, { color: W.creamDim, size: 8, align: 'right', track: 1.1 });
+  }
+
+  /* ---------------------------------------------------------
+     15 · HOW A PLANET IS FOUND: IT BLINKS
+     --------------------------------------------------------- */
+  function plateTransit(ctx, w, h) {
+    var padL = 46, padR = 24, top = 30, bot = 40;
+    var x0 = padL, x1 = w - padR, y0 = top, y1 = h - bot;
+    hairline(ctx, x0, y1, x1, y1, W.lineHi);
+    hairline(ctx, x0, y0, x0, y1, W.lineHi);
+    label(ctx, 'BRIGHTNESS', x0 - 6, y0 - 12, { color: W.creamDim, size: 8, align: 'left', track: 1.2 });
+    label(ctx, 'HOURS', x1, y1 + 14, { color: W.creamDim, size: 8, align: 'right', track: 1.2 });
+
+    function curve(dipFrac, xshift, alpha) {
+      var midY = y0 + 26, dipY = midY + (y1 - midY - 10) * dipFrac;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(246,245,236,' + alpha + ')';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (var i = 0; i <= 100; i++) {
+        var t = i / 100, X = x0 + (x1 - x0) * t;
+        var c = xshift, wdt = .13;
+        var d = Math.exp(-Math.pow((t - c) / wdt, 2));
+        var Y = midY + (dipY - midY) * d;
+        i === 0 ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y);
+      }
+      ctx.stroke();
+      ctx.restore();
+      return dipY;
+    }
+    /* a Jupiter takes one percent; an Earth a hundredth of one percent.
+       The curve is drawn with the dip exaggerated to be visible at all. */
+    var dJ = curve(.62, .42, .9);
+    var dE = curve(.07, .42, .40);
+    label(ctx, 'A JUPITER · 1% DIP', w - 12, dJ - 2, { color: W.cream, size: 8, align: 'right', track: 1 });
+    label(ctx, 'AN EARTH · 0.01% — UNDER THE NOISE', w - 12, dE + 18, { color: W.creamDim, size: 8, align: 'right', track: .9 });
+    hairline(ctx, x0 + (x1 - x0) * .42, y0 + 22, x0 + (x1 - x0) * .42, y1, 'rgba(233,107,66,.30)');
+    label(ctx, 'TRANSIT', x0 + (x1 - x0) * .42 + 6, y1 - 9, { color: 'rgba(233,107,66,.9)', size: 7.5, track: 1 });
+
+    /* the scene that makes the dip: a small disc crossing a big one */
+    var sx = w * .80, sy = y0 + 6, sr = 13;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 6.283);
+    ctx.fillStyle = 'rgba(246,245,236,.85)'; ctx.fill();
+    ctx.restore();
+    glow(ctx, sx, sy, sr * 2.2, '233,107,66', .22);
+    dot(ctx, sx - 5, sy + 3, 2.6, 'rgba(5,7,15,.9)');
+    label(ctx, 'THE DROP IS THE PLANET · DIP EXAGGERATED TO BE VISIBLE', w - 12, h - 9, { color: W.creamDim, size: 8, align: 'right', track: .8 });
+  }
+
+  /* ---------------------------------------------------------
      the plates, in reading order
      --------------------------------------------------------- */
   var PLATES = {
@@ -583,7 +933,13 @@
     lens: plateLens,
     moon: plateMoon,
     hr: plateHR,
-    hole: plateHole
+    hole: plateHole,
+    radiant: plateRadiant,
+    sun: plateSun,
+    planets: platePlanets,
+    galaxies: plateGalaxies,
+    starlife: plateStarLife,
+    transit: plateTransit
   };
 
   var canvases = [];

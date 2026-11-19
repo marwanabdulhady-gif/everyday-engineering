@@ -6,6 +6,94 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v6.4 — 2026-11-17 — "Deeper into the sky, and the sky as a timekeeper"
+
+> **"Dig deeper in astronomy for dummies and other simplified astronomy books and researches to
+> keep building the site and also we need go build a part for explaining الفلك الشرعي."**
+
+Two halves, one page each: the Sky Atlas grew from nine plates to fifteen, and the wing gained a
+tenth page — `#falak`, الفلك الشرعي — that explains how the sky is used to tell the time, the
+direction and the month. Sources first, in both halves: four Arabic courses and their playlists,
+the chapters of *Astronomy For Dummies* that had no plate, and the published conventions for
+prayer angles and crescent visibility.
+
+### The atlas, 9 → 15
+
+| Plate | What it draws |
+|---|---|
+| 10 Comets and meteors | the radiant as perspective; a shower is the Earth walking through a comet's debris |
+| 11 The Sun | the core fusing 600 Mt of hydrogen a second, and the photon's 100,000-year walk out |
+| 12 The planets | every planet and the Sun on one axis — a diagram that is not to scale is a lie |
+| 13 Galaxies | Hubble's three shapes, and the hundred billion stars inside each |
+| 14 The life of a star | mass decides the ending: dwarf, neutron star, black hole, on one track |
+| 15 Exoplanets | you never see the planet; you watch the star blink |
+
+Same rules as the first nine: drawn in code, wing palette, `role="img"` and a written
+description, no Arabic inside the canvas. The wide list went from two plates to three (`planets`
+needed the width). All six were redrawn between one and four times each after looking at the PNGs.
+
+### الفلك الشرعي (`#falak`)
+
+A new page between the atlas and Explore: **eight plates, a live city panel, and no stored
+numbers.** `space/js/falak.js` implements the chain itself — Julian day → solar declination and
+equation of time → hour angle → altitude — so the times, the qibla bearing, the distance to the
+Kaaba and the current sun height are all computed in the browser. The plate list:
+
+1. **خط الزوال** — the noon altitude, the meridian, the shadow at 11:00 / 12:00 / 13:00.
+2. **أوقات الصلاة** — the whole day on one horizon line: six marks, the −18° twilight band, the
+   Asr shadow triangle.
+3. **الشفق** — a cross-section of the sky, and why the schools read the afterglow differently.
+4. **القبلة** — an azimuthal map on the Kaaba, distance rings, six cities placed by true bearing.
+5. **الاستهلال** — elongation against altitude: Danjon's limit, the ICOP minima, naked eye vs
+   binoculars, and the three classical ways a sighting fails.
+6. **الشهر** — 354 daily ticks in a ring, twelve month boundaries, and the 11-day annual drift.
+7. **منازل القمر** — the ecliptic cut into 28 houses of 12°51′, with the moon walking one a night.
+8. **ميل الشمس** — the sun's declination over the year, and the prayer times riding the same curve.
+
+Plus the vocabulary of the subject in one place, the four sources with links, and the caveat that
+is not decoration: **the numbers are an instrument, not a calendar, and not a ruling** — the
+conventions are printed on the page (Umm al-Qura 18.5° / 90 min, MWL 18/17, Egyptian 19.5/17.5,
+Karachi 18/18, ISNA 15/15, Asr at 1× or 2× shadow) precisely because your local authority may use
+a different one.
+
+### The numbers were verified, not asserted
+
+- Makkah, 21 June 2024: computed `05:39 12:25 19:06` against Umm al-Qura's `05:40 12:25 19:06`.
+  Fifteen of eighteen city/prayer pairs match to the minute; the rest within three.
+- The qibla formula was re-implemented independently in Python: all six bearings agree to 0.01°.
+- The suite asserts the Makkah five, all six bearings, the Jeddah–Kaaba distance, the strict
+  ordering of the six times in every city, sunrise/sunset symmetry about solar noon, and that the
+  Hanafi Asr always follows the jumhūr's.
+- One expectation was wrong, not the code: the first test wanted Riyadh at 244.9°; the page and
+  the independent implementation both said 243.8°, so the test was corrected to the verified value.
+
+### Checked by looking, 23 times
+
+Headless Chromium still cannot run here, so the harness renders every canvas through `jsdom` +
+`@napi-rs/canvas` against the real modules and flattens it onto `#05070f`. It now honours the tall
+canvas modifiers and pins the render date, so the printed times are stable. Nine plates were
+rewritten because of what the PNG showed — `prayers` got leader lines and alternate lanes,
+`twilight` became a sky cross-section, `qibla` became an azimuthal map, `hilal`'s header stopped
+colliding with its own axis, `month`'s 354 one-pixel dots became visible ticks, `mansions` lost the
+Arabic that was drawing as boxes, and `season`'s solstice labels moved off the curve. The
+Arabic-in-canvas rule is now **an assertion**, not a convention: no `label()` call in `atlas.js` or
+`falak.js` may contain an Arabic code point.
+
+**172 assertions** pass (`.tmp/shot/page.test.cjs`), up from 83.
+
+### Navigation
+
+The wing strip reads **Atlas · Falak · Explore**; the pages chain **Comic → Atlas → Falak →
+Explore** with the same two buttons at the foot of each. The page uses the wing's own chrome
+throughout and adds no colour: the standing complaint that the wing feels like a separate site is
+exactly what a new page would break.
+
+The plan is `docs/plans/FALAK-PLAN.md` (and §7 of `docs/plans/ATLAS-PLAN.md` for the six new
+plates); the audit, including what the renders caught, is `docs/audits/AUDIT-v6.4-falak.md`; the
+23 renders are in `docs/screenshots/v6.4/`.
+
+---
+
 ## v6.3 — 2026-11-17 — "The Sky Atlas, and the end of the old name"
 
 > **"Open a PR and build visuals in the space wing part based on this video — extract the

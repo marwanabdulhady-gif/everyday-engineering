@@ -187,3 +187,38 @@ attention actually go.
    colour pair on the page resolves to a token already audited in v6.1/v6.2, and the page adds
    no new colour.
 5. **The screenshots** are in `docs/screenshots/v6.3/`.
+
+---
+
+## 7 · v6.4 — six more plates, and why these six
+
+> **"Dig deeper in astronomy for dummies and other simplified astronomy books and researches to
+> keep building the site."**
+
+The atlas covered nine of the twenty-eight chapters with a plate. The second pass read the
+chapter list again and picked the six gaps that a reader would notice, and that a beginner's book
+spends real pages on:
+
+| # | Plate | `data-plate` | Source chapter | Why it earns a plate |
+|---|---|---|---|---|
+| 10 | **Comets and meteors** | `radiant` | 07 Meteors and comets · 08 Tails | a shower is the Earth walking through a comet's debris — the radiant only makes sense as perspective |
+| 11 | **The Sun** | `sun` | 17 The Sun's energy · 18 fate of the Sun | the core's 600 Mt/s and the 100 000-year walk of a photon out of it |
+| 12 | **The planets** | `planets` | 11 Comparative planetology · 12 Rocky planets | the one thing every diagram lies about: scale. One axis, or it is a lie |
+| 13 | **Galaxies** | `galaxies` | 21 Galaxies · 22 Cosmology | Hubble's three shapes, and the fact that the shape may not be the truth |
+| 14 | **The life of a star** | `starlife` | 19 Star birth · 20 Star death | mass decides the ending: dwarf, neutron star, black hole, on one track |
+| 15 | **Exoplanets** | `transit` | 23 Exoplanets | you never see the planet; you watch the star blink — a method plate, not an object plate |
+
+Same rules as the first nine: drawn in code with the wing's own palette, a `figcaption` saying why
+it matters, `role="img"` + a written description, English-and-numbers only inside the canvas, and
+`#atlas` copy updated from "nine" to "fifteen" everywhere it was asserted.
+
+The three that needed width are `lightyear`, `lens` and `planets`; `planets` is the new one — a
+size comparison on one axis is unreadable in a 2-up column. The suite asserts the wide list is
+exactly those three.
+
+Extended verification (v6.4): **23 canvases** rendered and inspected (§3 of
+`docs/audits/AUDIT-v6.4-falak.md` lists what the renders caught in the falak set; the six new
+atlas plates were redrawn between one and four times each — the radiant fan covering its own
+corner captions, the planets' scale dots crowding the legend, the star-life track's labels
+colliding at the red-giant branch, and the transit dip being invisible at 1 % depth were all found
+this way), and the suite grew from 83 to 172 assertions.
