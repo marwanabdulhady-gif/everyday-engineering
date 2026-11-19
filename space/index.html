@@ -3414,7 +3414,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 
                 <figure class="atlas-plate is-wide tl-hero">
                     <div class="atlas-canvas timeline-canvas">
-                        <canvas data-time="corridor" role="img" tabindex="0" aria-label="A 3D corridor of cosmic time seen in perspective: fifteen glowing rings recede from the Big Bang at the near end to the present day far away, joined by two rails and a dust field. Each ring is tinted by the temperature of the universe at that moment, from white hot at the start to cold blue at the present, with a key in the lower-left corner and a running age readout in the upper right. The selected station is orange. Use the scrubber, the station buttons or the arrow keys to move; drag to orbit."></canvas>
+                        <canvas data-time="corridor" role="img" tabindex="0" aria-label="A 3D corridor of cosmic time seen in perspective, which can be played as a cinematic tour with the space bar: fifteen glowing rings recede from the Big Bang at the near end to the present day far away, joined by two rails and a dust field. Each ring is tinted by the temperature of the universe at that moment, from white hot at the start to cold blue at the present, with a key in the lower-left corner and a running age readout in the upper right. The selected station is orange. Use the scrubber, the station buttons or the arrow keys to move; drag to orbit."></canvas>
                     </div>
                     <figcaption>
                         <p class="atlas-n">01 · the corridor</p>
@@ -3430,7 +3430,8 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                                aria-label="Position in the corridor, from the Big Bang to now" aria-valuetext="Big Bang">
                     </div>
                     <button type="button" id="timeline-play" class="sm-btn ghost" aria-pressed="false">Play the thirteen billion years</button>
-                    <p class="tl-hint">← → step · Home / End jump · drag to orbit · scroll to fly · every station has an address of its own, e.g. <code>#timeline/stars</code></p>
+                    <button type="button" data-cinema class="sm-btn ghost" aria-pressed="false">Cinema</button>
+                    <p class="tl-hint"><b>Space</b> plays the tour · <b>← →</b> step · <b>Home / End</b> jump · <b>F</b> or <i>Cinema</i> takes the plate full screen · drag to orbit · scroll to fly · every station has an address of its own, e.g. <code>#timeline/stars</code></p>
                 </div>
 
                 <div class="tl-stations" role="group" aria-label="Jump to a station">
@@ -6090,7 +6091,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 <script src="js/sm-comic.js?v=6.0"></script>
 <script src="js/atlas.js?v=6.3"></script>
 <script src="js/falak.js?v=6.4"></script>
-<script src="js/timeline.js?v=6.8"></script>
+<script src="js/timeline.js?v=6.9"></script>
 <script>
         /* ============ MERGED ROUTER · Space Memory routes ============ */
         window.addEventListener('DOMContentLoaded', function () {
@@ -7913,6 +7914,24 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         .tl-legend span { font-family: var(--font-body); font-size: 12px; line-height: 1.55; color: var(--cream-dim); }
         .timeline-canvas canvas:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
         @media (min-width: 760px) { .timeline-canvas canvas { height: 470px; } }
+        /* v6.9 · the cinema: the plate takes the whole screen and tours */
+        .timeline-canvas:fullscreen {
+            background: #05070f;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .timeline-canvas:fullscreen canvas {
+            height: 100vh !important;
+            height: 100svh !important;
+            width: 100vw;
+            cursor: none;
+        }
+        .timeline-canvas:fullscreen::after {
+            content: 'space pause · ← → stations · f leave';
+            position: absolute; left: 0; right: 0; bottom: 10px;
+            text-align: center; font-family: var(--font-mono); font-size: 10px;
+            letter-spacing: .14em; color: rgba(246,245,236,.30);
+            pointer-events: none;
+        }
         .tl-controls {
             display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px;
             margin: -2px 0 16px; padding: 14px 18px 16px;

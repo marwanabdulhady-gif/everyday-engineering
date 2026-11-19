@@ -275,12 +275,19 @@
     if (t < 7200) return (t / 60).toFixed(0) + ' min';
     if (t < 3.15e7) return (t / 86400).toFixed(0) + ' days';
     var yr = t / 3.1557e7;
+    /* a year and a half is not "0.0 kyr", which is what this used to print */
+    if (yr < 10) return yr.toFixed(1) + ' yr';
     if (yr < 1e6) return (yr / 1000).toFixed(yr < 1e4 ? 1 : 0) + ' kyr';
     if (yr < 1e9) return (yr / 1e6).toFixed(yr < 1e8 ? 0 : 0) + ' Myr';
     return (yr / 1e9).toFixed(yr < 1e10 ? 2 : 1) + ' Gyr';
   }
 
-  var state = { u: 0.0, sel: 'planck', yaw: 0.26, pitch: 0.14, playing: false, t0: 0 };
+  var state = {
+    u: 0.0, sel: 'planck', yaw: 0.26, pitch: 0.14, playing: false, t0: 0,
+    /* the cinematic layer: how fast the camera is travelling, how far it is
+       banking into the turn, and which rings were flown through just now */
+    speed: 0, roll: 0, pulses: {}, yawBase: null, pitchBase: null
+  };
 
   /* ---------------------------------------------------------
      01 · the corridor (3D)
@@ -339,6 +346,16 @@
     var f = norm(sub(tgt, pos));
     var r = norm(cross(f, [0, 1, 0]));
     var u = cross(r, f);
+    /* banking: rotate the two screen axes about the view direction, so the
+       corridor tips as the tour turns — the one cue that separates a camera
+       flying down a corridor from a corridor rotating in front of a camera */
+    var roll = state.roll || 0;
+    if (roll) {
+      var cc = Math.cos(roll), ss = Math.sin(roll);
+      var r0 = r, u0 = u;
+      r = [r0[0] * cc + u0[0] * ss, r0[1] * cc + u0[1] * ss, r0[2] * cc + u0[2] * ss];
+      u = [u0[0] * cc - r0[0] * ss, u0[1] * cc - r0[1] * ss, u0[2] * cc - r0[2] * ss];
+    }
     return { pos: pos, f: f, r: r, u: u };
   }
 
@@ -376,7 +393,10 @@
   function plateCorridor(cv) {
     var box = fit(cv); if (!box) return;
     var ctx = box.ctx, w = box.w, h = box.h;
-    var focal = Math.min(w * 0.62, h * 1.42);
+    var speed = state.speed || 0;
+    /* the lens opens as the camera accelerates: at speed the tunnel widens and
+       the rings sweep past the edges instead of sliding politely by */
+    var focal = Math.min(w * 0.62, h * 1.42) * (1 - 0.13 * speed);
     var cam = camera();
 
     /* ground */
@@ -393,13 +413,30 @@
       if (p && p.z < 16) list.push({ p: p, d: DUST[i] });
     }
     list.sort(function (a, b) { return b.p.z - a.p.z; });
+    /* the focus of expansion: every particle that moves, moves away from the
+       point the camera is heading for, so one projection of that point turns
+       the dust field into streaks for the cost of one division each */
+    var vp = speed > 0.06 ? project([0, 0, (camU() + 0.55) * LEN], cam, w, h, focal) : null;
     for (i = 0; i < list.length; i++) {
       p = list[i].p;
       var fade = Math.max(0, Math.min(1, 1.35 - p.z / 13));
       var size = Math.max(0.35, Math.min(2.1, 26 / p.z) * (0.4 + list[i].d.s));
       if (p.x < -20 || p.x > w + 20 || p.y < -20 || p.y > h + 20) continue;
-      ctx.fillStyle = 'rgba(' + (list[i].d.b > 0.86 ? '233,107,66' : '246,245,236') + ',' + (0.05 + fade * 0.42).toFixed(3) + ')';
-      ctx.fillRect(p.x, p.y, size, size);
+      var tint = list[i].d.b > 0.86 ? '233,107,66' : '246,245,236';
+      var alpha = (0.05 + fade * 0.42).toFixed(3);
+      if (vp) {
+        var sx = p.x - vp.x, sy = p.y - vp.y, sl = Math.sqrt(sx * sx + sy * sy) || 1;
+        var len = Math.min(26, (22 / p.z) * (0.5 + list[i].d.s)) * speed * 2.4;
+        hairline(ctx, p.x, p.y, p.x + (sx / sl) * len, p.y + (sy / sl) * len,
+          'rgba(' + tint + ',' + alpha + ')', 1);
+        /* the head of the streak stays a dot: at speed the field must still
+           read as dust, not as a wireframe of the direction of travel */
+        ctx.fillStyle = 'rgba(' + tint + ',' + alpha + ')';
+        ctx.fillRect(p.x - size / 2, p.y - size / 2, size, size);
+      } else {
+        ctx.fillStyle = 'rgba(' + tint + ',' + alpha + ')';
+        ctx.fillRect(p.x, p.y, size, size);
+      }
     }
 
     /* the two rails, so the corridor reads as a place */
@@ -510,6 +547,43 @@
       ctx.restore();
     }
 
+    /* rings flown through in the last three quarters of a second flash white
+       and bloom — the tour marks its own arrivals instead of printing them */
+    var nowT = performance.now();
+    Object.keys(state.pulses).forEach(function (id) {
+      var t0 = state.pulses[id];
+      var age = (nowT - t0) / 760;
+      if (!(age >= 0 && age <= 1)) { delete state.pulses[id]; return; }
+      var st = null;
+      for (var q = 0; q < STATIONS.length; q++) if (STATIONS[q].id === id) st = STATIONS[q];
+      if (!st) return;
+      var pc = project([0, 0, st.u * LEN], cam, w, h, focal);
+      if (!pc) return;
+      var pts = ringPoints(st.u, cam, w, h, focal, 54);
+      if (pts) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(246,245,236,' + ((1 - age) * 0.62).toFixed(3) + ')';
+        ctx.lineWidth = 1 + (1 - age) * 1.8;
+        ctx.beginPath();
+        pts.forEach(function (q2, k) { k ? ctx.lineTo(q2.x, q2.y) : ctx.moveTo(q2.x, q2.y); });
+        ctx.stroke();
+        ctx.restore();
+      }
+      glow(ctx, pc.x, pc.y, Math.min(120, 40 * pc.s * (0.4 + age)), '246,245,236', (1 - age) * 0.16);
+    });
+
+    /* the vignette: the corners go before the middle, which is what makes a
+       flat canvas read as a lens rather than as a poster */
+    var vg = ctx.createRadialGradient(w * 0.5, h * 0.52, Math.min(w, h) * 0.30,
+      w * 0.5, h * 0.52, Math.max(w, h) * 0.80);
+    vg.addColorStop(0, 'rgba(3,5,11,0)');
+    vg.addColorStop(0.70, 'rgba(3,5,11,.12)');
+    vg.addColorStop(1, 'rgba(3,5,11,.46)');
+    ctx.save();
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+
     /* labels live in a gutter at the right, in one manifest with a date
        column, each on a leader line — floating them over the rings reads as
        noise at this density */
@@ -591,6 +665,19 @@
           { color: W.cream, size: 6.6, align: 'center', track: .6 });
       }
     });
+    /* where the camera actually is, on the bar itself — the scrubber is below
+       the plate, and the plate should not need it to answer "how far along" */
+    var headX = bx0 + (bx1 - bx0) * Math.max(0, Math.min(1, state.u));
+    ctx.save();
+    ctx.fillStyle = W.orange;
+    ctx.beginPath();
+    ctx.moveTo(headX, by - 7);
+    ctx.lineTo(headX - 3.6, by - 1.5);
+    ctx.lineTo(headX + 3.6, by - 1.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
     label(ctx, narrowC ? 'drag to orbit' : 'drag to orbit · scroll to fly · click a ring', 14, h - 8,
       { color: 'rgba(246,245,236,.30)', size: 6.6, track: .5 });
   }
@@ -1632,16 +1719,58 @@
       btn.setAttribute('aria-pressed', state.playing ? 'true' : 'false');
     }
     if (state.playing) {
+      /* the tour is a camera move, not a slideshow: it swings a little as it
+         goes and hands the reader their own angles back when it stops */
+      state.yawBase = state.yaw;
+      state.pitchBase = state.pitch;
       state.t0 = performance.now() - state.u * 22000;
+      lastU = state.u; lastT = performance.now();
       loop();
+    } else {
+      if (typeof state.yawBase === 'number') { state.yaw = state.yawBase; state.pitch = state.pitchBase; }
+      state.yawBase = state.pitchBase = null;
+      state.speed = 0;
+      state.roll = 0;
+      drawAll();
     }
   }
 
+  var lastU = null, lastT = 0;
   function loop() {
     if (!state.playing) return;
-    var u = ((performance.now() - state.t0) % 22000) / 22000;
-    if (!state.sel) scrub(u);
-    else { state.u = u; drawAll(); }
+    var now = performance.now();
+    var u = ((now - state.t0) % 22000) / 22000;
+    var dt = Math.max(8, now - lastT);
+    lastT = now;
+
+    /* speed drives the lens, the streaks and the vignette weight */
+    var du = lastU === null ? 0 : u - lastU;
+    if (du < -0.5) du += 1;               /* wrapped round to the Big Bang */
+    if (du > 0.5) du -= 1;
+    var target = Math.min(1, (Math.abs(du) / dt) * 12000);
+    state.speed += (target - state.speed) * 0.22;
+
+    /* the swing, and the bank into it */
+    if (!REDUCED && typeof state.yawBase === 'number') {
+      var beforeYaw = state.yaw;
+      state.yaw = Math.max(-0.75, Math.min(0.75, state.yawBase + 0.26 * Math.sin(u * 11.5)));
+      state.pitch = Math.max(-0.5, Math.min(0.6, state.pitchBase + 0.05 * Math.sin(u * 7.1)));
+      var dyaw = state.yaw - beforeYaw;
+      state.roll += ((Math.max(-0.13, Math.min(0.13, dyaw * 26))) - state.roll) * 0.3;
+    }
+
+    /* a ring the camera has just flown through pulses */
+    if (du > 0 && du < 0.05) {
+      STATIONS.forEach(function (st) {
+        if (st.u > (lastU === null ? u : lastU) && st.u <= u) state.pulses[st.id] = now;
+      });
+    }
+    lastU = u;
+
+    if (state.sel) state.sel = null;
+    state.u = u;
+    paintPanel();
+    drawAll();
     requestAnimationFrame(loop);
   }
 
@@ -1649,7 +1778,7 @@
     var box = cv.getBoundingClientRect();
     var mx = ev.clientX - box.left, my = ev.clientY - box.top;
     var w = box.width, h = box.height;
-    var focal = Math.min(w * 0.62, h * 1.42);
+    var focal = Math.min(w * 0.62, h * 1.42) * (1 - 0.13 * (state.speed || 0));
     var cam = camera();
     var best = null, bestD = 1e9;
     STATIONS.forEach(function (s) {
@@ -1797,6 +1926,52 @@
       });
     }
 
+    /* ---------------------------------------------------------
+       the cinema: a full-screen tour, and the keyboard that
+       drives every other way of moving down the corridor
+       --------------------------------------------------------- */
+    var hostEl = cv.parentElement || cv;
+    var cineBtn = document.querySelector('[data-cinema]');
+
+    function setCinemaLabel(on) {
+      if (!cineBtn) return;
+      cineBtn.textContent = on ? 'Leave cinema' : 'Cinema';
+      cineBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    function toggleCinema() {
+      try {
+        if (document.fullscreenElement) {
+          if (document.exitFullscreen) document.exitFullscreen();
+          return;
+        }
+        if (hostEl.requestFullscreen) {
+          var rq = hostEl.requestFullscreen();
+          if (rq && rq.catch) rq.catch(function () { play(!state.playing); });
+          return;
+        }
+      } catch (e) { /* a blocked full screen is not a broken page */ }
+      play(!state.playing);
+    }
+    if (cineBtn) cineBtn.addEventListener('click', toggleCinema);
+    document.addEventListener('fullscreenchange', function () {
+      var on = !!document.fullscreenElement && document.fullscreenElement === hostEl;
+      setCinemaLabel(on);
+      if (on) play(true);
+      setTimeout(drawAll, 80);
+    });
+
+    cv.addEventListener('keydown', function (ev) {
+      var here = state.sel || nearestStation(state.u).id;
+      var idx = 0;
+      STATIONS.forEach(function (st, j) { if (st.id === here) idx = j; });
+      if (ev.key === ' ' || ev.key === 'Spacebar') { ev.preventDefault(); play(!state.playing); }
+      else if (ev.key === 'ArrowRight') { ev.preventDefault(); if (idx < 14) select(STATIONS[idx + 1].id); }
+      else if (ev.key === 'ArrowLeft') { ev.preventDefault(); if (idx > 0) select(STATIONS[idx - 1].id); }
+      else if (ev.key === 'Home') { ev.preventDefault(); select('planck'); }
+      else if (ev.key === 'End') { ev.preventDefault(); select('now'); }
+      else if (ev.key === 'f' || ev.key === 'F') { ev.preventDefault(); toggleCinema(); }
+    });
+
     document.querySelectorAll('[data-station]').forEach(function (b) {
       b.addEventListener('click', function () { select(b.getAttribute('data-station')); });
     });
@@ -1826,6 +2001,9 @@
       if (typeof st.yaw === 'number') state.yaw = st.yaw;
       if (typeof st.pitch === 'number') state.pitch = st.pitch;
       if (st.sel) state.sel = st.sel;
+      if (typeof st.speed === 'number') state.speed = st.speed;
+      if (typeof st.roll === 'number') state.roll = st.roll;
+      if (st.pulses) state.pulses = st.pulses;
     }
 
     paintPanel();

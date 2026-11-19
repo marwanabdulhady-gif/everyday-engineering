@@ -216,7 +216,7 @@ The plate height rule matters here: `prayers` uses `.atlas-canvas-xltall` (320 p
 mobile) because six labelled marks on an arc do not fit in 240 px. `render.mjs` reads the real
 height from the modifier class — it used to hard-code 640×250 and squashed every tall plate.
 
-## Deep Time — the 3D timeline (v6.5, deepened in v6.6, v6.7 and v6.8)
+## Deep Time — the 3D timeline (v6.5, deepened through v6.9)
 
 `#timeline` is the wing's only 3D page. Fifteen stations from the Planck time to now, in a corridor
 that recedes in perspective; drag to orbit, scroll to fly, click a ring, or use the scrubber and the

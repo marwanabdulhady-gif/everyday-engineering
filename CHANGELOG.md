@@ -6,6 +6,64 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v6.9 — 2026-11-19 — "the cinema"
+
+> **"Use the repos to push all of our 3d models and our ux experience to a whole unique super
+> mind blowing level."**
+
+The corridor stopped being a diagram you look at and became a shot you are inside.
+
+### 1 · The tour is a camera move
+
+- **Bank.** The camera's screen axes now rotate about the view direction by up to 7.5°, driven by how
+  fast the tour is turning. It is the one cue that separates *a camera flying down a corridor* from *a
+  corridor rotating in front of a camera*, and every 3D engine in the list (three.js OrbitControls,
+  deck.gl's controllers) gets it from the same place: a roll term in the view basis.
+- **The lens opens with speed.** Focal length is scaled by `1 − 0.13·speed`, so at speed the tunnel
+  widens and the rings sweep past the edge instead of sliding politely by.
+- **The dust becomes streaks.** Every moving particle moves away from one point — the focus of
+  expansion — so a single projection of that point turns 430 dots into motion lines for the cost of one
+  division each. The head of each streak stays a dot, so the field still reads as dust.
+- **Rings flash as you fly through them.** Crossing a station sets a 760 ms pulse: the ring redraws
+  white with a bloom. The tour marks its own arrivals instead of printing them.
+- **A vignette.** Corners fall off before the middle, which is what makes a flat canvas read as a lens
+  rather than a poster. Kept shallow (46 % at the extreme corner) so the manifest stays legible.
+- **The tour swings.** While playing, yaw and pitch wander on slow sines and the roll banks into the
+  turn; stopping hands the reader their own angles back exactly as they left them.
+
+### 2 · Cinema, and the keyboard
+
+A **Cinema** button (and `F`) takes the plate full screen: the canvas becomes 100 vh, the cursor is
+hidden, and a single line at the foot says *space pause · ← → stations · f leave*. Entering starts the
+tour; leaving restores the page. `Space` plays and pauses, `←`/`→` step station by station, `Home`/`End`
+jump to the Planck epoch or to now.
+
+### 3 · Two things tried and dropped
+
+- **A plan drawn from each model's own .glb.** I wrote a glTF reader with no decoder and no WebGL —
+  every primitive carries the min/max of its vertices, so walking the node tree and transforming eight
+  corners per mesh gives the machine's real bounding boxes. It worked (157 boxes for the Lunar Module,
+  119 for Perseverance) and it looked like a birdcage: these assets carry large shell primitives, so the
+  drawing was dominated by five boxes that are not the machine. **Deleted rather than shipped.**
+- **Editing the three.js bundle blind.** The machine viewer is a minified three.js build; this harness
+  has no WebGL, so any change to its lighting or materials would be unverifiable by the only method this
+  repository trusts. The models' one improvement this pass stays at the app layer: the v6.8 poster card.
+
+### 4 · Fixed on the way
+
+`ageText` printed **"0.0 kyr"** for anything between one year and a century. It now prints years up to
+ten, then kyr.
+
+### Verification
+
+**335 assertions** (up from 319), `timelinecheck` 30/30. Renders in `docs/screenshots/v6.9/`:
+`corridor.png` at rest, `cine-slow.png` (speed 0.25), `cine-fast.png` (0.92, with streaks and bank),
+`cine-pass.png` (a ring pulsing as the camera crosses it), `narrow-corridor.png` at 380 px. The
+cinematic fields are pinnable through `__TIMELINE_STATE__` (`speed`, `roll`, `pulses`), so every one of
+those frames is reproducible.
+
+---
+
 ## v6.8 — 2026-11-19 — "the axis is an instrument, the camera flies"
 
 > **"Use the needed from here to improve our 3d models and our 3d journeys and universe timeline."**

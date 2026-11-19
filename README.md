@@ -2,6 +2,14 @@
 
 **Seventy-four interactive 3D models in one static site — plus a Space Wing of thirteen spacecraft.** Thirty-six lectures about the engineered world you already live in — houses, water, power, networks, machines, roads and systems — plus a **Heritage Collection** of fourteen inventions from *1001 Inventions: Muslim Heritage in Our World*, a **Robotics Collection** of twenty-four lectures from TTC's *Robotics* course (Dr John Long), and the **Space Wing** (`space/`): the mission viewer and the Space Memory archive merged into a second document that ships beside this one. Every record has a written story, an explorable 3D model, sliders, a cinematic story mode and a quiz.
 
+**v6.9 makes the corridor a shot.** The Deep Time corridor no longer slides down a tunnel — it
+**banks** into its own turn, its **lens opens with speed**, the dust field turns into **streaks that
+stream from the focus of expansion**, and every ring **flashes white as the camera flies through it**. A
+new *Cinema* button (or `F`) takes the plate **full screen** and starts the tour; `Space` plays and
+pauses, `←`/`→` step station to station, `Home`/`End` jump to the Planck epoch or to now, and the keys
+are printed inside the full-screen frame. Stopping hands you your own orbit back exactly as you left it.
+(I also tried drawing a plan of each machine from its own .glb bounding boxes — real data, wrong picture:
+the assets carry large shell primitives, so it came out a birdcage. Deleted rather than shipped.)
 **v6.8 makes the axis an instrument.** Deep Time gains a sixth plate: every station on the one honest
 log axis, in four lanes by *how its date is known* (nine measured, four calculated, two simulated, and
 one lane left empty for *illustrative* — nothing here is invented), and this one you can **zoom**: wheel

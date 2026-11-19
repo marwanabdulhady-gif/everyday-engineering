@@ -302,3 +302,37 @@ vendoring a renderer to hide it.
 - coordinate morphing on plate 05 (animation, unverifiable in a still);
 - the machine viewer's lighting and materials (needs a GPU in the harness);
 - a cosmic-web layer (needs WebGL or shipped simulation data).
+
+---
+
+## 10 · v6.9 — the tour becomes a shot
+
+### The rule this pass follows
+
+A still frame must not change. The cinematic layer only exists while the tour is running: roll,
+speed, streaks, pulses and the swing all key off `state.playing` and `state.speed`, and stopping
+restores the reader's own yaw and pitch. `corridor.png` at rest is the same composition it was.
+
+### The effects, and why each earns its cost
+
+| Effect | Cost | Why |
+|---|---|---|
+| bank (±7.5°) | one rotation of two basis vectors | separates a moving camera from a rotating object |
+| lens opens with speed | one multiply on focal | reads as *fast*, not as *zoomed* |
+| dust streaks from the focus of expansion | one projection + one division per particle | 430 static dots become travel, and stay cheap |
+| arrival pulses | one ring redraw for 760 ms | the tour narrates its own arrivals |
+| vignette | one radial gradient | a lens, not a poster — kept at 46 %, tuned down from 80 % |
+| swing + restore | two sines and a saved pair | a hand-held camera, with the reader's angles given back |
+
+### Cinema
+
+Full screen is a UX decision, not a gimmick: the plate is the page, and at 1100 px it is a figure. In
+full screen the keys are printed inside the frame — `space pause · ← → stations · f leave` — because a
+shortcut nobody can see is not a shortcut.
+
+### The models, again
+
+Tried and rejected: a plan of each machine from its own .glb bounding boxes. Real data (157 boxes for
+the Lunar Module), wrong picture (five shell primitives dominate the model, so the drawing is a
+birdcage). Deleted. The stage itself remains off-limits until there is a GPU in the harness — the audit
+records the exact trade and offers the alternative.
