@@ -28,6 +28,29 @@
   --label-size: 11px;
   --label-track: 0.14em;
   --ring: 2px solid var(--orange);
+  /* v6.2 · the muted grey, two steps darker, for the smallest labels that
+     sit on cream paper. #778079 is 3.73:1 at 14.5px — under AA. */
+  --muted-2: #5f6a62;
+}
+
+/* --------------------------------------------------------- masthead labels */
+/* The two smallest things in the masthead were the only text on the site
+   measured below AA against the cream bar. Same grey, darker; hover and the
+   selected language keep their own colours. */
+.masthead nav a {
+  color: var(--muted-2);
+}
+.lang-switch .lang-en {
+  color: var(--cream);
+}
+.lang-switch .lang-ar {
+  color: var(--muted-2);
+}
+html[data-lang='ar'] .lang-switch .lang-en {
+  color: var(--muted-2);
+}
+html[data-lang='ar'] .lang-switch .lang-ar {
+  color: var(--cream);
 }
 
 /* ------------------------------------------------------------- focus ring */

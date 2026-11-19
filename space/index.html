@@ -1282,7 +1282,7 @@
             padding: 100px 20px
         }
 
-        .soon h2 {
+        .soon :is(h1, h2) {
             font-family: var(--font-display);
             font-size: var(--fs-display);
             font-weight: var(--fw-regular);
@@ -1676,7 +1676,9 @@
         .mis-stage-veil { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(3, 10, 20, .72), transparent 26%, transparent 52%, rgba(3, 10, 20, .92)) }
         .mis-stage-copy { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 0 clamp(20px, 4vw, 48px) clamp(20px, 3vh, 34px); pointer-events: none }
         .mis-world { display: inline-block; font-family: var(--font-mono); font-size: var(--fs-micro); font-weight: 500; line-height: 1.4; letter-spacing: .14em; text-transform: uppercase; color: var(--cy) }
-        .mis-stage-copy h2 { font-family: var(--font-display); font-size: var(--fs-title); font-weight: var(--fw-regular); line-height: var(--lh-tight); letter-spacing: var(--ls-display); margin: 6px 0 4px; text-shadow: 0 0 24px rgba(37, 182, 255, .5) }
+        /* v6.2 · the mission title is the page's h1 now, and the blue glow
+           belonged to the pre-v5.9 look */
+        .mis-stage-copy :is(h1, h2) { font-family: var(--font-display); font-size: var(--fs-title); font-weight: var(--fw-regular); line-height: var(--lh-tight); letter-spacing: var(--ls-display); margin: 6px 0 4px; text-shadow: none }
         .mis-stage-copy .sub { margin: 0; max-width: 60ch; color: var(--cy2); font-family: var(--font-body); font-size: var(--fs-small); line-height: 1.55 }
         .mis-scroll-cue {
             display: inline-flex;
@@ -1880,7 +1882,7 @@
             .mis { max-width: none; padding: 0 0 70px }
             .mis-tools { top: 118px; right: 10px; gap: 7px }
             .mis-back { padding: 8px 12px; font-size: 10px }
-            .mis-stage-copy h2 { font-size: 21px }
+            .mis-stage-copy :is(h1, h2) { font-size: 21px }
             .mis-stage-copy .sub { font-size: 13px }
             #mission figure .mascot { right: -4px; width: 86px; bottom: -10px }
             .globe-stage { width: 92vw }
@@ -2153,12 +2155,15 @@
 /* Choice screen */
 .path-card { transition: transform .4s cubic-bezier(.16,1,.3,1), border-color .3s, box-shadow .3s; }
 .path-card:hover, .path-card:focus-visible { transform: translateY(-6px); }
-:focus-visible { outline: 2px solid #70B5FF; outline-offset: 3px; }
+:focus-visible { outline: var(--w-ring, #e96b42); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .path-card { transition: none !important; } }
 
 /* --- Space Memory · journey --- */
 
-#breakupScene .bx-core,#breakupScene .bx-ring{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:9999px}
+/* v6.2 · the scene was renamed to #sm-breakupScene and this rule kept the old
+   id, so the core lost its 64px circle and the rings lost their spacing */
+#breakupScene .bx-core,#breakupScene .bx-ring,
+#sm-breakupScene .bx-core,#sm-breakupScene .bx-ring{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:9999px}
 .bx-core{display:flex;align-items:center;justify-content:center;font:600 10px/1 monospace;color:#fc3d21;background:radial-gradient(circle,#fc3d2155,#fc3d2110 70%);border:1px solid #fc3d2199;box-shadow:0 0 24px #fc3d2166;animation:bxPulse 2s ease-in-out infinite;z-index:2}
 @keyframes bxPulse{50%{scale:1.12;box-shadow:0 0 38px #fc3d2199}}
 .bx-ring{border:1.5px solid #fc3d21;opacity:0;z-index:1}
@@ -2448,7 +2453,14 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         <button type="button" class="ee-menu-btn" id="ee-menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Open the sections menu" hidden>
             <span class="ee-bars" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
-        <nav id="nav" aria-label="Space Wing"><a href="#home">Home</a><a href="#memory">Memory</a><a href="#journey">Journey</a><a href="#memory-worlds">Artifacts</a><a href="#worlds">Explore</a><a href="#game">Games</a><a href="#quiz">Quiz</a><a href="#comic">Comic</a></nav>
+        <!-- v6.1 · the strip now follows the reading order the pages themselves use:
+             the four numbered chapters run Memory → Journey → Artifacts → Quiz →
+             Comic, and the two tools (Explore, Games) come after them. It used
+             to interleave them (… Artifacts · Explore · Games · Quiz · Comic),
+             so the nav disagreed with the chain at the foot of every chapter.
+             The two .ee-menu-group spans are the phone panel's group headings;
+             they are display:none on the strip. -->
+        <nav id="nav" aria-label="Space Wing"><a href="#home">Home</a><span class="ee-menu-group">Space Memory</span><a href="#memory">Memory</a><a href="#journey">Journey</a><a href="#memory-worlds">Artifacts</a><a href="#quiz">Quiz</a><a href="#comic">Comic</a><span class="ee-menu-group ee-menu-group-tools">The Wing</span><a href="#worlds">Explore</a><a href="#game">Games</a></nav>
         <a class="ee-main-link" href="../">Main site <span aria-hidden="true">&rarr;</span></a>
         <div class="snd" id="snd">
             <button type="button" class="snd-btn" id="snd-btn" aria-label="Audio settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="snd-panel">
@@ -2622,7 +2634,8 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 
                 <div class="sm-rail">
                     <a href="#journey"><i>01 · Story</i><b>The Journey</b><span>Launch, separation, and the pieces that never came home.</span></a>
-                    <a href="#worlds"><i>02 · Archive</i><b>Explore Worlds</b><span>Fly the 3D globes and open all nine mission dossiers.</span></a>
+                    <a href="#memory-worlds"><i>02 · Archive</i><b>The Artifacts</b><span>Eight pieces recovered from the missions, logged as you find them.</span></a>
+                    <a href="#worlds"><i>Explore</i><b>Fly the Worlds</b><span>Nine mission dossiers, one 3D globe for each place they landed.</span></a>
                     <a href="#quiz"><i>03 · Check</i><b>Mission Quiz</b><span>Five questions, and the AI can help you learn what you missed.</span></a>
                     <a href="#comic/mars/0/comic"><i>04 · Read</i><b>Marv's Comic</b><span>Fifteen pages of the little rover that could.</span></a>
                 </div>
@@ -2633,6 +2646,11 @@ body.sm-mode { --sm-ink: #e8f3ff; }
     <section id="journey" class="page sm-page" aria-labelledby="journey-title">
         <div class="sm-scope">
             <div class="sm-scope-inner">
+                <!-- v6.2 · every page of the wing has one h1 now. Journey's
+                     visible headings are all chapter headings, so its title is
+                     the page name: read by a screen reader, not by the eye. It
+                     also gives aria-labelledby the id it has named since v5.x. -->
+                <h1 class="sr-only" id="journey-title">The Journey</h1>
                 <span class="sm-eyebrow">Space Memory · Chapter 01</span>
                 <section  >
     <div class="sm-journey-row">
@@ -2725,8 +2743,8 @@ body.sm-mode { --sm-ink: #e8f3ff; }
     </div>
   </section>
                 <div class="sm-actions sm-actions-end">
-                    <a class="sm-btn ghost" href="#memory">← Back to Memory</a>
-                    <a class="sm-btn" href="#worlds">Explore the worlds →</a>
+                    <a class="sm-btn ghost" href="#memory">← Memory</a>
+                    <a class="sm-btn" href="#memory-worlds">Artifacts →</a>
                 </div>
             </div>
         </div>
@@ -2735,7 +2753,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
     <section id="memory-worlds" class="page sm-page" aria-labelledby="mw-title">
         <div class="sm-scope">
             <div class="sm-scope-inner">
-                <span class="sm-eyebrow">Space Memory · Chapter 02</span>
+                <div style="text-align:center;margin-bottom:26px"><span class="sm-eyebrow">Space Memory · Chapter 02</span></div>
                 
   
     
@@ -2743,7 +2761,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-nasa-blue/30 border border-nasa-blue/50 text-nasa-lightBlue font-mono text-xs">
       <span>PLANETARY EXPLORATION</span>
       </div>
-      <h2 class="font-nasa font-bold text-3xl sm:text-5xl text-white">Choose a Destination World</h2>
+      <h1 class="sm-page-title" id="mw-title">Choose a Destination World</h1>
       <p class="text-gray-300 max-w-xl mx-auto">Toggle between target destinations to locate lost mission hardware on the surface.</p>
 
       <!-- World Switcher Buttons -->
@@ -2790,7 +2808,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 <div class="sm-actions sm-actions-end">
                     <a class="sm-btn ghost" href="#journey">← Journey</a>
                     <span style="font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8fa3bd">Archive <b data-found>0</b>/8 logged</span>
-                    <a class="sm-btn" href="#quiz">Take the quiz →</a>
+                    <a class="sm-btn" href="#quiz">Quiz →</a>
                 </div>
             </div>
         </div>
@@ -2832,7 +2850,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 </div>
     </section>
 
-    <section id="quiz" class="page sm-page">
+    <section id="quiz" class="page sm-page" aria-labelledby="quiz-title">
         <div class="sm-scope">
             <div class="sm-scope-inner" style="max-width:880px">
                 <div style="text-align:center;margin-bottom:26px">
@@ -2842,21 +2860,23 @@ body.sm-mode { --sm-ink: #e8f3ff; }
   
     <div class="max-w-3xl w-full mx-auto text-center space-y-8">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-nasa-red/20 border border-nasa-red/50 text-nasa-red font-mono text-xs">
-        <span>05</span> — <span>MISSION CHECK ASSESSMENT</span>
+        <span>03</span> — <span>MISSION CHECK</span>
       </div>
-      <h2 class="font-nasa font-bold text-3xl sm:text-5xl text-white">Test Your NASA Knowledge</h2>
+      <h1 class="sm-page-title" id="quiz-title">Test Your NASA Knowledge</h1>
       <p class="text-gray-300 max-w-lg mx-auto">Answer all 5 questions and check your final mission score.</p>
       <div class="sm-glass sm-quiz-shell space-y-5">
         <div class="flex items-center justify-between gap-4 text-xs font-mono">
           <span class="text-gray-400">QUESTION <span id="quizQuestionNumber">1</span> / 5</span>
           <span class="text-nasa-lightBlue">SCORE: <span id="quizScore">0</span></span>
         </div>
-        <div class="w-full sm-quiz-bar">
+        <div class="w-full sm-quiz-bar" role="progressbar" aria-label="Questions answered" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1">
           <div id="quizProgress"></div>
         </div>
-        <h3 id="quizQuestion" class="text-white text-lg sm:text-xl font-semibold leading-relaxed"></h3>
-        <div id="quizOptions" class="space-y-3"></div>
-        <div id="quizFeedback" class="hidden p-4 rounded-xl text-sm font-mono text-center"></div>
+        <!-- v6.2 · a heading level two without dragging in the page-title
+             styling .sm-scope h2 would apply to it -->
+        <p id="quizQuestion" role="heading" aria-level="2" class="text-white text-lg sm:text-xl font-semibold leading-relaxed"></p>
+        <div id="quizOptions" class="space-y-3" role="group" aria-labelledby="quizQuestion"></div>
+        <div id="quizFeedback" class="hidden p-4 rounded-xl text-sm font-mono text-center" role="status" aria-live="polite"></div>
         <div id="quizResult" class="hidden p-5 rounded-2xl bg-nasa-blue/20 border border-nasa-blue/50 text-center space-y-3">
           <div class="text-xs font-mono tracking-widest text-nasa-lightBlue">MISSION RESULT</div>
           <div id="quizResultScore" class="font-nasa font-black text-4xl text-white">0 / 5</div>
@@ -2878,19 +2898,27 @@ body.sm-mode { --sm-ink: #e8f3ff; }
     </div>
   
                 <div class="sm-actions sm-actions-end">
-                    <a class="sm-btn ghost" href="#memory-worlds">← Worlds</a>
+                    <a class="sm-btn ghost" href="#memory-worlds">← Artifacts</a>
                     <a class="sm-btn" href="#comic">Comic →</a>
                 </div>
             </div>
         </div>
     </section>
 
-    <section id="comic" class="page sm-page">
+    <section id="comic" class="page sm-page" aria-labelledby="comicTitle">
         <div class="sm-scope">
             <div class="sm-scope-inner" style="max-width:1000px">
                 <div style="text-align:center;margin-bottom:26px">
                     <span class="sm-eyebrow">Space Memory · Chapter 04</span>
                 </div>
+
+    <div class="w-full max-w-5xl"><button id="backBtn" class="hidden px-4 py-2 rounded-full nasa-glass hover:border-nasa-red/60 transition-colors font-nasa text-sm"><i class="fa-solid fa-arrow-left mr-2"></i><span id="backLbl">Back to worlds</span></button></div>
+    <div class="text-center space-y-3 max-w-2xl mx-auto">
+      <!-- v6.2 · the shelf names itself the same in the markup as in the
+           script, so the first paint is not a different page -->
+      <h1 id="comicTitle" class="sm-page-title">The Comic Shelf</h1>
+      <p id="comicSub" class="text-gray-300">Marv’s Mars comic is ready to read. The Moon and Deep Space are still being drawn.</p>
+    </div>
 
     <!-- v6.0 · the comic was three clicks deep (world → story → format) and the
          shelf that held it looked like three unlinked words, so nobody found
@@ -2901,17 +2929,12 @@ body.sm-mode { --sm-ink: #e8f3ff; }
       <span class="sm-now-art"><img id="comicNowArt" src="images/comic-01.jpg" alt="" decoding="async"></span>
       <div class="sm-now-body">
         <p class="sm-now-kicker">Read it now</p>
-        <h3 class="sm-now-title" id="comicNowTitle">Marv's Comic Book</h3>
+        <p class="sm-now-title" id="comicNowTitle">Marv's Comic Book</p>
         <p class="sm-now-meta" id="comicNowMeta">15 pages · Mars · the rover that would not quit</p>
       </div>
       <a class="sm-now-go" id="comicNowGo" href="#comic/mars/0/comic">Open the comic <span aria-hidden="true">→</span></a>
     </div>
 
-    <div class="w-full max-w-5xl"><button id="backBtn" class="hidden px-4 py-2 rounded-full nasa-glass hover:border-nasa-red/60 transition-colors font-nasa text-sm"><i class="fa-solid fa-arrow-left mr-2"></i><span id="backLbl">Back to worlds</span></button></div>
-    <div class="text-center space-y-3 max-w-2xl">
-      <h2 id="comicTitle" class="sm-page-title">Choose a World</h2>
-      <p id="comicSub" class="text-gray-300">Pick a world to find its stories.</p>
-    </div>
 
     <div id="stageWorlds" class="sm-stage w-full max-w-7xl grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-8 mt-4">
       <button class="sm-world-card" data-w="moon" style="--c:#cbd5e1" aria-label="The Moon comics">
@@ -2949,16 +2972,17 @@ body.sm-mode { --sm-ink: #e8f3ff; }
   
                 <div class="sm-actions sm-actions-end">
                     <a class="sm-btn ghost" href="#quiz">← Quiz</a>
-                    <a class="sm-btn" href="#memory">Back to Memory →</a>
+                    <a class="sm-btn" href="#memory">Memory →</a>
                 </div>
             </div>
         </div>
     </section>
 
-    <section id="worlds" class="page">
+    <section id="worlds" class="page" aria-labelledby="worlds-title">
         <div class="wrap">
-            <h2>Explore by Worlds</h2>
-            <p class="sub">Explore by worlds and the real places where these machines actually landed.</p>
+            <p class="sm-eyebrow">The Wing · Explore</p>
+            <h1 class="sm-page-title" id="worlds-title">Explore by Worlds</h1>
+            <p class="sub">The real places where these machines actually landed.</p>
             <div class="world-tabs">
                 <button type="button" data-w="Moon" class="on"><svg class="wicon" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 0h4v1h-4zM2 1h4v1h-4zM1 2h4v1h-4zM0 3h4v1h-4zM0 4h4v1h-4zM7 4h2v1h-2zM0 5h4v1h-4zM6 5h4v1h-4zM0 6h4v1h-4zM7 6h2v1h-2zM0 7h4v1h-4zM1 8h4v1h-4zM2 9h4v1h-4zM3 10h4v1h-4z"/></svg>Moon</button>
                 <button type="button" data-w="Mars"><svg class="wicon" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M4 0h4v1h-4zM2 1h8v1h-8zM1 2h2v1h-2zM5 2h6v1h-6zM0 3h4v1h-4zM5 3h6v1h-6zM0 4h12v1h-12zM0 5h12v1h-12zM1 6h10v1h-10zM1 7h6v1h-6zM9 7h2v1h-2zM2 8h8v1h-8zM4 9h4v1h-4z"/></svg>Mars</button>
@@ -2980,10 +3004,16 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 <p id="world-card-text"></p>
                 <p class="world-card-note">An encounter, not a landing: on a giant planet the pin marks where the pass is shown, not a place to stand.</p>
             </aside>
+            <!-- v6.1 · Explore and Games were the only pages with no way out
+                 but the strip. Same row as every chapter ends with. -->
+            <div class="sm-actions sm-actions-end">
+                <a class="sm-btn ghost" href="#memory">← Memory</a>
+                <a class="sm-btn" href="#game">Games →</a>
+            </div>
         </div>
     </section>
 
-    <section id="mission" class="page">
+    <section id="mission" class="page" aria-labelledby="mission-title">
         <div class="mis">
             <div class="mis-stage">
                 <div id="machine-host"></div>
@@ -2991,7 +3021,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 <div id="machine-zone" class="mis-zone" aria-hidden="true"></div>
                 <div class="mis-stage-copy">
                     <span class="mis-world" id="mission-world">The Moon · Sea of Tranquility</span>
-                    <h2 id="mission-title">Apollo Lunar Modules</h2>
+                    <h1 id="mission-title">Apollo Lunar Modules</h1>
                     <p class="sub" id="mission-sub">Meet Eagle, the first crewed vehicle to land on the Moon.</p>
                     <button type="button" class="mis-scroll-cue" id="mission-scroll-cue" aria-label="Read about it">
                         <span>Read about it</span>
@@ -3187,10 +3217,11 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         </div>
     </section>
 
-    <section id="game" class="page">
+    <section id="game" class="page" aria-labelledby="game-title">
         <div class="pz gm" id="gm-menu">
-            <h2>Choose Your Game</h2>
-            <p class="sub">Pick a level and start playing.</p>
+            <p class="sm-eyebrow">The Wing · Games</p>
+            <h1 class="sm-page-title" id="game-title">Choose Your Game</h1>
+            <p class="sub">Two ways to put a spacecraft back together. Pick a level and start playing.</p>
             <div class="gm-grid">
                 <button class="gm-card easy" type="button" data-mode="easy">
                     <span class="gm-ic"><svg class="pxi" viewBox="0 0 16 16" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><rect x="6" y="1" width="4" height="1" fill="#062a44"/><rect x="5" y="2" width="1" height="1" fill="#062a44"/><rect x="6" y="2" width="1" height="1" fill="#a8ecff"/><rect x="7" y="2" width="3" height="1" fill="#37b6ee"/><rect x="10" y="2" width="1" height="1" fill="#062a44"/><rect x="5" y="3" width="1" height="1" fill="#062a44"/><rect x="6" y="3" width="1" height="1" fill="#a8ecff"/><rect x="7" y="3" width="3" height="1" fill="#37b6ee"/><rect x="10" y="3" width="1" height="1" fill="#062a44"/><rect x="2" y="4" width="13" height="1" fill="#062a44"/><rect x="2" y="5" width="1" height="1" fill="#062a44"/><rect x="3" y="5" width="1" height="1" fill="#a8ecff"/><rect x="4" y="5" width="10" height="1" fill="#37b6ee"/><rect x="14" y="5" width="1" height="1" fill="#062a44"/><rect x="2" y="6" width="1" height="1" fill="#062a44"/><rect x="3" y="6" width="11" height="1" fill="#37b6ee"/><rect x="14" y="6" width="1" height="1" fill="#062a44"/><rect x="2" y="7" width="1" height="1" fill="#062a44"/><rect x="3" y="7" width="9" height="1" fill="#37b6ee"/><rect x="12" y="7" width="4" height="1" fill="#062a44"/><rect x="2" y="8" width="1" height="1" fill="#062a44"/><rect x="3" y="8" width="9" height="1" fill="#37b6ee"/><rect x="12" y="8" width="1" height="1" fill="#062a44"/><rect x="13" y="8" width="1" height="1" fill="#37b6ee"/><rect x="14" y="8" width="1" height="1" fill="#a8ecff"/><rect x="15" y="8" width="1" height="1" fill="#062a44"/><rect x="2" y="9" width="1" height="1" fill="#062a44"/><rect x="3" y="9" width="9" height="1" fill="#37b6ee"/><rect x="12" y="9" width="1" height="1" fill="#062a44"/><rect x="13" y="9" width="2" height="1" fill="#37b6ee"/><rect x="15" y="9" width="1" height="1" fill="#062a44"/><rect x="2" y="10" width="1" height="1" fill="#062a44"/><rect x="3" y="10" width="9" height="1" fill="#37b6ee"/><rect x="12" y="10" width="4" height="1" fill="#062a44"/><rect x="2" y="11" width="1" height="1" fill="#062a44"/><rect x="3" y="11" width="11" height="1" fill="#37b6ee"/><rect x="14" y="11" width="1" height="1" fill="#062a44"/><rect x="2" y="12" width="1" height="1" fill="#062a44"/><rect x="3" y="12" width="11" height="1" fill="#37b6ee"/><rect x="14" y="12" width="1" height="1" fill="#062a44"/><rect x="2" y="13" width="13" height="1" fill="#062a44"/></svg></span><b>Easy</b>
@@ -3200,6 +3231,13 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                     <span class="gm-ic"><svg class="pxi" viewBox="0 0 16 16" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><rect x="2" y="1" width="8" height="1" fill="#2a1204"/><rect x="2" y="2" width="1" height="1" fill="#2a1204"/><rect x="3" y="2" width="2" height="1" fill="#f2fbff"/><rect x="5" y="2" width="4" height="1" fill="#c3d7e8"/><rect x="9" y="2" width="1" height="1" fill="#2a1204"/><rect x="2" y="3" width="1" height="1" fill="#2a1204"/><rect x="3" y="3" width="2" height="1" fill="#f2fbff"/><rect x="5" y="3" width="4" height="1" fill="#c3d7e8"/><rect x="9" y="3" width="1" height="1" fill="#2a1204"/><rect x="2" y="4" width="8" height="1" fill="#2a1204"/><rect x="7" y="5" width="3" height="1" fill="#2a1204"/><rect x="7" y="6" width="1" height="1" fill="#2a1204"/><rect x="8" y="6" width="2" height="1" fill="#ff8a1f"/><rect x="10" y="6" width="1" height="1" fill="#2a1204"/><rect x="8" y="7" width="1" height="1" fill="#2a1204"/><rect x="9" y="7" width="2" height="1" fill="#ff8a1f"/><rect x="11" y="7" width="1" height="1" fill="#2a1204"/><rect x="8" y="8" width="1" height="1" fill="#2a1204"/><rect x="9" y="8" width="2" height="1" fill="#ff8a1f"/><rect x="11" y="8" width="1" height="1" fill="#2a1204"/><rect x="9" y="9" width="1" height="1" fill="#2a1204"/><rect x="10" y="9" width="2" height="1" fill="#ff8a1f"/><rect x="12" y="9" width="1" height="1" fill="#2a1204"/><rect x="9" y="10" width="1" height="1" fill="#2a1204"/><rect x="10" y="10" width="2" height="1" fill="#ff8a1f"/><rect x="12" y="10" width="1" height="1" fill="#2a1204"/><rect x="10" y="11" width="1" height="1" fill="#2a1204"/><rect x="11" y="11" width="2" height="1" fill="#ff8a1f"/><rect x="13" y="11" width="1" height="1" fill="#2a1204"/><rect x="10" y="12" width="1" height="1" fill="#2a1204"/><rect x="11" y="12" width="2" height="1" fill="#ff8a1f"/><rect x="13" y="12" width="1" height="1" fill="#2a1204"/><rect x="11" y="13" width="2" height="1" fill="#2a1204"/></svg></span><b>Hard</b>
                     <small>Build a spacecraft, name it, choose a destination, and explore.</small>
                 </button>
+            </div>
+            <!-- v6.2 · the games menu was the last page with no way out but the
+                 strip. The run screens keep their own controls; the menu is a
+                 page, and pages end the same way. -->
+            <div class="sm-actions sm-actions-end gm-actions">
+                <a class="sm-btn ghost" href="#worlds">← Explore</a>
+                <a class="sm-btn" href="#memory">Memory →</a>
             </div>
         </div>
         <div class="pz" id="pz-screen" hidden>
@@ -3304,10 +3342,12 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         </div>
     </section>
 
-    <section id="soon" class="page">
+    <section id="soon" class="page" aria-labelledby="st2">
         <div class="soon">
             <div>
-                <h2 id="st2"></h2>
+                <!-- v6.2 · the router fills this in; an empty h1 was the one
+                     page a screen reader could not name -->
+                <h1 id="st2">Coming soon</h1>
                 <p class="sub">This page is coming soon.</p><a class="cta cta-static" href="#home">Back to Home</a>
             </div>
         </div>
@@ -5198,6 +5238,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 const href = a.getAttribute('href');
                 const isMatch = href === '#' + h || href === '/' + h || (h === 'home' && (href === '/' || href === '#home'));
                 a.classList.toggle('on', isMatch);
+                if (isMatch) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
             });
             if (id === 'soon') document.getElementById('st2').textContent = nm[h] || 'Page';
             jumpToTop();
@@ -5259,10 +5300,20 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 if (!animate) { void ink.offsetWidth; ink.style.transition = ''; }
             }
             function lightTab(h) {
+                /* v6.1 · the marker follows the address, not this router's idea
+                   of the page. Space Memory's fragments (#memory, #comic, …) are
+                   not routes this router knows, so it kept falling back to
+                   'home' and lighting Home while the reader was on the Comic.
+                   Read the fragment's first segment instead, which also makes a
+                   deep link like #comic/mars/0/comic mark its own page. */
+                const head = (location.hash || '').replace(/^#+/, '').split('/')[0];
+                if (head && document.querySelector('#nav a[href="#' + head + '"]')) h = head;
                 document.querySelectorAll('#nav a').forEach(a => {
                     const href = a.getAttribute('href');
                     const isMatch = href === '#' + h || href === '/' + h || (h === 'home' && (href === '/' || href === '#home'));
                     a.classList.toggle('on', isMatch);
+                    if (isMatch) a.setAttribute('aria-current', 'page');
+                    else a.removeAttribute('aria-current');
                 });
                 placeInk(true);
             }
@@ -5443,7 +5494,9 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 pageEls().forEach(p => p.classList.toggle('on', p.id === id));
                 document.querySelectorAll('#nav a').forEach(a => {
                     const href = a.getAttribute('href');
-                    a.classList.toggle('on', href === '#' + id);
+                    const on = href === '#' + id;
+                    a.classList.toggle('on', on);
+                    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
                 });
                 document.body.dataset.smPage = (document.getElementById(id) || {}).id === id ? (SM_DATA[id] || '') : '';
                 window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
@@ -5528,7 +5581,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             color: #fff; border-color: var(--cy);
             background: rgba(37, 182, 255, .18); box-shadow: 0 0 18px rgba(37, 182, 255, .5);
         }
-        .ee-menu-btn:focus-visible { outline: 2px solid var(--cy); outline-offset: 3px; }
+        .ee-menu-btn:focus-visible { outline: var(--w-ring); outline-offset: 3px; }
         .ee-bars { position: relative; width: 18px; height: 12px; }
         .ee-bars i {
             position: absolute; left: 0; right: 0; height: 2px; border-radius: 2px;
@@ -5646,6 +5699,24 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             '<a href="../#/lab">The Lab</a>';
         nav.appendChild(group);
 
+        /* 1b · v6.1 · "Main site" returned to the front door whatever page you
+               left, so a reader who came from #/heritage landed on the hero and
+               had to find Heritage again. If the referrer is the site itself,
+               hand back the page they came from. */
+        (function () {
+            /* the Referer header drops the fragment, so the main site writes the
+               page it is on into sessionStorage before handing over */
+            var from = '';
+            try { from = sessionStorage.getItem('ee:from') || ''; } catch (e) { from = ''; }
+            if (!from) return;
+            if (from !== '#/' && from.charAt(0) !== '#' ) return;
+            [document.querySelector('.ee-main-link')].concat([].slice.call(nav.querySelectorAll('a')))
+                .forEach(function (a) {
+                    if (!a) return;
+                    if (a.getAttribute('href') === '../') a.setAttribute('href', '../' + from);
+                });
+        })();
+
         /* 2 · the disclosure, with the same contract as the main masthead */
         function isOpen() { return body.getAttribute('data-ee-nav') === 'open'; }
         function setOpen(open) {
@@ -5669,9 +5740,18 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         btn.removeAttribute('hidden');
         setOpen(false);
         btn.addEventListener('click', function () { setOpen(!isOpen()); });
-        nav.addEventListener('click', function (e) {
-            if (e.target.closest('a')) setOpen(false);
-        });
+        /* v6.1 · a row press closes the sheet — but Space Memory's router stops
+           the click in the capture phase (it owns those fragments), so a plain
+           listener on the nav never hears it and the menu stayed open over the
+           page it had just opened. Capture instead, and close on any press
+           outside the bar, which is what the dimmed page implies. */
+        document.addEventListener('click', function (e) {
+            if (!isOpen()) return;
+            var t = e.target;
+            if (!t || !t.closest) return;
+            if (t.closest('#nav a')) { setOpen(false); return; }
+            if (!t.closest('header')) setOpen(false);
+        }, true);
         document.addEventListener('keydown', function (e) {
             if (e.key !== 'Escape' || !isOpen()) return;
             setOpen(false);
@@ -5856,9 +5936,15 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         #ee-main { padding-bottom: var(--wing-chrome); }
 
         /* 2 · the keyboard ring -------------------------------------------- */
+        /* v6.2 · the same list the main site rings, so a field or a summary
+           answers the keyboard exactly as a button does */
         a:focus-visible,
         button:focus-visible,
         [role="button"]:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible,
+        summary:focus-visible,
         [tabindex]:focus-visible {
             outline: var(--w-ring);
             outline-offset: 3px;
@@ -6150,7 +6236,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             margin: 0 0 14px;
             text-shadow: 0 0 22px rgba(37, 182, 255, .45);
         }
-        #comicTitle { margin-bottom: 14px; text-shadow: 0 0 24px rgba(37, 182, 255, .5); }
+        #comicTitle { margin-bottom: 14px; }
         .sm-hero h1 { letter-spacing: var(--ls-hero); }
 
         /* a chapter heading is one step below the page title, in the same
@@ -6803,7 +6889,9 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         #ee-main .font-mono { font-family: var(--font-body); }
         .sm-telemetry, .sm-telemetry span { font-family: var(--font-mono); }
         #ee-main .text-gray-300 { color: var(--cream-soft); }
-        #ee-main .text-white { color: var(--cream); }
+        /* v6.2 · `:not(button)` so a cream-filled button keeps the ink text
+           its own rule gives it instead of going cream-on-cream */
+        #ee-main .text-white:not(button) { color: var(--cream); }
         /* the assistant: paper and hairline like the rest of the bar */
         .snd-switch {
             border: 1px solid var(--site-line-hi);
@@ -6872,26 +6960,33 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             box-shadow: 0 18px 42px rgba(0, 0, 0, .5);
         }
         #ee-main .font-nasa { font-family: var(--font-display); font-weight: 500; letter-spacing: -.02em; }
-        #ee-main [class*="text-nasa-"] { color: var(--cream); }
-        #ee-main [class*="text-emerald-"] { color: var(--cream); }
-        #ee-main [class*="bg-nasa-blue"] {
+        #ee-main [class*="text-nasa-"]:not(button) { color: var(--cream); }
+        #ee-main [class*="text-emerald-"]:not(button) { color: var(--cream); }
+        /* v6.2 · these map the old Tailwind fills, and a class selector with
+           #ee-main in front of it outranks the id rules that style the wing's
+           buttons, so every bg-nasa-blue button came out a 4% chip. Buttons
+           and links keep their own paper fill. */
+        #ee-main [class*="bg-nasa-blue"]:not(button):not(a) {
             background: var(--site-surface);
             border-color: var(--site-line-hi);
             color: var(--cream-dim);
             font-family: var(--font-body);
             letter-spacing: .14em;
         }
-        #ee-main [class*="text-gray-4"] { color: var(--cream-dim); }
+        /* v6.2 · the 400s were themed and the 300s were not, so the wing's
+           standfirst paragraphs still came out cool grey */
+        #ee-main [class*="text-gray-4"]:not(button),
+        #ee-main [class*="text-gray-3"]:not(button) { color: var(--cream-dim); }
         .sm-world-card .font-nasa { font-size: clamp(20px, 1.9vw, 26px); }
         #quiz [class*="bg-nasa-red"] { margin-bottom: 12px; }
-        #ee-main [class*="bg-nasa-red"] {
+        #ee-main [class*="bg-nasa-red"]:not(button):not(a) {
             background: rgba(233, 107, 66, .14);
             border-color: rgba(233, 107, 66, .5);
             color: #f0a189;
             font-family: var(--font-body);
             letter-spacing: .14em;
         }
-        #ee-main [class*="text-nasa-red"]:not([class*="bg-nasa-red"]) { color: #f0a189; }
+        #ee-main [class*="text-nasa-red"]:not([class*="bg-nasa-red"]):not(button) { color: #f0a189; }
         .sm-quiz-bar { background: rgba(246, 245, 236, .12); }
         .sm-quiz-bar > div { background: var(--cream); }
         .sm-telemetry .text-emerald-400, .sm-telemetry .text-nasa-lightBlue { color: var(--cream); }
@@ -6910,6 +7005,27 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             box-shadow: 0 22px 56px rgba(0, 0, 0, .45);
         }
         .gm-card .gm-ic .pxi, .gm-card.hard .gm-ic .pxi { filter: none; }
+        /* v6.2 · the games standfirst was still the pre-v5.9 cyan */
+        #game .sub, .gm .sub { color: var(--cream-soft); margin-left: auto; margin-right: auto; }
+
+        /* v6.2 · the mission stage was the last cyan chrome inside the wing:
+           cream labels, a paper pill, none of the old glow */
+        #mission .mis-world { color: var(--cream-dim); }
+        #mission .mis-stage-copy .sub { color: var(--cream-soft); text-shadow: none; }
+        #mission .mis-back,
+        #mission .mis-scroll-cue {
+            border: 1px solid var(--site-line-hi);
+            background: rgba(10, 14, 24, .72);
+            color: var(--cream);
+            box-shadow: none;
+        }
+        #mission .mis-back:hover,
+        #mission .mis-scroll-cue:hover {
+            border-color: var(--cream);
+            background: rgba(26, 30, 40, .82);
+            color: var(--cream);
+            box-shadow: none;
+        }
         .gm-card b, .gm-card.hard b { font-weight: 500; letter-spacing: -.02em; text-shadow: none; color: var(--cream); }
 
         /* The drifting rocks are weather, not furniture: at full strength they
@@ -7136,6 +7252,9 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             backdrop-filter: blur(10px);
             box-shadow: 0 22px 56px rgba(0, 0, 0, .34);
         }
+        /* v6.2 · the front door followed the title with no gap, so the card's
+           edge cut the descenders of the standfirst */
+        .sm-now { margin-top: 18px; }
         .sm-now[hidden] { display: none; }
         .sm-now-art { display: block; width: 96px; height: 96px; border-radius: 12px; overflow: hidden; background: #0a1020; }
         .sm-now-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; }
@@ -7184,6 +7303,123 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         #comic #backBtn:hover, #comic #backBtn:focus-visible { border-color: var(--site-line-hi); background: rgba(246, 245, 236, .08); outline: none; }
         #comic.reading #comicSub { display: none; }
         #comic.reading #comicTitle { margin-bottom: 0; }
+
+        /* ---- the phone menu, as a list ---------------------------------
+           v6.1. Three faults, all visible at once on a phone:
+           1. the strip collapsed at 860px but needs 564px of its own, so from
+              861 to 1130 it was clipped — at 1024, a very ordinary laptop, six
+              of the eight names were cut off;
+           2. the open panel centred every row, 41px tall, with no dividers, so
+              eight names read as a poem instead of a menu;
+           3. the site's own phone menu is a sheet of paper with left-aligned
+              rows, hairline dividers and grouped headings. The wing's was dark,
+              centred and split in two columns.
+           Now: the same sheet, in the wing's dark ink, with the same rows. */
+        .ee-menu-group { display: none; }
+
+        @media (max-width: 1139px) {
+            body[data-ee-nav] header { flex-wrap: nowrap; gap: 10px; }
+            body[data-ee-nav] .ee-menu-btn { display: inline-flex; margin-left: auto; }
+            body[data-ee-nav] nav { display: none; }
+
+            body[data-ee-nav="open"] nav {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                z-index: 30;
+                max-height: 76vh;
+                overflow: auto;
+                overscroll-behavior: contain;
+                padding: 4px 0 8px;
+                border: 0;
+                border-top: 1px solid var(--site-line);
+                border-radius: 0 0 18px 18px;
+                background: #0b0e0c;
+                box-shadow: 0 26px 60px rgba(0, 0, 0, .62);
+                -webkit-backdrop-filter: none;
+                backdrop-filter: none;
+            }
+            body[data-ee-nav="open"] #sm-aiFab { opacity: 0; pointer-events: none; }
+            /* the page dims behind the sheet, the way the site's menu does */
+            body[data-ee-nav="open"]::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                z-index: 19;
+                background: rgba(4, 7, 6, .55);
+            }
+            body[data-ee-nav="open"] #nav-ink { display: none; }
+
+            body[data-ee-nav="open"] nav a {
+                display: flex;
+                align-items: center;
+                justify-content: flex-start;
+                width: 100%;
+                min-height: 52px;
+                padding: 15px 20px;
+                border-radius: 0;
+                border-top: 1px solid var(--site-line);
+                font-family: var(--font-body);
+                font-size: 16px;
+                text-align: left;
+                white-space: normal;
+                color: var(--cream-soft);
+            }
+            body[data-ee-nav="open"] nav a:hover,
+            body[data-ee-nav="open"] nav a:focus-visible {
+                background: rgba(246, 245, 236, .05);
+                color: var(--cream);
+                outline: none;
+            }
+            body[data-ee-nav="open"] nav a.on {
+                background: rgba(233, 107, 66, .1);
+                box-shadow: inset 2px 0 0 var(--orange);
+                color: var(--cream);
+            }
+            body[data-ee-nav="open"] nav a.on::after { display: none; }
+
+            body[data-ee-nav="open"] .ee-menu-group {
+                display: block;
+                padding: 18px 20px 8px;
+                font-family: var(--font-body);
+                font-size: 10.5px;
+                font-weight: 600;
+                line-height: 1;
+                letter-spacing: .16em;
+                text-transform: uppercase;
+                color: var(--cream-dim);
+            }
+            body[data-ee-nav="open"] .ee-menu-group + a { border-top: 0; }
+
+            body[data-ee-nav="open"] .ee-site-links {
+                display: flex;
+                flex-direction: column;
+                margin: 0;
+                padding: 0;
+                border-top: 1px solid var(--site-line);
+            }
+            body[data-ee-nav="open"] .ee-site-links .ee-site-label {
+                padding: 18px 20px 8px;
+                font: 600 10.5px/1 var(--font-body);
+                letter-spacing: .16em;
+                color: var(--cream-dim);
+            }
+            body[data-ee-nav="open"] .ee-site-links a {
+                min-height: 52px;
+                padding: 15px 20px;
+                border-top: 1px solid var(--site-line);
+                border-radius: 0;
+                font-size: 16px;
+                white-space: normal;
+                overflow: visible;
+                text-overflow: clip;
+            }
+        }
 
         /* ---- the book itself --------------------------------------------
            v6.0.1. The reader script builds .sm-cbook / .sm-csheet / .sm-cf, and
