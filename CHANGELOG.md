@@ -6,6 +6,73 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v5.9 — 2026-11-17 — "The Space Wing speaks the site's language"
+
+Two notes from the reader, in the same breath:
+
+> **"vesta and ceres look redicoloussssssssssss"**
+
+> **"still the space wing feels seperate than the main website, it doesn't give a better ux feeling"**
+
+v5.8 gave the wing one control vocabulary. It was still the *wing's* vocabulary: a near-black page,
+cyan everything, Michroma headlines, a pill trough for the nav, neon rings on every control. The
+main site is cream paper, ink, one orange accent, Space Grotesk over DM Sans, thin hairlines and a
+plain text nav with an orange rule under the page you are on. This pass makes the wing speak that
+language, and fixes the two worlds that were not wearing their own surfaces at all.
+
+### Why Vesta and Ceres looked wrong (the actual defect)
+
+Two bugs, both in `space/js/planets-extra.js`, both invisible in the CSS:
+
+1. **They were never wearing their own maps.** Every texture cloned from the Moon shared one
+   `Source`, and this three.js build has no `Source.clone()`. Each `image = photo` therefore wrote
+   over *every* world: Vesta ended up wearing the Moon's surface, and once its normal map arrived it
+   wore `vesta-normal.png` as its colour. The atlas in `textures/worlds/` was correct all along.
+   Fixed by giving each texture a source of its own (`detach()`).
+2. **The surface arrived without its mipmaps.** A texture that has already been drawn keeps the
+   shape of the image it was first uploaded with, so swapping the 4×4 stand-in for the photograph
+   left a flat, blurred sphere. `repaint()` builds a fresh texture when the photograph loads.
+
+Then the frame around them:
+
+- **The halo was a plate.** The bundle draws a flat disc of colour behind the sphere; around Vesta
+  it read as a grey saucer. It is now a soft ring measured against the sphere's own radius, and it
+  is gone entirely on airless worlds — Vesta, Ceres and the Moon. Jupiter keeps a thin warm rim.
+- **The stage was sliced by the fold.** `46vh` instead of `52vh`, so a world sits inside the page
+  with room under it, and the page title clears the masthead.
+- The drifting belt rocks are dimmed to 50%: weather, not a second scene.
+
+### The site's voice, in the wing
+
+- **Type.** `@font-face` for DM Sans straight from `assets/fonts/` (the wing had *no* font loading of
+  its own), Space Grotesk for every headline, DM Sans at 17/1.62 for every paragraph. Michroma is
+  retired from the chrome; Bangers stays inside the comic, where it belongs.
+- **The masthead is the main site's masthead.** `✳ Everyday Engineering` as the brand — and the way
+  back to the parent site — with `SPACE WING` beside it, a plain text nav whose current page is
+  underlined in orange, and one bordered `Main site →` pill where the main site keeps `Start with 01`.
+  The floating back chip and the breadcrumb are both gone: the brand is the way back.
+- **One accent: orange.** The eyebrow is the site's eyebrow — 12.5px, `.16em`, with the 26px orange
+  dash. The hero's second word is orange, exactly as the main hero's is. Labels, chips, HUDs and
+  status lines lose their cyan.
+- **Paper and ink for "selected".** Nav tab, world tab, world switch, puzzle segment, chip: cream
+  fill, dark ink in it. Primary buttons are cream paper; secondary buttons are a hairline.
+- **Surfaces.** 14px cards, cream hairlines, one soft shadow, no glow.
+- **The leftovers.** Quiz score, progress bar, Tailwind chips, the game cards' neon haze, the
+  telemetry line, the cover's cyan CTAs, the assistant panel and its send button — all in the same
+  paper now.
+- **Phones.** The six-world strip wraps into rows instead of running off both edges; the assistant
+  button steps up out of the buttons.
+
+### Verification
+
+- `node page.test.cjs` — **65 passed, 0 failed** (six new checks: own texture sources, fresh
+  texture on load, repainted relief, the halo ring, airless worlds, the site's type and accent).
+- 1440×900 and 390×844 shots of home, memory, journey, artifacts, explore (all six worlds), games,
+  quiz, comic, the cover and the assistant panel.
+- `docs/audits/AUDIT-v5.9-space-wing-voice.md` carries the before/after table.
+
+---
+
 ## v5.8 — 2026-11-17 — "The Space Wing joins the control system"
 
 The request: **"Continue on improving ui ux consistency of every single part in the site especially the

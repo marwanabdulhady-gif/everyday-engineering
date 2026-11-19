@@ -2442,12 +2442,14 @@ body.sm-mode { --sm-ink: #e8f3ff; }
     <canvas id="mbg" aria-hidden="true"></canvas>
     <div class="sun"></div>
     <div id="warp" aria-hidden="true"><span class="w-stars2"></span><span class="w-stars"></span><span class="w-glow"></span></div>
-    <header><a class="logo" href="#home" aria-label="SOLVIX"><img src="assets/solvix-mark.png" alt="SOLVIX"></a>
-        <span class="ee-crumb"><a class="ee-crumb-site" href="../" title="Everyday Engineering — back to the main site">Everyday Engineering</a><span class="ee-crumb-sep" aria-hidden="true">&rsaquo;</span><b>Space Wing</b></span>
+    <header>
+        <a class="ee-brand" href="../" title="Everyday Engineering — the main site"><span class="ee-brand-star" aria-hidden="true">✳</span><b>Everyday Engineering</b></a>
+        <span class="ee-brand-tag">Space Wing</span>
         <button type="button" class="ee-menu-btn" id="ee-menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Open the sections menu" hidden>
             <span class="ee-bars" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
         <nav id="nav" aria-label="Space Wing"><a href="#home">Home</a><a href="#memory">Memory</a><a href="#journey">Journey</a><a href="#memory-worlds">Artifacts</a><a href="#worlds">Explore</a><a href="#game">Games</a><a href="#quiz">Quiz</a><a href="#comic">Comic</a></nav>
+        <a class="ee-main-link" href="../">Main site <span aria-hidden="true">&rarr;</span></a>
         <div class="snd" id="snd">
             <button type="button" class="snd-btn" id="snd-btn" aria-label="Audio settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="snd-panel">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -2542,8 +2544,8 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                             <a class="sm-btn ghost" href="#worlds"><svg class="sm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg> Explore by worlds</a>
                             <a class="sm-btn ghost" href="#comic"><svg class="sm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 5 8 4.5 5 4.5v13c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2v-13c-3 0-5.5.5-7 2z"/><path d="M12 6.5v13"/></svg> Read the comic</a>
                         </div>
-                        <p style="margin-top:18px;font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#7f93ad">
-                            <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#57e389;box-shadow:0 0 10px #57e389;margin-right:8px"></span>
+                        <p class="sm-status-line">
+                            <span class="sm-status-dot" aria-hidden="true"></span>
                             Interactive map ready · <span data-found>0</span>/8 artefacts discovered
                         </p>
                     </div>
@@ -5437,13 +5439,6 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         <p id="ee-fault-text">The Space Wing hit a fault.</p>
         <button class="ee-fault-x" id="ee-fault-x" type="button" aria-label="Dismiss this message">✕</button>
     </div>
-    <a class="ee-back" href="../" aria-label="Everyday Engineering — back to the main site" title="Everyday Engineering — back to the main site">
-        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
-            <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span>Everyday Engineering</span>
-    </a>
     <!-- Space Wing integration · Everyday Engineering, v5.3.
          Site-level chrome and navigation, injected rather than patched into the
          delivered app. Everything here is additive: delete this block and the
@@ -5554,20 +5549,6 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         }
     </style>
     <style>
-        .ee-back {
-            position: fixed; left: 18px; bottom: 20px; z-index: 902;
-            display: inline-flex; align-items: center; gap: 8px;
-            padding: 10px 14px 10px 11px; border-radius: 999px;
-            font: 600 12px/1 var(--font-ui); letter-spacing: .04em;
-            color: var(--tx); background: var(--panel);
-            border: 1px solid rgba(127, 216, 255, 0.38);
-            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-            text-decoration: none; box-shadow: 0 10px 26px rgba(2, 6, 15, 0.5);
-            transition: color .18s ease, border-color .18s ease, transform .18s ease;
-        }
-        .ee-back:hover { color: #fff; border-color: var(--cy); transform: translateY(-1px); }
-        .ee-back:focus-visible { outline: 2px solid var(--cy); outline-offset: 3px; }
-        .ee-back svg { flex: 0 0 auto; }
         /* If something in the wing throws, say so in one quiet line rather than
            leaving a dead page with no explanation. */
         .ee-fault {
@@ -5590,9 +5571,6 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         }
         .ee-fault-x:hover { background: rgba(255, 138, 31, .18) }
         @media (max-width: 860px) { .ee-fault { bottom: 58px; left: 12px; right: 12px; max-width: none } }
-        @media (max-width: 560px) {
-            .ee-back { font-size: 11px; padding: 9px 12px 9px 9px; left: 12px; bottom: 14px; }
-        }
     </style>
     <!-- Space Wing integration · Everyday Engineering, v5.3: the wing's own
          navigation, brought in line with the main site's masthead — a user who
@@ -5604,14 +5582,6 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         var nav = document.getElementById('nav');
         var btn = document.getElementById('ee-menu-btn');
         if (!body || !nav || !btn) return;
-
-        /* 0 · the way back to the parent site joins the bar on phones. Above
-               the breakpoint the breadcrumb is the link, so the chip stands
-               down; below it the crumb is hidden with the nav and this is the
-               way home. Without this script it simply stays where it was. */
-        var back = document.querySelector('.ee-back');
-        var header = document.querySelector('header');
-        if (back && header && btn.parentNode === header) header.insertBefore(back, btn);
 
         /* 1 · the main site's collections, appended to the wing's own nav so the
                menu carries both halves of the journey. Desktop hides the group. */
@@ -5866,28 +5836,6 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         }
         .ee-crumb a:hover { color: #fff; background: rgba(37, 182, 255, .14); }
 
-        /* in the bar the chip is just another control, and on a phone it is
-           one 40px round button like the menu and the sound */
-        header .ee-back {
-            position: static;
-            height: var(--w-ctl-h);
-            padding: 0 14px;
-            border-radius: 999px;
-            background: var(--w-surface);
-            border-color: var(--w-line);
-            box-shadow: none;
-            font-size: var(--w-ctl-font);
-            font-weight: var(--fw-medium);
-            letter-spacing: .01em;
-            color: var(--tx);
-            flex: 0 0 auto;
-        }
-        header .ee-back:hover {
-            background: var(--w-hover);
-            border-color: var(--w-line-hi);
-            color: #fff;
-            transform: none;
-        }
         @media (max-width: 860px) {
             /* the panel hides the sliding ink, so the current page carries the
                same solid fill it carries in the strip — not dark ink on a
@@ -5898,14 +5846,6 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 box-shadow: 0 8px 22px rgba(37, 182, 255, .38),
                             inset 0 1px 0 rgba(255, 255, 255, .5);
             }
-            header .ee-back {
-                width: var(--w-icon-ctl);
-                height: var(--w-icon-ctl);
-                padding: 0;
-                justify-content: center;
-            }
-            header .ee-back span { display: none; }
-            header .ee-back svg { width: 16px; height: 16px; }
         }
 
         /* 3 · one micro-label ----------------------------------------------
@@ -5954,7 +5894,6 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         nav a,
         .world-tabs button,
         .mis-back,
-        .ee-back,
         .pz-btn,
         .pz-seg button {
             display: inline-flex;
@@ -6112,7 +6051,6 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         nav a:hover:not(.on),
         .world-tabs button:hover:not(.on),
         .mis-back:hover,
-        .ee-back:hover,
         .pz-btn:hover:not(.on),
         .pz-seg button:hover:not(.on) {
             transform: none;
@@ -6353,10 +6291,6 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         }
         #worlds .sub { color: rgba(214, 236, 255, .86); text-shadow: 0 1px 12px rgba(2, 6, 21, .9); }
 
-        /* 12b · above the menu breakpoint the breadcrumb is the way back, so
-                the floating chip stands down (it sat over page content) */
-        @media (min-width: 861px) { .ee-back { display: none; } }
-
         /* 13 · a tap target that is always a tap target */
         .world-card-x { min-width: 44px; min-height: 44px; }
         @media (max-width: 720px), (pointer: coarse) {
@@ -6364,7 +6298,6 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             nav a,
             .world-tabs button,
             .mis-back,
-            .ee-back,
             .pz-btn,
             .pz-seg button { min-height: 44px; }
             .snd-btn,
@@ -6399,6 +6332,684 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                ragged pair of content-width pills */
             .sm-hero .sm-actions { flex-direction: column; align-items: stretch; }
             .sm-hero .sm-actions .sm-btn { width: 100%; }
+        }
+        /* 14 · the site's voice -------------------------------------------------
+           The wing had its own voice, and it read as a different product: a
+           near-black page with cyan everything, Michroma headlines, a pill
+           trough for navigation and neon glows on every control. The rest of
+           the site is cream paper, ink text, one orange accent, Space Grotesk
+           headlines over DM Sans body, thin hairlines, and a plain text nav
+           with an orange rule under the page you are on.
+
+           None of that had to be lost to keep the space. This section puts the
+           site's voice on the wing's stage:
+
+             type     Space Grotesk headlines · DM Sans body, 17/1.62
+             labels   DM Sans 12.5px .16em with the orange dash
+             accent   one orange (#e96b42) for "where you are" and for hover
+             ink      the selected state is cream paper with dark ink in it
+             surface  cream hairlines, warm near-black glass, no neon
+             nav      plain links, orange rule under the current page
+
+           The 3D, the starfield and the comic keep their own light. */
+        @font-face {
+            font-family: "DM Sans"; font-style: normal; font-weight: 400;
+            font-display: swap; src: url("../assets/fonts/DMSans-400.woff2") format("woff2");
+        }
+        @font-face {
+            font-family: "DM Sans"; font-style: normal; font-weight: 500;
+            font-display: swap; src: url("../assets/fonts/DMSans-500.woff2") format("woff2");
+        }
+        @font-face {
+            font-family: "DM Sans"; font-style: normal; font-weight: 700;
+            font-display: swap; src: url("../assets/fonts/DMSans-700.woff2") format("woff2");
+        }
+
+        :root {
+            --font-display: "Space Grotesk", "DM Sans", system-ui, sans-serif;
+            --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+            --font-ui: "Space Grotesk", "DM Sans", system-ui, sans-serif;
+
+            --ink: #25322b;
+            --cream: #f6f5ec;
+            --paper: #fffef8;
+            --orange: #e96b42;
+            --cream-dim: rgba(246, 245, 236, .64);
+            --cream-soft: rgba(246, 245, 236, .84);
+            --site-line: rgba(246, 245, 236, .16);
+            --site-line-hi: rgba(246, 245, 236, .34);
+            --site-surface: rgba(246, 245, 236, .045);
+            --site-hover: rgba(246, 245, 236, .07);
+            --site-panel: rgba(16, 19, 17, .68);
+
+            /* the earlier sections of this file read these, so the palette
+               change reaches every control they built */
+            --tx: #f6f5ec;
+            --panel: rgba(16, 19, 17, .68);
+            --w-line: rgba(246, 245, 236, .16);
+            --w-line-hi: rgba(246, 245, 236, .34);
+            --w-surface: rgba(246, 245, 236, .045);
+            --w-hover: rgba(246, 245, 236, .07);
+            --w-accent: #e96b42;
+            --w-accent-fill: #f6f5ec;
+            --w-on-accent: #25322b;
+            --w-ring: 2px solid #e96b42;
+            --w-ok: #7fae87;
+            --w-bad: #d97860;
+        }
+
+        body,
+        button,
+        input,
+        select,
+        textarea {
+            font-family: var(--font-body);
+            font-size: 17px;
+            line-height: 1.62;
+            letter-spacing: 0;
+            color: var(--tx);
+        }
+        h1, h2, h3, h4 {
+            font-family: var(--font-display);
+            font-weight: 500;
+            letter-spacing: -.02em;
+        }
+
+        /* ---- the masthead is the main site's masthead --------------------- */
+        header {
+            justify-content: flex-start;
+            gap: 18px;
+            min-height: 66px;
+            padding: 10px 22px;
+            background: rgba(12, 15, 13, .76);
+            border-bottom: 1px solid var(--site-line);
+            -webkit-backdrop-filter: blur(14px) saturate(1.1);
+            backdrop-filter: blur(14px) saturate(1.1);
+        }
+        header::before { display: none; }
+        header .ee-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-family: var(--font-display);
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -.015em;
+            color: var(--cream);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .ee-brand b { font-weight: 700; }
+        header .ee-brand .ee-brand-star { color: var(--orange); font-size: 19px; line-height: 1; }
+        header .ee-brand-tag {
+            padding-left: 16px;
+            border-left: 1px solid var(--site-line);
+            font-family: var(--font-body);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: var(--cream-dim);
+            white-space: nowrap;
+        }
+        nav {
+            margin-left: auto;
+            max-width: none;
+            gap: 22px;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: none;
+            box-shadow: none;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+            overflow: visible;
+        }
+        nav a {
+            min-height: 0;
+            padding: 6px 2px;
+            border-radius: 0;
+            font-family: var(--font-body);
+            font-size: 14.5px;
+            font-weight: 400;
+            letter-spacing: 0;
+            color: var(--cream-dim);
+            background: none;
+            box-shadow: none;
+        }
+        nav a:hover:not(.on) { color: var(--cream); background: none; box-shadow: none; }
+        nav a.on { color: var(--cream); font-weight: 500; background: none; box-shadow: none; }
+        nav a.on::after {
+            content: "";
+            position: absolute;
+            left: 2px;
+            right: 2px;
+            bottom: 0;
+            height: 2px;
+            border-radius: 2px;
+            background: var(--orange);
+        }
+        #nav-ink { display: none; }
+        .ee-main-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 38px;
+            padding: 0 18px;
+            border: 1px solid var(--site-line-hi);
+            border-radius: 999px;
+            color: var(--cream);
+            text-decoration: none;
+            font-family: var(--font-body);
+            font-size: 13.5px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: border-color .18s ease, background-color .18s ease;
+        }
+        .ee-main-link:hover { border-color: var(--orange); background: rgba(233, 107, 66, .12); }
+        .snd-btn,
+        .ee-menu-btn {
+            border: 1px solid var(--site-line);
+            background: transparent;
+            color: var(--cream);
+            box-shadow: none;
+        }
+        .snd-btn:hover,
+        .snd-btn[aria-expanded="true"],
+        .ee-menu-btn:hover {
+            color: var(--cream);
+            border-color: var(--orange);
+            background: rgba(233, 107, 66, .12);
+            box-shadow: none;
+        }
+
+        /* ---- headlines ---------------------------------------------------- */
+        .sm-scope h2,
+        #worlds h2,
+        #game h2,
+        #quiz h2,
+        #mission-title,
+        .sm-page-title {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: clamp(28px, 3.1vw, 42px);
+            line-height: 1.08;
+            letter-spacing: -.025em;
+            color: var(--cream);
+            text-shadow: none;
+        }
+        .sm-hero h1 {
+            font-weight: 500;
+            font-size: clamp(42px, 6.4vw, 82px);
+            line-height: 1.02;
+            letter-spacing: -.035em;
+            color: var(--cream);
+            text-shadow: none;
+        }
+        .sm-hero h1 em { color: var(--orange); text-shadow: none; }
+        .sm-scope .sm-chapter-title,
+        .sm-chapter-title {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: clamp(24px, 2.4vw, 30px);
+            letter-spacing: -.02em;
+            line-height: 1.14;
+            text-shadow: none;
+            color: var(--cream);
+        }
+        .sm-soon { font-family: var(--font-display); letter-spacing: -.02em; color: var(--cream-dim); }
+
+        /* ---- labels: the eyebrow the whole site uses ----------------------- */
+        .sm-eyebrow,
+        .sm-scope .sm-eyebrow {
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            font-weight: 500;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: var(--cream-dim);
+            opacity: 1;
+        }
+        .sm-eyebrow::before,
+        .sm-scope .sm-eyebrow::before {
+            width: 26px;
+            height: 1.5px;
+            background: var(--orange);
+            box-shadow: none;
+        }
+        .worlds-count,
+        .sm-rail i,
+        .g-tag i,
+        .sm-status,
+        .sm-quiz-meta,
+        .sm-chapter,
+        #worldStatusText,
+        .ee-site-links .ee-site-label {
+            font-family: var(--font-body);
+            font-size: 11.5px;
+            font-weight: 500;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: var(--cream-dim);
+        }
+        .sm-chapter-n {
+            border-color: var(--site-line-hi);
+            background: var(--site-surface);
+            font-family: var(--font-body);
+            font-size: 10.5px;
+            font-weight: 500;
+            letter-spacing: .1em;
+            color: var(--cream);
+        }
+        .sm-chapter.is-orange { color: var(--orange); }
+        .sm-chapter.is-orange .sm-chapter-n { background: rgba(233, 107, 66, .12); }
+
+        /* ---- controls: paper and ink instead of neon ----------------------- */
+        .sm-btn,
+        .sm-btn.ghost {
+            border: 1px solid var(--cream);
+            background: var(--cream);
+            color: var(--ink);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, .32);
+        }
+        .sm-btn:hover {
+            background: var(--paper);
+            border-color: var(--paper);
+            color: var(--ink);
+            filter: none;
+            transform: none;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, .4);
+        }
+        .sm-btn.ghost {
+            background: var(--site-surface);
+            border-color: var(--site-line-hi);
+            color: var(--cream);
+            box-shadow: none;
+        }
+        .sm-btn.ghost:hover {
+            background: rgba(233, 107, 66, .12);
+            border-color: var(--orange);
+            color: var(--cream);
+            box-shadow: none;
+        }
+        .sm-chip {
+            border-color: var(--site-line-hi);
+            background: var(--site-surface);
+            color: var(--cream-dim);
+        }
+        .sm-chip.red { border-color: rgba(233, 107, 66, .5); background: rgba(233, 107, 66, .12); color: #ffb59e; }
+
+        /* ---- tab strips ---------------------------------------------------- */
+        .world-tabs,
+        .sm-world-tabs.sm-glass,
+        .pz-seg {
+            border: 1px solid var(--site-line);
+            background: var(--site-surface);
+            box-shadow: none;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+        .world-tabs button,
+        .sm-world-tabs .sm-wt,
+        .pz-seg button,
+        .pz-btn {
+            color: var(--cream-dim);
+            font-family: var(--font-body);
+            font-weight: 500;
+        }
+        .world-tabs button:hover:not(.on),
+        .sm-world-tabs .sm-wt:hover:not(.on),
+        .pz-seg button:hover:not(.on),
+        .pz-btn:hover:not(.on) {
+            background: var(--site-hover);
+            color: var(--cream);
+            border-color: transparent;
+            box-shadow: none;
+        }
+        .world-tabs button.on,
+        .sm-world-tabs .sm-wt.on,
+        .pz-seg button.on,
+        .pz-chip.on {
+            background: var(--cream);
+            border-color: transparent;
+            color: var(--ink);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
+            font-weight: 500;
+        }
+        .pz-seg button.on small { color: rgba(37, 50, 43, .7); opacity: 1; }
+
+        /* ---- surfaces ------------------------------------------------------ */
+        .sm-glass,
+        .sm-surface,
+        .world-card,
+        .gm-card,
+        .pz-chip,
+        .hb-choices button,
+        #quizResult {
+            border: 1px solid var(--site-line);
+            border-radius: 14px;
+            background: var(--site-surface);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+        .sm-rail a {
+            border: 1px solid var(--site-line);
+            border-radius: 14px;
+            background: var(--site-surface);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, .3);
+        }
+        .sm-rail a:hover,
+        .world-card:hover,
+        .gm-card:hover {
+            border-color: var(--site-line-hi);
+            box-shadow: 0 22px 56px rgba(0, 0, 0, .45);
+            transform: none;
+        }
+        .sm-rail a::after { display: none; }
+        .sm-rail b { font-family: var(--font-display); font-weight: 500; font-size: 16px; letter-spacing: -.01em; color: var(--cream); }
+        .sm-rail span { color: var(--cream-dim); font-size: 13.5px; }
+        .gm-card b { font-family: var(--font-display); font-weight: 500; letter-spacing: -.02em; color: var(--cream); }
+        .gm-card small { color: var(--cream-dim); font-size: 14px; line-height: 1.55; }
+        .g-tag {
+            border-radius: 10px;
+            border-color: var(--site-line-hi);
+            background: rgba(14, 17, 15, .86);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+        }
+        .g-tag b { color: var(--cream); font-family: var(--font-body); font-weight: 500; }
+        .g-tag i { color: var(--cream-dim); font-size: 10.5px; letter-spacing: .12em; }
+        .sm-item-pop > span {
+            border-color: var(--site-line-hi) !important;
+            background: rgba(14, 17, 15, .86) !important;
+            color: var(--cream) !important;
+            font-family: var(--font-body) !important;
+            font-size: 10.5px !important;
+            letter-spacing: .12em !important;
+        }
+
+        .sm-status-line {
+            margin-top: 20px;
+            font-family: var(--font-body);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--cream-dim);
+        }
+        .sm-status-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            margin-right: 9px;
+            border-radius: 50%;
+            background: var(--orange);
+            box-shadow: 0 0 0 3px rgba(233, 107, 66, .16);
+        }
+
+        /* ---- leftovers of the old voice ------------------------------------
+           Some of the markup still carries its Tailwind skin — cyan scores,
+           emerald status words, a mono chip, a blue progress bar. One class
+           beats a utility only when it is more specific, so these are scoped. */
+        #ee-main .font-mono { font-family: var(--font-body); }
+        .sm-telemetry, .sm-telemetry span { font-family: var(--font-mono); }
+        #ee-main .text-gray-300 { color: var(--cream-soft); }
+        #ee-main .text-white { color: var(--cream); }
+        /* the assistant: paper and hairline like the rest of the bar */
+        .snd-switch {
+            border: 1px solid var(--site-line-hi);
+            background: rgba(12, 15, 13, .9);
+        }
+        .snd-switch[aria-checked="true"] {
+            background: var(--cream);
+            border-color: var(--cream);
+            box-shadow: none;
+        }
+        .snd-switch[aria-checked="true"] i { background: var(--ink); box-shadow: none; }
+        .snd-switch i { background: rgba(246, 245, 236, .6); box-shadow: none; }
+        .snd-btn:focus-visible, .snd-switch:focus-visible { outline: 2px solid var(--orange); }
+        .snd-panel { border-color: var(--site-line); }
+
+        .sm-ai-head {
+            border-bottom: 1px solid var(--site-line);
+            font-family: var(--font-body);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: .16em;
+            color: var(--cream-dim);
+        }
+        .sm-ai-head .dot { background: var(--orange); box-shadow: none; }
+        .sm-ai-quick { border-top: 1px solid var(--site-line); }
+        .sm-ai-quick button {
+            border: 1px solid var(--site-line);
+            background: var(--site-surface);
+            color: var(--cream-dim);
+            font-family: var(--font-body);
+            letter-spacing: .04em;
+        }
+        .sm-ai-quick button:hover { border-color: var(--site-line-hi); color: var(--cream); }
+        #sm-aiForm { border-top: 1px solid var(--site-line); }
+        #sm-aiMessages > div {
+            background: var(--site-surface) !important;
+            border: 1px solid var(--site-line) !important;
+            color: var(--cream-soft) !important;
+        }
+        #sm-aiInput {
+            border: 1px solid var(--site-line);
+            background: rgba(12, 15, 13, .6);
+            color: var(--cream);
+            font-family: var(--font-body);
+        }
+        #sm-aiInput::placeholder { color: var(--cream-dim); }
+        #sm-aiInput:focus { border-color: var(--orange); outline: none; box-shadow: 0 0 0 3px rgba(233, 107, 66, .28); }
+        #sm-aiForm button {
+            background: var(--cream);
+            border: 1px solid var(--cream);
+            color: var(--ink);
+        }
+        #sm-aiForm button:hover { background: var(--paper); color: var(--ink); }
+        #sm-aiForm { --w-ring: 0; }
+
+        #sm-aiFab {
+            background: var(--cream);
+            border: 1px solid var(--cream);
+            color: var(--ink);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, .4);
+        }
+        #sm-aiFab:hover {
+            background: var(--paper);
+            color: var(--ink);
+            transform: none;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, .5);
+        }
+        #ee-main .font-nasa { font-family: var(--font-display); font-weight: 500; letter-spacing: -.02em; }
+        #ee-main [class*="text-nasa-"] { color: var(--cream); }
+        #ee-main [class*="text-emerald-"] { color: var(--cream); }
+        #ee-main [class*="bg-nasa-blue"] {
+            background: var(--site-surface);
+            border-color: var(--site-line-hi);
+            color: var(--cream-dim);
+            font-family: var(--font-body);
+            letter-spacing: .14em;
+        }
+        #ee-main [class*="text-gray-4"] { color: var(--cream-dim); }
+        .sm-world-card .font-nasa { font-size: clamp(20px, 1.9vw, 26px); }
+        #quiz [class*="bg-nasa-red"] { margin-bottom: 12px; }
+        #ee-main [class*="bg-nasa-red"] {
+            background: rgba(233, 107, 66, .14);
+            border-color: rgba(233, 107, 66, .5);
+            color: #f0a189;
+            font-family: var(--font-body);
+            letter-spacing: .14em;
+        }
+        #ee-main [class*="text-nasa-red"]:not([class*="bg-nasa-red"]) { color: #f0a189; }
+        .sm-quiz-bar { background: rgba(246, 245, 236, .12); }
+        .sm-quiz-bar > div { background: var(--cream); }
+        .sm-telemetry .text-emerald-400, .sm-telemetry .text-nasa-lightBlue { color: var(--cream); }
+
+        /* the game cards lose their neon haze: the same paper as every other
+           card, with the level colour kept for the small print only */
+        .gm-card, .gm-card.hard {
+            border: 1px solid var(--site-line);
+            border-radius: 14px;
+            background: var(--site-surface);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
+        }
+        .gm-card:hover, .gm-card.hard:hover {
+            transform: none;
+            border-color: var(--site-line-hi);
+            box-shadow: 0 22px 56px rgba(0, 0, 0, .45);
+        }
+        .gm-card .gm-ic .pxi, .gm-card.hard .gm-ic .pxi { filter: none; }
+        .gm-card b, .gm-card.hard b { font-weight: 500; letter-spacing: -.02em; text-shadow: none; color: var(--cream); }
+
+        /* The drifting rocks are weather, not furniture: at full strength they
+           read as a second scene behind the globe. */
+        body.rocks #mbg { opacity: .5; }
+
+        /* ---- prose --------------------------------------------------------- */
+        .sm-scope p, .sm-scope .sm-lead { color: var(--cream-soft); }
+        .sm-scope .sm-lead { font-size: clamp(17px, 1.4vw, 19px); line-height: 1.66; }
+        #worlds .sub, #worlds .worlds-blurb { color: var(--cream-soft); text-shadow: none; }
+        .sm-telemetry { color: var(--cream-dim); }
+
+        /* ---- the quiz in the same paper ------------------------------------ */
+        .quiz-opt {
+            border-color: var(--site-line);
+            background: var(--site-surface);
+            color: var(--cream);
+            border-radius: 12px;
+            font-family: var(--font-body);
+        }
+        .quiz-opt:hover:not(:disabled) { background: var(--site-hover); border-color: var(--site-line-hi); }
+        .quiz-opt.is-ok { background: rgba(127, 174, 135, .16); border-color: var(--w-ok); color: #d8eede; }
+        .quiz-opt.is-bad { background: rgba(217, 120, 96, .14); border-color: var(--w-bad); color: #ffdcd3; }
+        .quiz-fb { border-radius: 12px; border-color: var(--site-line); background: var(--site-surface); color: var(--cream-soft); }
+        .quiz-fb.is-ok { border-color: var(--w-ok); background: rgba(127, 174, 135, .14); color: #d8eede; }
+        .quiz-fb.is-bad { border-color: var(--w-bad); background: rgba(217, 120, 96, .12); color: #ffdcd3; }
+        #nextQuestionBtn {
+            background: var(--cream);
+            border-color: var(--cream);
+            color: var(--ink);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, .32);
+        }
+        #nextQuestionBtn:hover { background: var(--paper); box-shadow: 0 14px 32px rgba(0, 0, 0, .4); }
+        #restartQuizBtn { border-color: var(--site-line-hi); background: var(--site-surface); color: var(--cream); }
+        #restartQuizBtn:hover { background: var(--site-hover); border-color: var(--site-line-hi); color: var(--cream); }
+        #aiHelpButton {
+            background: transparent;
+            border-color: var(--orange);
+            color: var(--orange);
+        }
+        #aiHelpButton:hover { background: rgba(233, 107, 66, .12); }
+
+        /* ---- focus, in the site's orange ----------------------------------- */
+        a:focus-visible,
+        button:focus-visible,
+        [role="button"]:focus-visible,
+        [tabindex]:focus-visible { outline: var(--site-line-hi); outline: var(--w-ring); outline-offset: 3px; }
+
+        /* ---- the globe keeps its air ---------------------------------------
+           The stage is a square sized from the viewport, so on a short laptop
+           the sphere ran into the fold and its label sat on the bottom edge.
+           46vh leaves the world inside the page with room under it. */
+        #worlds .globe-stage { width: min(46vh, 78vw, 470px); margin: 14px auto 0; }
+        #worlds .wrap { padding-bottom: clamp(28px, 5vh, 58px); }
+        #worlds .worlds-count { margin-top: 18px; }
+
+        /* ---- the cover -----------------------------------------------------
+           The front door wears the same two buttons as every other page: one
+           in paper, one on a hairline. The poster behind them keeps its light. */
+        .hero .cta, .hero .cta.cta-alt {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            height: 48px;
+            padding: 0 24px;
+            border: 1px solid var(--cream);
+            border-radius: 999px;
+            background: var(--cream);
+            color: var(--ink);
+            font-family: var(--font-body);
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 0;
+            text-transform: none;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .38);
+            text-shadow: none;
+        }
+        .hero .cta:hover, .hero .cta.cta-alt:hover {
+            background: var(--paper);
+            border-color: var(--paper);
+            color: var(--ink);
+            transform: none;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, .46);
+        }
+        .hero .cta.cta-alt {
+            background: rgba(246, 245, 236, .07);
+            border-color: var(--site-line-hi);
+            color: var(--cream);
+            box-shadow: none;
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+        }
+        .hero .cta.cta-alt:hover {
+            background: rgba(233, 107, 66, .16);
+            border-color: var(--orange);
+            color: var(--cream);
+        }
+        .hero .cta .r { display: inline-flex; }
+
+        /* ---- the phone menu, on the same paper ----------------------------- */
+        @media (max-width: 720px) {
+            #sm-aiFab { width: 48px; height: 48px; right: 14px; bottom: 78px; }
+            /* Six worlds never fitted on one line on a phone: let the strip
+               wrap into rows instead of running off both edges. */
+            .world-tabs, .sm-world-tabs.sm-glass {
+                width: 100%;
+                max-width: 100%;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 6px;
+                padding: 6px;
+                border-radius: 20px;
+            }
+            .world-tabs button, .sm-world-tabs .sm-wt {
+                padding: 8px 14px;
+                font-size: 13.5px;
+                flex: 0 0 auto;
+            }
+        }
+
+        @media (max-width: 860px) {
+            header { gap: 12px; padding: 10px 14px; }
+            .brand { font-size: 15.5px; }
+            header .ee-brand-tag { display: none; }
+            .ee-main-link { display: none; }
+            body[data-ee-nav="open"] nav {
+                background: rgba(12, 15, 13, .97);
+                border: 1px solid var(--site-line);
+                border-radius: 14px;
+                box-shadow: 0 26px 60px rgba(0, 0, 0, .6);
+            }
+            body[data-ee-nav="open"] nav a {
+                color: var(--cream-soft);
+                border-radius: 8px;
+                font-size: 15px;
+                font-family: var(--font-body);
+            }
+            body[data-ee-nav="open"] nav a.on {
+                background: var(--site-surface);
+                color: var(--cream);
+                box-shadow: none;
+            }
+            body[data-ee-nav="open"] nav a.on::after {
+                left: 14px;
+                right: auto;
+                width: 18px;
+                bottom: 8px;
+            }
         }
     </style>
 </body>

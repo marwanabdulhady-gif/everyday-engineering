@@ -38,7 +38,8 @@ const WORLDS = {
   Vesta: {
     /* Rheasilvia, the basin at the south pole. */
     yaw: -0.541,
-    halo: 0xf0d8b4,
+    /* Airless: no glow around the limb, only the ground. */
+    halo: false,
     tint: 0x8a8070,
     map: 'textures/worlds/vesta.jpg',
     relief: 'textures/worlds/vesta-normal.png',
@@ -48,7 +49,7 @@ const WORLDS = {
   Ceres: {
     /* Occator and its salt. */
     yaw: 0.536,
-    halo: 0xe9e3d6,
+    halo: false,
     tint: 0x7e7c76,
     map: 'textures/worlds/ceres.jpg',
     relief: 'textures/worlds/ceres-normal.png',
@@ -71,6 +72,39 @@ function makeCanvas(w, h) {
   return canvas;
 }
 
+/* A cloned texture in three.js still points at the same source, so writing an
+   image into one copy writes it into every copy — the halo, the Moon and every
+   world would end up wearing whichever photograph loaded last. Each world needs
+   a source of its own before anything is painted into it. */
+function detach(texture) {
+  const source = texture && texture.source;
+  if (!source || !source.constructor) return texture;
+  /* Newer three.js can clone a source; this bundle's cannot, so ask its own
+     class for a fresh one and hand it the same data. */
+  if (typeof source.clone === 'function') {
+    texture.source = source.clone();
+  } else {
+    texture.source = new source.constructor(source.data);
+  }
+  return texture;
+}
+
+/* A texture that has already been drawn keeps the shape of the image it was
+   first uploaded with. Swapping a 4x4 stand-in for the photograph left Vesta
+   and Ceres as flat, blurred spheres — the surface was there, the mipmaps
+   were not. A fresh texture object is uploaded once, whole. */
+function repaint(old, image) {
+  const Texture = old.constructor;
+  const texture = new Texture(image);
+  texture.colorSpace = old.colorSpace;
+  texture.anisotropy = old.anisotropy;
+  texture.flipY = old.flipY;
+  texture.wrapS = old.wrapS;
+  texture.wrapT = old.wrapT;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 /* What a world wears for the moment before its photograph arrives: one flat
    colour, so a sphere that should never be seen is never seen wearing the
    Moon's face. */
@@ -82,6 +116,69 @@ function flatMap(colour) {
     ctx.fillRect(0, 0, 4, 4);
   }
   return canvas;
+}
+
+/* The bundle's halo is a broad, flat disc of colour behind the sphere, and
+   behind a world it reads as a plate — the one thing that made Vesta and Ceres
+   look pasted on. One soft ring of light, shared by every world, turns it into
+   air: bright just outside the limb, gone well before the edge of the plane.
+   The plane is 2.9x the sphere's diameter, so the limb sits 0.345 of the way
+   out from the middle of the texture. */
+let haloRing = null;
+let haloRingLimb = 0;
+function haloGlow(limb) {
+  const edge = Math.min(0.97, Math.max(0.3, limb));
+  if (haloRing && Math.abs(haloRingLimb - edge) < 0.01) return haloRing;
+  const size = 512;
+  const canvas = makeCanvas(size, size);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const half = size / 2;
+  const gradient = ctx.createRadialGradient(half, half, 0, half, half, half);
+  /* Nothing inside the sphere, then a slow falloff outwards: a glow, never a
+     plate. The stops are placed from the sphere's own radius, so the ring sits
+     on the limb whatever the bundle sizes its halo plane to. */
+  /* A tight rim on the limb, gone within a few per cent of it: the canvas is
+     only about 1.1 radii wide, and a glow still lit at that edge is sliced
+     into a plate. */
+  gradient.addColorStop(0, 'rgba(255,255,255,0)');
+  gradient.addColorStop(Math.max(0.02, edge - 0.008), 'rgba(255,255,255,0)');
+  gradient.addColorStop(edge, 'rgba(255,255,255,.30)');
+  gradient.addColorStop(Math.min(0.99, edge + 0.018), 'rgba(255,255,255,.09)');
+  gradient.addColorStop(Math.min(0.995, edge + 0.045), 'rgba(255,255,255,0)');
+  gradient.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, size, size);
+  haloRing = canvas;
+  haloRingLimb = edge;
+  return canvas;
+}
+
+/* Once per globe, whichever world it is on: the Moon and Mars wear the same
+   ring, so the whole globe reads as one instrument. */
+function softenHalo(globe) {
+  if (globe.__eeHalo || !globe.halo || !globe.halo.material) return;
+  /* Where the sphere's limb falls on the halo plane, measured rather than
+     guessed: the plane is the bundle's, the sphere is the Moon's. */
+  const scale = globe.halo.scale && globe.halo.scale.x ? globe.halo.scale.x : 2.9;
+  let radius = 1;
+  const geometry = globe.moon && globe.moon.geometry;
+  if (geometry) {
+    if (!geometry.boundingSphere && geometry.computeBoundingSphere) geometry.computeBoundingSphere();
+    if (geometry.boundingSphere) radius = geometry.boundingSphere.radius;
+  }
+  const glow = haloGlow(radius / (scale / 2));
+  const source = globe.haloMap || (globe.halo.material && globe.halo.material.map);
+  if (!glow || !source || !source.clone) return;
+  /* A clone keeps the bundle's own texture class: the renderer needs a texture,
+     not a bare canvas. */
+  const ring = repaint(source, glow);
+  const material = globe.halo.material;
+  material.map = ring;
+  material.opacity = 0.6;
+  material.needsUpdate = true;
+  if (globe.maps && globe.maps.push) globe.maps.push(ring);
+  globe.__eeHalo = true;
 }
 
 /* ------------------------------------------------------------------ */
@@ -101,7 +198,7 @@ function install(globe) {
   const made = {};
   Object.keys(WORLDS).forEach(function (world) {
     const def = WORLDS[world];
-    const texture = source.clone();
+    const texture = detach(source.clone());
     /* A flat colour until the photograph is asked for: decoding five 2k maps
        inside the constructor would hold the first frame for a third of a
        second. */
@@ -138,8 +235,10 @@ function wear(globe, world) {
 
   const photo = new Image();
   photo.onload = function () {
-    entry.texture.image = photo;
-    entry.texture.needsUpdate = true;
+    entry.texture = repaint(entry.texture, photo);
+    entry.material.map = entry.texture;
+    entry.material.needsUpdate = true;
+    if (globe.maps && globe.maps.push) globe.maps.push(entry.texture);
     entry.loaded = true;
     if (globe.draw) globe.draw();
   };
@@ -154,8 +253,7 @@ function wear(globe, world) {
   relief.onload = function () {
     /* Wearing the mission's real shape: the normal map is kept out of sRGB so
        the vectors stay vectors. */
-    const normal = entry.texture.clone();
-    normal.image = relief;
+    const normal = repaint(entry.texture, relief);
     normal.colorSpace = '';
     normal.needsUpdate = true;
     entry.material.normalMap = normal;
@@ -203,6 +301,7 @@ GlobeView.prototype.applyWorld = function () {
 
 function showThisWorld(globe) {
   install(globe);
+  softenHalo(globe);
   const worlds = globe.__eeWorlds;
   if (!worlds) return;
 
@@ -219,8 +318,14 @@ function showThisWorld(globe) {
   globe.mars.visible = false;
   if (globe.atmosphere && globe.atmosphere.material) globe.atmosphere.material.opacity = 0;
   if (globe.halo) {
-    globe.halo.visible = true;
-    if (globe.halo.material && globe.halo.material.color) globe.halo.material.color.set(def.halo);
+    /* Air or nothing: the rim is only drawn for a world that has some. Vesta
+       and Ceres are airless, and so is the Moon — which the bundle gave a
+       glow only because it gave every world the same one. */
+    const air = !!(def && def.halo) || current === 'Mars';
+    globe.halo.visible = air;
+    if (def && def.halo && globe.halo.material && globe.halo.material.color) {
+      globe.halo.material.color.set(def.halo);
+    }
   }
   if (globe.rim) globe.rim.intensity = 0.55;
   wear(globe, current);
