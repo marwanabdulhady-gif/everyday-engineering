@@ -7184,6 +7184,69 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         #comic #backBtn:hover, #comic #backBtn:focus-visible { border-color: var(--site-line-hi); background: rgba(246, 245, 236, .08); outline: none; }
         #comic.reading #comicSub { display: none; }
         #comic.reading #comicTitle { margin-bottom: 0; }
+
+        /* ---- the book itself --------------------------------------------
+           v6.0.1. The reader script builds .sm-cbook / .sm-csheet / .sm-cf, and
+           not one of those three had a rule: the sheets were plain blocks
+           stacked down the page, so only the cover was ever visible and the
+           page turn — the whole point of the thing — had nothing to animate.
+           This is the flipbook from the Drive build, under the wing's names. */
+        .sm-cbook {
+            position: relative;
+            height: calc(var(--pw, 430px) * 1.5);
+            margin: 0 auto;
+            perspective: 2400px;
+            cursor: pointer;
+            touch-action: pan-y;
+            transition: transform .9s cubic-bezier(.645, .045, .355, 1);
+        }
+        .sm-cbook.spread { width: calc(var(--pw, 430px) * 2); }
+        .sm-cbook.single { width: var(--pw, 430px); }
+        .sm-csheet {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 50%;
+            height: 100%;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform .9s cubic-bezier(.645, .045, .355, 1), opacity .9s ease-in;
+        }
+        .single .sm-csheet { left: 0; width: 100%; }
+        .sm-csheet.flipped { transform: rotateY(-180deg); }
+        .single .sm-csheet.flipped { opacity: 0; pointer-events: none; }
+        .sm-cf {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            background: #f3e4bf radial-gradient(rgba(150, 100, 40, .14) 1px, transparent 1px) 0 0 / 6px 6px;
+            box-shadow: 0 12px 34px rgba(0, 0, 0, .55);
+        }
+        .sm-cf.back { transform: rotateY(180deg); }
+        .sm-cf img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+        .sm-cf::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+        .sm-cf.front::after { background: linear-gradient(90deg, rgba(0, 0, 0, .3), transparent 9%); }
+        .sm-cf.back::after { background: linear-gradient(270deg, rgba(0, 0, 0, .3), transparent 9%); }
+        .sm-cf.blank {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font: 2.6rem Bangers, Impact, cursive;
+            color: #b4452f;
+            letter-spacing: 2px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .sm-cbook, .sm-csheet { transition: none !important; }
+        }
     </style>
 </body>
 

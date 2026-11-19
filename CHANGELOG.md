@@ -73,9 +73,29 @@ Two more faults, both between the reader and the wing's *older* router:
 If you were already on the page when this landed, one hard reload (`Ctrl/Cmd + Shift + R`)
 makes certain — after that the version query keeps it fresh.
 
+### And the pages did not turn (v6.0.2)
+
+> **"it doesn't show the pages nor animation of the comic"**
+
+The reader script was building a flipbook out of `.sm-cbook`, `.sm-csheet` and `.sm-cf`, and
+**none of those three classes had a single rule in the stylesheet**. The old, unused
+flipbook in this file is `.cbook` / `.csheet` / `.cf` — the namespaced copy the Space Memory
+merge introduced was never styled. So the sheets were ordinary blocks stacked down the page:
+the cover filled the frame, everything else sat underneath it, and the page turn had nothing
+to animate because there was no `preserve-3d`, no `rotateY`, no `perspective`.
+
+Ported the flipbook from the Drive build under the wing's names: stacked sheets with
+`transform-origin: left center`, `transform-style: preserve-3d`, a 0.9 s cubic-bezier
+`rotateY(-180deg)` turn, hidden back faces, the paper texture and gutter shadows, the
+`THE END!` blank, and single-page mode (`opacity` fade + `pointer-events: none`) for phones.
+
+Now: two-page spread on desktop (340 px faces, 8 sheets), one page at a time under 900 px,
+every one of the fifteen images loads (checked `naturalWidth` on all of them), and the label
+counts *Pages 2–3 of 15* as the sheet turns.
+
 ### Verified
 
-- `node page.test.cjs` → **77 passed, 0 failed** (12 new assertions for the shelf).
+- `node page.test.cjs` → **82 passed, 0 failed** (17 new assertions for the shelf).
 - 1440×900: shelf card 312×333 with a 190 px planet, front door 1000×126, reader book
   680×510 with the arrows at y 831–871 inside a 900 px viewport.
 - 390×844: front door stacks to two rows, reader book 328×491, arrows at y 786–826.
