@@ -6,6 +6,63 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v6.0 — 2026-11-17 — "Why can't I find the comic"
+
+> **"why can't i find the comic"** — pointing at the Drive folder that holds it.
+
+Fair question, and the answer was not "it is missing". Every one of the fifteen pages was
+already in `space/images/`, byte-identical to the Drive originals, wired into
+`space/js/sm-comic.js`. It was *unfindable*, for four reasons that compounded:
+
+1. **The shelf had no cards.** The markup says `.sm-world-card`; every card rule in the wing
+   was written for `.world-card`. So the three worlds rendered as three bare words floating
+   in space — no border, no surface, no shadow on their planets — and nothing about the page
+   said "you can open this".
+2. **The only finished comic was three clicks deep**: world → story → format → reader, with
+   two of the three worlds empty. Clicking Moon or Deep Space landed on "Coming soon".
+3. **The page's first paint threw.** `show()` built the back-label with
+   `STORIES[world][story].title` before a world was chosen, so `STORIES[null][0]` threw, the
+   rest of the initialisation never ran, and the heading stayed frozen on the static
+   "Choose a World" while the Reader, the shelf copy and the counts never arrived.
+4. **The reader was taller than a laptop.** The book is 1.5× its own width; a flat 430 px
+   made it 645 px tall, so the arrows, the page counter and the sound toggle sat below the
+   fold and the cover looked cut off.
+
+### What changed
+
+- **A front door.** `#comic` now opens with *Read it now · Marv's Comic Book · 15 pages ·
+  Mars → Open the comic*, one click from the shelf to page one, cover art included.
+- **Cards again.** `.sm-world-card` gets the surface, hairline, radius, planet shadow, hover
+  lift and focus ring the design system already gave `.world-card`, plus an accent hairline
+  in each world's own colour.
+- **Honest labels.** Each world says what is actually on it — *1 comic · 15 pages* for Mars,
+  *Two stories · in the works* for the Moon and Deep Space — computed from `STORIES`, so a
+  new comic updates its own label the moment it ships.
+- **Deep links.** `#comic`, `#comic/mars`, `#comic/mars/0`, `#comic/mars/0/comic`. The merged
+  router now resolves a hash by its first segment, and `sm-comic.js` reads the rest. The
+  Memory archive's *04 · Read — Marv's Comic* card and the home page's *Read the comic*
+  button point straight at the reader instead of the shelf.
+- **A reader that fits.** `--pw` is bounded by the viewport (`100svh`), the blurb is dropped
+  while a page is open, and the last blue glass pill on the page — the reader's back link —
+  now wears the site's neutral glass.
+- **A plan for the rest.** `docs/plans/COMICS-PLAN.md`: the five empty comics (Moon ×2, Mars 2,
+  Deep Space ×2) in build order, with working titles, page counts, house style per world, the
+  six videos, the asset rules and a per-slot definition of done.
+
+The comic is a Mars story, so Mars is the world that gets a count; the Moon and Deep Space
+now say plainly that they are being drawn rather than silently showing nothing.
+
+### Verified
+
+- `node page.test.cjs` → **74 passed, 0 failed** (9 new assertions for the shelf).
+- 1440×900: shelf card 312×333 with a 190 px planet, front door 1000×126, reader book
+  680×510 with the arrows at y 831–871 inside a 900 px viewport.
+- 390×844: front door stacks to two rows, reader book 328×491, arrows at y 786–826.
+- Cold load of `#comic/mars/0/comic` → reader open on the cover, "Page 1 of 15".
+- Memory archive → *Marv's Comic* → reader, no intermediate shelf, no page errors.
+
+---
+
 ## v5.9 — 2026-11-17 — "The Space Wing speaks the site's language"
 
 Two notes from the reader, in the same breath:

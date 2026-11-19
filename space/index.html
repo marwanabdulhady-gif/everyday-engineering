@@ -2542,7 +2542,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                         <div class="sm-actions">
                             <a class="sm-btn" href="#journey"><svg class="sm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c3.5 2 5.5 5.6 5.5 9.5L14 16h-4l-3.5-4.5C6.5 7.6 8.5 4 12 2z"/><circle cx="12" cy="9" r="1.8"/><path d="M8 15.5 6 20l4-1.4M16 15.5 18 20l-4-1.4"/></svg> Start the journey</a>
                             <a class="sm-btn ghost" href="#worlds"><svg class="sm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg> Explore by worlds</a>
-                            <a class="sm-btn ghost" href="#comic"><svg class="sm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 5 8 4.5 5 4.5v13c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2v-13c-3 0-5.5.5-7 2z"/><path d="M12 6.5v13"/></svg> Read the comic</a>
+                            <a class="sm-btn ghost" href="#comic/mars/0/comic"><svg class="sm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 5 8 4.5 5 4.5v13c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2v-13c-3 0-5.5.5-7 2z"/><path d="M12 6.5v13"/></svg> Read the comic</a>
                         </div>
                         <p class="sm-status-line">
                             <span class="sm-status-dot" aria-hidden="true"></span>
@@ -2624,7 +2624,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                     <a href="#journey"><i>01 · Story</i><b>The Journey</b><span>Launch, separation, and the pieces that never came home.</span></a>
                     <a href="#worlds"><i>02 · Archive</i><b>Explore Worlds</b><span>Fly the 3D globes and open all nine mission dossiers.</span></a>
                     <a href="#quiz"><i>03 · Check</i><b>Mission Quiz</b><span>Five questions, and the AI can help you learn what you missed.</span></a>
-                    <a href="#comic"><i>04 · Read</i><b>Marv's Comic</b><span>Fifteen pages of the little rover that could.</span></a>
+                    <a href="#comic/mars/0/comic"><i>04 · Read</i><b>Marv's Comic</b><span>Fifteen pages of the little rover that could.</span></a>
                 </div>
             </div>
         </div>
@@ -2891,8 +2891,22 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 <div style="text-align:center;margin-bottom:26px">
                     <span class="sm-eyebrow">Space Memory · Chapter 04</span>
                 </div>
-                
-  
+
+    <!-- v6.0 · the comic was three clicks deep (world → story → format) and the
+         shelf that held it looked like three unlinked words, so nobody found
+         it. One finished comic, one front door, one click, straight to page 1.
+         Everything here is an ordinary anchor, so it also works as a deep link:
+         #comic/mars/0/comic. Hidden by the reader on every other stage. -->
+    <div class="sm-now" id="comicNow">
+      <span class="sm-now-art"><img id="comicNowArt" src="images/comic-01.jpg" alt="" decoding="async"></span>
+      <div class="sm-now-body">
+        <p class="sm-now-kicker">Read it now</p>
+        <h3 class="sm-now-title" id="comicNowTitle">Marv's Comic Book</h3>
+        <p class="sm-now-meta" id="comicNowMeta">15 pages · Mars · the rover that would not quit</p>
+      </div>
+      <a class="sm-now-go" id="comicNowGo" href="#comic/mars/0/comic">Open the comic <span aria-hidden="true">→</span></a>
+    </div>
+
     <div class="w-full max-w-5xl"><button id="backBtn" class="hidden px-4 py-2 rounded-full nasa-glass hover:border-nasa-red/60 transition-colors font-nasa text-sm"><i class="fa-solid fa-arrow-left mr-2"></i><span id="backLbl">Back to worlds</span></button></div>
     <div class="text-center space-y-3 max-w-2xl">
       <h2 id="comicTitle" class="sm-page-title">Choose a World</h2>
@@ -2903,14 +2917,17 @@ body.sm-mode { --sm-ink: #e8f3ff; }
       <button class="sm-world-card" data-w="moon" style="--c:#cbd5e1" aria-label="The Moon comics">
         <canvas data-planet="moon" width="256" height="256" aria-hidden="true"></canvas>
         <span class="font-nasa font-bold text-2xl sm:text-3xl mt-4 block">The Moon</span>
+        <span class="sm-world-meta" data-meta="moon">Two stories · in the works</span>
       </button>
       <button class="sm-world-card" data-w="mars" style="--c:#fb923c" aria-label="Mars comics">
         <canvas data-planet="mars" width="256" height="256" aria-hidden="true"></canvas>
         <span class="font-nasa font-bold text-2xl sm:text-3xl mt-4 block">Mars</span>
+        <span class="sm-world-meta" data-meta="mars">1 comic · 15 pages</span>
       </button>
       <button class="sm-world-card" data-w="deep" style="--c:#a78bfa" aria-label="Deep Space comics">
         <canvas data-planet="deep" width="400" height="400" aria-hidden="true"></canvas>
         <span class="font-nasa font-bold text-2xl sm:text-3xl mt-4 block">Deep Space</span>
+        <span class="sm-world-meta" data-meta="deep">Two stories · in the works</span>
       </button>
     </div>
 
@@ -5395,6 +5412,11 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             const SM_DATA = { 'memory': 'home', 'journey': 'journey', 'memory-worlds': 'worlds', 'quiz': 'quiz', 'comic': 'comic' };
             const pageEls = () => Array.from(document.querySelectorAll('.page'));
             const idFor = h => SM_ROUTES[h] || null;
+            /* v6.0 · routing by first segment, so a member page can carry a
+               deep link: '#comic/mars/0/comic' still opens the Comic page, and
+               js/sm-comic.js — which reads the same hash — picks the world,
+               story and format out of the rest of the path. */
+            const baseOf = h => String(h || '').split('/')[0].split('?')[0];
 
             function showMerged(id) {
                 pageEls().forEach(p => p.classList.toggle('on', p.id === id));
@@ -5407,6 +5429,9 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 if (window.SolvixAudio && window.SolvixAudio.scene) window.SolvixAudio.scene(id.startsWith('memory') || id === 'journey' || id === 'quiz' || id === 'comic' ? 'mission' : id);
                 if (window.SolvixNav && window.SolvixNav.settle) window.SolvixNav.settle(id);
                 if (window.__SM_MOUNT__) window.__SM_MOUNT__(SM_DATA[id] || '');
+                /* the intercept above uses pushState, which fires no hashchange,
+                   so hand the same hash to the member page that owns it */
+                if (window.__SM_COMIC_ROUTE__) window.__SM_COMIC_ROUTE__();
             }
 
             // intercept hash links to the SM routes before the SOLVIX handler sees them
@@ -5414,20 +5439,22 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 const a = e.target.closest('a[href^="#"]');
                 if (!a) return;
                 const h = a.getAttribute('href').slice(1);
-                if (!SM_ROUTES[h]) return;
+                const route = SM_ROUTES[baseOf(h)];
+                if (!route) return;
                 e.preventDefault();
                 e.stopPropagation();
                 try { if (location.hash.slice(1) !== h) history.pushState(null, '', '#' + h); } catch (err) { }
-                showMerged(SM_ROUTES[h]);
+                showMerged(route);
             }, true);
 
             addEventListener('hashchange', function () {
                 const h = (location.hash || '').replace(/^#/, '');
-                if (SM_ROUTES[h]) showMerged(SM_ROUTES[h]);
+                const route = SM_ROUTES[baseOf(h)];
+                if (route) showMerged(route);
             });
 
             const boot = (location.hash || '').replace(/^#/, '');
-            if (SM_ROUTES[boot]) showMerged(SM_ROUTES[boot]);
+            if (SM_ROUTES[baseOf(boot)]) showMerged(SM_ROUTES[baseOf(boot)]);
         });
 </script>
     <!-- Space Wing integration · Everyday Engineering, v5.1.
@@ -7011,6 +7038,131 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 bottom: 8px;
             }
         }
+
+        /* ---- the comic: a shelf you can see, a door you can press --------
+           v6.0. The markup has always said .sm-world-card; every card rule in
+           the wing was written for .world-card, so the shelf's three worlds
+           rendered as three bare words — no border, no surface, no shadow on
+           their planets. That is why "the comic" could not be found. */
+        .sm-world-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 18px 18px;
+            border: 1px solid var(--site-line);
+            border-radius: var(--w-card-radius);
+            background: var(--site-surface);
+            color: var(--cream);
+            text-align: center;
+            cursor: pointer;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            transition: border-color .25s, box-shadow .25s, transform .25s, background .25s;
+        }
+        .sm-world-card::before {
+            content: "";
+            display: block;
+            width: 34px;
+            height: 2px;
+            margin: 0 auto 14px;
+            border-radius: 2px;
+            background: var(--c);
+            opacity: .85;
+        }
+        .sm-world-card canvas {
+            width: 100%;
+            max-width: 190px;
+            height: auto;
+            aspect-ratio: 1;
+            margin: 0 auto 8px;
+            filter: drop-shadow(0 0 18px color-mix(in srgb, var(--c) 40%, transparent));
+            transition: transform .3s ease;
+        }
+        .sm-world-card:hover,
+        .sm-world-card:focus-visible {
+            border-color: var(--site-line-hi);
+            background: rgba(246, 245, 236, .07);
+            transform: translateY(-3px);
+            box-shadow: 0 22px 56px rgba(0, 0, 0, .45);
+            outline: none;
+        }
+        .sm-world-card:hover canvas,
+        .sm-world-card:focus-visible canvas { transform: scale(1.04); }
+        .sm-world-card .font-nasa { color: var(--cream); }
+        .sm-world-meta {
+            display: block;
+            margin-top: 7px;
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            letter-spacing: .04em;
+            color: var(--cream-dim);
+        }
+
+        /* front door: one finished comic, one click, straight to page one */
+        .sm-now {
+            display: grid;
+            grid-template-columns: 96px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 18px;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto 28px;
+            padding: 14px 18px 14px 14px;
+            border: 1px solid var(--site-line-hi);
+            border-radius: var(--w-card-radius);
+            background: linear-gradient(100deg, rgba(233, 107, 66, .16), var(--site-surface) 46%);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 22px 56px rgba(0, 0, 0, .34);
+        }
+        .sm-now[hidden] { display: none; }
+        .sm-now-art { display: block; width: 96px; height: 96px; border-radius: 12px; overflow: hidden; background: #0a1020; }
+        .sm-now-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; }
+        .sm-now-kicker { margin: 0 0 3px; font-family: var(--font-body); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: #f0a189; }
+        .sm-now-title { margin: 0 0 3px; font-family: var(--font-display); font-weight: 500; font-size: clamp(19px, 2.1vw, 24px); letter-spacing: -.015em; color: var(--cream); }
+        .sm-now-meta { margin: 0; font-family: var(--font-body); font-size: 13px; color: var(--cream-dim); }
+        .sm-now-go {
+            padding: 12px 20px;
+            border-radius: 999px;
+            background: #f6f5ec;
+            color: #1b2620;
+            font-family: var(--font-body);
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background .2s, transform .2s;
+        }
+        .sm-now-go:hover, .sm-now-go:focus-visible { background: #fff; transform: translateY(-1px); outline: none; }
+        @media (max-width: 680px) {
+            .sm-now { grid-template-columns: 66px minmax(0, 1fr); gap: 14px; padding: 12px; }
+            .sm-now-art { width: 66px; height: 66px; border-radius: 10px; }
+            .sm-now-go { grid-column: 1 / -1; text-align: center; padding: 11px 16px; }
+        }
+
+        /* the reader must fit the screen it is on: the book is 1.5x its own
+           width, so the old flat 430px made it taller than a laptop viewport
+           and pushed the arrows under the fold */
+        #comicWrap { --pw: max(240px, min(84vw, 400px, calc((100svh - 330px) / 1.5))); }
+        @media (min-width: 900px) {
+            #comicWrap { --pw: max(280px, min(40vw, 430px, calc((100svh - 390px) / 1.5))); }
+        }
+        /* while a page is being read, the shelf's blurb is dead weight above the
+           book: the title and the back link say everything already */
+        /* the reader's back link was the last blue glass pill on the page */
+        #comic #backBtn {
+            border: 1px solid var(--site-line);
+            border-radius: 999px;
+            background: var(--site-surface);
+            color: var(--cream);
+            font-family: var(--font-body);
+            letter-spacing: .01em;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+        #comic #backBtn:hover, #comic #backBtn:focus-visible { border-color: var(--site-line-hi); background: rgba(246, 245, 236, .08); outline: none; }
+        #comic.reading #comicSub { display: none; }
+        #comic.reading #comicTitle { margin-bottom: 0; }
     </style>
 </body>
 
