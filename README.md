@@ -2,7 +2,17 @@
 
 **Seventy-four interactive 3D models in one static site — plus a Space Wing of thirteen spacecraft.** Thirty-six lectures about the engineered world you already live in — houses, water, power, networks, machines, roads and systems — plus a **Heritage Collection** of fourteen inventions from *1001 Inventions: Muslim Heritage in Our World*, a **Robotics Collection** of twenty-four lectures from TTC's *Robotics* course (Dr John Long), and the **Space Wing** (`space/`): the mission viewer and the Space Memory archive merged into a second document that ships beside this one. Every record has a written story, an explorable 3D model, sliders, a cinematic story mode and a quiz.
 
-**v6.7 adds the light cone.** Deep Time gains the figure cosmology actually uses: a spacetime diagram
+**v6.8 makes the axis an instrument.** Deep Time gains a sixth plate: every station on the one honest
+log axis, in four lanes by *how its date is known* (nine measured, four calculated, two simulated, and
+one lane left empty for *illustrative* — nothing here is invented), and this one you can **zoom**: wheel
+or drag the orange band, and the tick step re-graduates itself the way d3 picks one. It is the claim
+plates 02 and 03 make in prose, made checkable — on the full axis the Planck epoch, inflation and the
+first nuclei are four marks inside the width of a letter. The corridor's camera also stopped
+teleporting: it **eases** down the corridor over a duration that scales with distance, while every
+number on the page changes at once, so a transition can never show a reading that is not yet true. And
+the machine viewer's WebGL fallback is now a **poster card** that keeps the machine's name, not a grey
+sentence. Ideas taken from vis-timeline, timelines-chart, d3 and deck.gl; the rest of the thirty-two
+repositories needed WebGL, which is what this page's plates deliberately avoid. **v6.7 adds the light cone.** Deep Time gains the figure cosmology actually uses: a spacetime diagram
 that switches between **proper distance** (where the light cone is a teardrop — the widest it ever gets
 is 5.85 billion light-years), **comoving distance** (galaxies stand still as four vertical lines) and
 **conformal time** (the panel is square, so light really is at 45° and every horizon straightens into a
@@ -75,7 +85,7 @@ mission viewer and the Space Memory archive, merged:
 | `#comic` | Marv's comic — flip-book reader, 15 pages |
 | `#atlas` | **Sky Atlas** — fifteen drawn plates, and the 28 chapters behind them (v6.3, v6.4) |
 | `#falak` | **الفلك الشرعي** — eight plates, prayer times and qibla computed in the browser (v6.4) |
-| `#timeline` | **Deep Time** — a 3D timeline of the universe, 15 stations, five plates (v6.7) |
+| `#timeline` | **Deep Time** — a 3D timeline of the universe, 15 stations, six plates (v6.8) |
 | `#mission`, `#devices/<id>` | 3D mission dossier (9 vehicles) |
 
 It stays a separate document for a reason: it carries its own engine, its own router, its own

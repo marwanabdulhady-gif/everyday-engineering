@@ -70,6 +70,37 @@ function fitToFrame(scene) {
   }
 }
 
+/* v6.8 · a poster, not an apology.
+ * When WebGL is unavailable the stage used to say one sentence and go dark.
+ * <model-viewer> answers the same problem with a poster image: a still that
+ * stands in for the scene until — or instead of — the scene itself. This is
+ * that idea without an image: the machine keeps its name, its world and the
+ * reason the stage is empty, in the wing's own type. */
+function posterCard(model, world) {
+  const card = document.createElement('div');
+  card.className = 'machine-poster';
+  card.setAttribute('role', 'note');
+
+  const kicker = document.createElement('p');
+  kicker.className = 'machine-poster-k';
+  kicker.textContent = 'NO 3D · THIS BROWSER HAS NO WEBGL';
+
+  const name = document.createElement('p');
+  name.className = 'machine-poster-name';
+  const title = document.getElementById('mission-title');
+  name.textContent = (title && title.textContent.trim()) || world || 'This machine';
+
+  const note = document.createElement('p');
+  note.className = 'machine-poster-note';
+  note.textContent = 'The model needs WebGL, and this browser has turned it off or cannot provide it. ' +
+    'The writing below, the photographs and the specifications are unaffected — this stage is the only part that has to wait for a browser that can draw it.';
+
+  card.appendChild(kicker);
+  card.appendChild(name);
+  card.appendChild(note);
+  return card;
+}
+
 function mount(model, world, onReady) {
   host = document.getElementById('machine-host');
   if (!host) return;
@@ -100,10 +131,9 @@ function mount(model, world, onReady) {
     setTimeout(() => fitToFrame(scene), 1400);
   } catch (error) {
     console.error('The 3D view failed to start', error);
-    const note = document.createElement('p');
-    note.className = 'machine-fallback';
-    note.textContent = 'This browser could not open the 3D view. The pages below still work.';
-    host.appendChild(note);
+    canvas.remove();
+    host.appendChild(posterCard(model, world));
+    window.WingViewer.poster = true;
     if (onReady) onReady();
   }
 }

@@ -6,6 +6,74 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v6.8 — 2026-11-19 — "the axis is an instrument, the camera flies"
+
+> **"Use the needed from here to improve our 3d models and our 3d journeys and universe timeline."**
+
+A list of thirty-two repositories arrived: three.js, React Three Fiber, Drei, three-mesh-bvh,
+OpenJSCAD, model-viewer, three-globe, CesiumJS, Rapier, Godot, Bevy, d3, Observable Plot, deck.gl,
+ECharts, vis-timeline, timelines-chart… Most of them need WebGL, a bundler or a game loop running at
+60 Hz, and this wing has none of those on purpose: every plate is a 2D canvas that can be rendered to
+a PNG and looked at without a browser. So this pass took the *ideas* from the four that fit, and
+said plainly which ones it could not use.
+
+| Repo | Idea taken |
+|---|---|
+| **vis-timeline** | parallel lanes, and a time axis whose tick granularity follows the zoom |
+| **timelines-chart** (vasturiano) | the whole extent drawn behind the window you are in |
+| **d3** (via its `tickIncrement`) | the tick step that is chosen, not counted: 1, 2, 5 × 10ⁿ decades |
+| **deck.gl** | the camera *transitions* between views instead of snapping |
+| **model-viewer** (Google) | a poster stands in for a scene that cannot be drawn |
+| **three.js / three-mesh-bvh / three-atmosphere / CesiumJS / Rapier / Godot / Bevy / R3F / Drei / deck.gl-GPU / WebGPU** | not used — they need WebGL, which is exactly what the plates avoid |
+
+### 1 · Plate 06 · the axis itself
+
+Every station on the one honest log axis, in **four lanes according to how its date is known** —
+nine measured, four calculated, two simulated, and a lane left deliberately empty for *illustrative*,
+because nothing here is invented. Then the part the page has only ever asserted in prose: it is
+**zoomable**. Wheel or `+`/`−` changes the window, drag pans, dragging the orange band travels, a click
+takes the corridor to that station, double-click restores the whole 60.6 decades, `[←][→][+][−][0]`
+work from the keyboard.
+
+The tick step is chosen the way d3 chooses one — the smallest step from `1, 2, 3, 5, 8, 12, 20, 30,
+45, 62` decades whose labels fit the width — so the axis re-graduates from every decade to every sixty
+as the window opens, and never prints two labels on top of each other. Names that will not fit are
+dropped and *counted*: "3 names hidden at this zoom — zoom to spread them out". Stations outside the
+window are counted at the edges: "‹ 2 earlier · 11 later ›".
+
+Why it matters: on the full axis, the Planck epoch, inflation, the particle soup and the first nuclei
+are four marks inside the width of a letter. That is the claim plates 02 and 03 make in prose. Here
+you can watch them separate.
+
+### 2 · The camera flies
+
+`select()` used to teleport the camera down the corridor. It now **eases**: cubic in-out over 260 ms
+plus 2.2 s per corridor length, with the duration scaled by distance, cancelled by a drag, a wheel or
+Play. `state.u` — the number the panel and every plate read — still changes at once, so the page never
+shows a transitional lie; only the camera lags, which is what a camera does. `WingTimeline.fly()`
+reports the flight and `WingTimeline.ease()` is the curve, both asserted for monotonicity, symmetry and
+endpoints.
+
+### 3 · The models get a poster
+
+The machine viewer is a minified three.js bundle; this pass did not touch it blind. What it did do is
+the `model-viewer` idea at the app layer: when WebGL is missing, the stage used to print one sentence
+and go dark. It now draws a **poster card** — the machine's own name (from `#mission-title`), the
+reason, and what still works — in the wing's type, instead of an apology.
+
+### Verification
+
+- **319 assertions** (up from 269): the window never leaves the data, never closes below 1.2 decades,
+  clamps instead of escaping when panned, ticks are evenly spaced and always inside the window, the
+  lanes count 9 / 4 / 2 / 0 and add to 15, the easing is monotone, symmetric and lands on both
+  endpoints, a jump moves the reader instantly *and* launches the camera.
+- Rendered and looked at: `axis.png` (whole axis), `axis-first.png` (13 decades round the first three
+  minutes), `axis-late.png` (the last 6 decades), `narrow-axis.png` (380 px, where the lanes keep their
+  names in the margin and give up their counts).
+- No change to `corridor.png`: the fly is a camera, not a rewrite.
+
+---
+
 ## v6.7 — 2026-11-19 — "Deep Time, third pass: the light cone"
 
 > **"Dig deeper and continue on searching, making and improving a 3d timeline of the universe."**

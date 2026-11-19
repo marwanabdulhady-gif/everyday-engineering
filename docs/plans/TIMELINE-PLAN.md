@@ -261,3 +261,44 @@ rule from §1 of this plan still holds: no single ruler, and every compression l
 - coordinate morphing (animation);
 - the event horizon in the corridor;
 - a cosmic-web layer (needs WebGL or shipped simulation data).
+
+---
+
+## 9 · v6.8 — the axis as an instrument
+
+### What the thirty-two repositories gave
+
+Searching the list for anything that survives this page's constraints (2D canvas, renderable to PNG,
+no bundler, no WebGL) leaves three tools and one idea:
+
+- **vis-timeline** and **timelines-chart** — parallel lanes, a zoomable window, and the whole extent
+  drawn behind the window as something you can drag;
+- **d3** — `tickIncrement`, the rule for choosing a tick step (1, 2, 5 × 10ⁿ) instead of counting
+  them, so the axis re-graduates as it zooms;
+- **deck.gl** — the view *changes* rather than jumps; a camera with a transition is a different
+  instrument from a camera with a setter;
+- **model-viewer** — when the scene cannot be drawn, draw a poster.
+
+Everything else in the list (three.js, R3F, Drei, three-globe, three-atmosphere, three-gpu-pathtracer,
+CesiumJS, WebGPU anything, PixiJS, Phaser, Rapier, Godot, Bevy) needs WebGL or a game loop, and this
+wing's verification story is a PNG in CI. That is a real limit, and the audit says so instead of
+vendoring a renderer to hide it.
+
+### Decisions
+
+1. **A new plate, not a rework of plate 02.** Plate 02 is the claim ("one log axis, and it is a bad
+   single ruler"); plate 06 is the instrument that lets the reader confirm it. Two plates, two jobs.
+2. **The empty lane stays.** `illustrative × 0`, dashed, with "nothing here is invented" under it.
+   Removing it would tidy the plate and lose its sharpest sentence.
+3. **Dropped names are counted out loud.** Orange, bottom-left: "3 names hidden at this zoom". A
+   crowded timeline that silently overlaps is the failure mode this page keeps finding in itself.
+4. **The numbers never animate.** `state.u` is immediate; only `fly.u` eases. Anything a reader can
+   read must already be true.
+5. **No charting library.** The whole plate is ~300 lines of canvas; a dependency would have to be
+   defended against the wing's palette, its RTL rule and its render harness.
+
+### Still deferred
+
+- coordinate morphing on plate 05 (animation, unverifiable in a still);
+- the machine viewer's lighting and materials (needs a GPU in the harness);
+- a cosmic-web layer (needs WebGL or shipped simulation data).

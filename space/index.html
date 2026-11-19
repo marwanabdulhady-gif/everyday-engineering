@@ -1642,6 +1642,24 @@
         #machine-host { position: absolute; inset: 0 }
         .machine-canvas { display: block; width: 100%; height: 100%; pointer-events: none }
         .machine-fallback { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; color: var(--cy2) }
+        /* v6.8 · the still that stands in when there is no WebGL */
+        .machine-poster {
+            position: absolute; inset: 0; display: grid; align-content: center; justify-items: center;
+            gap: 10px; padding: 32px 24px; text-align: center;
+            background: radial-gradient(58% 62% at 50% 42%, rgba(21, 74, 108, .55), rgba(4, 14, 30, .35) 70%, transparent);
+        }
+        .machine-poster-k {
+            margin: 0; font-family: var(--font-mono); font-size: 10px; letter-spacing: .22em;
+            text-transform: uppercase; color: var(--orange);
+        }
+        .machine-poster-name {
+            margin: 0; font-family: var(--font-display); font-size: clamp(22px, 4.4vw, 40px);
+            line-height: 1.1; color: var(--cream); max-width: 16ch;
+        }
+        .machine-poster-note {
+            margin: 0; max-width: 46ch; font-size: 13.5px; line-height: 1.6;
+            color: rgba(246, 245, 236, .62);
+        }
         /* The pair pages: a name pinned to each craft, drawn over the stage. */
         .craft-labels { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden }
         .craft-label {
@@ -3507,6 +3525,23 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                     </figcaption>
                 </figure>
 
+                <figure class="atlas-plate is-wide">
+                    <div class="atlas-canvas atlas-canvas-axis">
+                        <canvas data-time="axis" tabindex="0" role="img" aria-label="The same fifteen stations on one logarithmic axis of sixty point six decades, arranged in four parallel lanes by how each date is known: nine measured, four calculated, two simulated, and one empty lane for illustrative. A strip across the top shows the whole extent with the part you are looking at marked in orange. Wheel or the plus and minus buttons change the window, dragging pans it, double-clicking restores the whole axis, and clicking a station takes the corridor above to it."></canvas>
+                    </div>
+                    <div class="sp-controls tl-axis-controls" role="group" aria-label="Zoom the time axis">
+                        <button type="button" data-axis="out" aria-label="Zoom out one step">&#8722;</button>
+                        <button type="button" data-axis="in" aria-label="Zoom in one step">+</button>
+                        <button type="button" data-axis="reset">The whole axis</button>
+                        <span class="tl-axis-hint">wheel to zoom · drag to travel · double-click to reset</span>
+                    </div>
+                    <figcaption>
+                        <p class="atlas-n">06 &middot; the axis itself</p>
+                        <h2 class="atlas-h2">The same fifteen stations, and the window you choose</h2>
+                        <p class="atlas-text">Plates 02 and 03 admit that the corridor has three scales; this one hands the scale over. Everything sits on the single honest logarithmic axis, in four lanes according to <b>how each date is known</b> &mdash; nine measured, four calculated, two simulated, and one lane left empty for <i>illustrative</i>, because nothing here is invented. Zoom, and the reason the page exists becomes visible: the Planck epoch, inflation, the particle soup and the first nuclei are four marks inside the width of a letter on the full axis, and they separate only when you open the decade they are in. The orange band at the top is always the whole 60.6 decades, with the part you are looking at lit.</p>
+                    </figcaption>
+                </figure>
+
                 <details class="tl-table-wrap">
                     <summary>The same fifteen stations as a table — for screens that cannot draw the corridor</summary>
                     <div data-time-table><noscript><p class="atlas-text">Open this page with JavaScript to load the table.</p></noscript></div>
@@ -3970,7 +4005,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
     <script type="module" src="js/globe.js"></script>
     <script type="module" src="js/planets-extra.js"></script>
     <script src="js/dual-craft.js"></script>
-    <script type="module" src="js/viewer.js?v=5.6"></script>
+    <script type="module" src="js/viewer.js?v=6.8"></script>
     <script>
         const c = document.getElementById('st'), x = c.getContext('2d'); let W, H, S = [], SH = [];
         function rs() { W = c.width = innerWidth; H = c.height = innerHeight; S = Array.from({ length: Math.min(260, W * H / 6000 | 0) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.5 + .3, p: Math.random() * 6.28, v: Math.random() * .03 + .01, d: Math.random() * .15 + .03 })) }
@@ -6055,7 +6090,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 <script src="js/sm-comic.js?v=6.0"></script>
 <script src="js/atlas.js?v=6.3"></script>
 <script src="js/falak.js?v=6.4"></script>
-<script src="js/timeline.js?v=6.7"></script>
+<script src="js/timeline.js?v=6.8"></script>
 <script>
         /* ============ MERGED ROUTER · Space Memory routes ============ */
         window.addEventListener('DOMContentLoaded', function () {
@@ -7831,6 +7866,13 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         @media (min-width: 700px) { .atlas-canvas-light canvas { height: 430px; } }
         .atlas-canvas-spacetime canvas { display: block; width: 100%; height: 430px; }
         @media (min-width: 700px) { .atlas-canvas-spacetime canvas { height: 480px; } }
+        .atlas-canvas-axis canvas { display: block; width: 100%; height: 330px; }
+        .atlas-canvas-axis canvas:focus-visible { outline: 1px solid var(--orange); outline-offset: -2px; }
+        @media (min-width: 700px) { .atlas-canvas-axis canvas { height: 360px; } }
+        .tl-axis-controls { align-items: center; }
+        .tl-axis-hint { font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em;
+            color: rgba(246,245,236,.34); margin-left: 4px; }
+        @media (max-width: 560px) { .tl-axis-hint { display: none; } }
         .sp-controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px 0; }
         .sp-controls button { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em;
             text-transform: uppercase; padding: 7px 12px; border-radius: 999px; cursor: pointer;

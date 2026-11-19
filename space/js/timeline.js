@@ -305,8 +305,32 @@
     return [a[0] / l, a[1] / l, a[2] / l];
   }
 
+  /* the camera can be in flight: state.u is where the reader *is*, fly.u is
+     where the camera has got to. Everything else keys off state.u, so the
+     numbers on the page never move during a transition. */
+  var fly = null;
+  function camU() { return fly ? fly.u : state.u; }
+  function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function flyTo(u, from) {
+    if (typeof from !== 'number') from = camU();
+    if (REDUCED || typeof requestAnimationFrame !== 'function') { fly = null; return; }
+    var d = Math.abs(u - from);
+    fly = null;
+    if (d < 0.004) return;
+    fly = { from: from, to: u, u: from, t0: performance.now(), dur: Math.min(1250, 260 + d * 2200) };
+    requestAnimationFrame(flyStep);
+  }
+  function flyStep() {
+    if (!fly) return;
+    var t = (performance.now() - fly.t0) / fly.dur;
+    if (!isFinite(t) || t >= 1) { fly = null; drawAll(); return; }
+    fly.u = fly.from + (fly.to - fly.from) * easeInOut(Math.max(0, t));
+    drawAll();
+    requestAnimationFrame(flyStep);
+  }
+
   function camera() {
-    var cz = state.u * LEN;
+    var cz = camU() * LEN;
     var th = state.yaw;
     var hgt = 0.55 + state.pitch * 3.4;
     var rho = 2.7;
@@ -995,6 +1019,282 @@
     label(ctx, text, x, y, o);
   }
 
+  /* ---------------------------------------------------------
+     05 · the axis itself — four lanes of evidence, and a window
+     ---------------------------------------------------------
+     vis-timeline and timelines-chart do the same three things:
+     events on parallel lanes, an axis whose tick granularity
+     follows the zoom, and the whole extent drawn behind the
+     window you are looking at. Those three ideas, on the one
+     axis this page already trusts, in plain canvas — because a
+     reader who cannot zoom cannot see that four of the fifteen
+     stations share the first second.
+     --------------------------------------------------------- */
+  var LANES = [
+    { id: 'measured', name: 'MEASURED', note: 'what a telescope saw' },
+    { id: 'calculated', name: 'CALCULATED', note: 'a model, not a photograph' },
+    { id: 'simulated', name: 'SIMULATED', note: 'a computer, not a sky' },
+    { id: 'illustrative', name: 'ILLUSTRATIVE', note: 'nothing here is invented' }
+  ];
+  var AXIS_SPAN_MIN = 1.2;
+  /* decades per tick, the way d3 picks a tick step: 1, 2, 5 … */
+  var AXIS_STEPS = [1, 2, 3, 5, 8, 12, 20, 30, 45, 62];
+
+  var axis = { lo: LOG_MIN, hi: LOG_MAX };
+
+  function axisFull() { return LOG_MAX - LOG_MIN; }
+  function axisSpan() { return axis.hi - axis.lo; }
+
+  /* a window is always inside the data and never narrower than 1.2 decades */
+  function axisFit(lo, hi) {
+    var span = Math.max(AXIS_SPAN_MIN, Math.min(axisFull(), hi - lo));
+    lo = Math.max(LOG_MIN, Math.min(LOG_MAX - span, lo));
+    return { lo: lo, hi: lo + span };
+  }
+  function axisSet(lo, hi) {
+    var win = axisFit(lo, hi);
+    axis.lo = win.lo;
+    axis.hi = win.hi;
+    return { lo: axis.lo, hi: axis.hi };
+  }
+  /* zoom about a point on the axis, given in log10 seconds */
+  function axisZoom(factor, at) {
+    if (typeof at !== 'number' || !isFinite(at)) at = (axis.lo + axis.hi) / 2;
+    var span = Math.max(AXIS_SPAN_MIN, Math.min(axisFull(), axisSpan() * factor));
+    var f = span / axisSpan();
+    return axisSet(at + (axis.lo - at) * f, at + (axis.hi - at) * f);
+  }
+  function axisPan(decades) { return axisSet(axis.lo + decades, axis.hi + decades); }
+  function axisReset() { return axisSet(LOG_MIN, LOG_MAX); }
+  function axisIsFull() { return axisSpan() >= axisFull() - 1e-9; }
+
+  function axisStep(span, px, gap) {
+    var fits = Math.max(1, Math.floor(px / gap));
+    var want = Math.max(1, Math.ceil(span / fits));
+    for (var i = 0; i < AXIS_STEPS.length; i++) if (AXIS_STEPS[i] >= want) return AXIS_STEPS[i];
+    return Math.ceil(want);
+  }
+  function axisTickDecades(step) {
+    var out = [], dec = Math.ceil((axis.lo - 1e-9) / step) * step;
+    for (; dec <= axis.hi + 1e-9; dec += step) out.push(Math.round(dec));
+    return out;
+  }
+  function logOf(t) { return Math.log(t) / Math.LN10; }
+  function axisXOf(lg, x0, x1) { return x0 + (x1 - x0) * (lg - axis.lo) / (axis.hi - axis.lo); }
+  function axisLogAt(x, x0, x1) { return axis.lo + (x - x0) / (x1 - x0) * axisSpan(); }
+  function axisGutter(w) { return w < 620 ? 68 : 96; }
+  var AXIS_LANE_TOP = 96;
+  function axisLaneHeight(w, h) {
+    return Math.min(w < 620 ? 44 : 54, (h - AXIS_LANE_TOP - 74) / LANES.length);
+  }
+  function axisLaneY(w, h, lane) { return AXIS_LANE_TOP + axisLaneHeight(w, h) * (lane + 0.55); }
+  function laneOf(st) {
+    for (var i = 0; i < LANES.length; i++) if (LANES[i].id === st.known) return i;
+    return 0;
+  }
+  function axisCounts() {
+    return LANES.map(function (l) {
+      return STATIONS.filter(function (s) { return s.known === l.id; }).length;
+    });
+  }
+
+  function plateAxis(cv) {
+    var box = fit(cv); if (!box) return;
+    var ctx = box.ctx, w = box.w, h = box.h;
+    var narrowA = w < 620;
+    var x0 = axisGutter(w), x1 = w - 16;
+
+    label(ctx, 'THE AXIS ITSELF — ZOOM IT AND THE LANES OPEN', 12, 15,
+      { color: W.creamDim, size: 8, track: 1.6 });
+    label(ctx, narrowA
+      ? 'four lanes by how the date is known · drag to pan, buttons to zoom'
+      : 'four lanes, by how each date is known · scroll to zoom, drag to pan, double-click to reset',
+      12, 28, { color: 'rgba(246,245,236,.40)', size: narrowA ? 6.6 : 7.2 });
+
+    /* ---------------- the whole extent, behind the window ---------------- */
+    var ox0 = 12, ox1 = w - 16, oy = 44, oh = 13;
+    ctx.save();
+    ctx.fillStyle = 'rgba(246,245,236,.05)';
+    ctx.fillRect(ox0, oy, ox1 - ox0, oh);
+    ctx.restore();
+    /* the three segments of the corridor, shaded by the stations in them:
+       their real extent on this axis, which is the whole point of the plate */
+    SEGMENTS.forEach(function (sg, i) {
+      var inSeg = STATIONS.filter(function (st) { return st.seg === i; });
+      if (!inSeg.length) return;
+      var a = axisXOf(logOf(inSeg[0].t), ox0, ox1) - 5;
+      var b = axisXOf(logOf(inSeg[inSeg.length - 1].t), ox0, ox1) + 5;
+      ctx.save();
+      ctx.fillStyle = 'rgba(246,245,236,.055)';
+      ctx.fillRect(a, oy, Math.max(2, b - a), oh);
+      ctx.restore();
+      if (!narrowA) {
+        label(ctx, ['I', 'II', 'III'][i], Math.max(ox0 + 4, Math.min(ox1 - 4, (a + b) / 2)), oy - 8,
+          { color: 'rgba(246,245,236,.22)', size: 6.0, align: 'center' });
+      }
+    });
+    var oTick = function (lg, a, col, wd) {
+      var x = axisXOf(lg, ox0, ox1);
+      hairline(ctx, x, oy, x, oy + oh, col, wd);
+    };
+    STATIONS.forEach(function (st) {
+      oTick(logOf(st.t), 1, st.id === state.sel ? W.orange : 'rgba(246,245,236,.42)',
+        st.id === state.sel ? 1.6 : 1);
+    });
+    /* the window, as the orange band you can drag */
+    var wx0 = axisXOf(axis.lo, ox0, ox1), wx1 = axisXOf(axis.hi, ox0, ox1);
+    ctx.save();
+    ctx.strokeStyle = axisIsFull() ? 'rgba(233,107,66,.35)' : W.orange;
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(wx0 + 0.5, oy - 3.5, Math.max(2, wx1 - wx0) - 1, oh + 7);
+    if (!axisIsFull()) {
+      ctx.fillStyle = 'rgba(233,107,66,.10)';
+      ctx.fillRect(wx0, oy, wx1 - wx0, oh);
+    }
+    ctx.restore();
+    label(ctx, '10' + sup(LOG_MIN) + ' s', ox0, oy + oh + 9, { color: 'rgba(246,245,236,.34)', size: 6.2 });
+    label(ctx, 'NOW', ox1, oy + oh + 9, { color: 'rgba(246,245,236,.34)', size: 6.2, align: 'right' });
+    if (!narrowA) {
+      label(ctx, 'THE WHOLE 60.6 DECADES · THE ORANGE BAND IS WHAT YOU ARE LOOKING AT',
+        x1, oy - 8, { color: 'rgba(246,245,236,.30)', size: 6.2, track: .5, align: 'right' });
+    }
+
+    /* ---------------- four lanes ---------------- */
+    var laneTop = AXIS_LANE_TOP;
+    var laneH = axisLaneHeight(w, h);
+    var counts = axisCounts();
+
+    LANES.forEach(function (lane, i) {
+      var base = axisLaneY(w, h, i);
+      var empty = counts[i] === 0;
+      hairline(ctx, x0, base, x1, base, empty ? 'rgba(246,245,236,.10)' : 'rgba(246,245,236,.17)');
+      if (empty) {
+        ctx.save();
+        ctx.setLineDash([2, 5]);
+        hairline(ctx, x0, base, x1, base, 'rgba(246,245,236,.10)');
+        ctx.restore();
+      }
+      if (!narrowA) {
+        label(ctx, lane.name, 12, base - 7, {
+          color: empty ? 'rgba(246,245,236,.30)' : 'rgba(246,245,236,.62)', size: 6.9, track: .9
+        });
+        label(ctx, empty ? '× 0 · nothing invented' : '× ' + counts[i], 12, base + 6, {
+          color: empty ? 'rgba(246,245,236,.22)' : 'rgba(246,245,236,.32)', size: 6.3
+        });
+        if (!empty) label(ctx, lane.note, 12, base + 17, { color: 'rgba(246,245,236,.26)', size: 6.0 });
+      } else {
+        /* no gutter this narrow: the lane keeps its name, in the margin,
+           and gives up its count so the stations can have the width */
+        label(ctx, lane.name, 6, base - 7, {
+          color: empty ? 'rgba(246,245,236,.26)' : 'rgba(246,245,236,.50)',
+          size: 5.6, track: .5
+        });
+      }
+    });
+
+    /* ---------------- the stations, inside the window ---------------- */
+    var slots = LANES.map(function () { return [{ r: -1e9, y: 0 }, { r: -1e9, y: 0 }]; });
+    var shown = 0, before = 0, after = 0, dropped = 0;
+
+    STATIONS.forEach(function (st, n) {
+      var lg = logOf(st.t);
+      if (lg < axis.lo - 0.05) { before++; return; }
+      if (lg > axis.hi + 0.05) { after++; return; }
+      shown++;
+      var li = laneOf(st);
+      var base = axisLaneY(w, h, li);
+      var x = axisXOf(lg, x0, x1);
+      var isSel = st.id === state.sel;
+      /* a stem, so a dot read against a gridline cannot be mistaken for it */
+      hairline(ctx, x, base - 5, x, base + 5, isSel ? W.orange : 'rgba(246,245,236,.30)', isSel ? 1.4 : 1);
+      dot(ctx, x, base, isSel ? 4.2 : 3, heatCSS(st.tempK, isSel ? 1 : 0.92));
+      if (isSel) glow(ctx, x, base, 11, '233,107,66', 0.40);
+
+      var text = st.name.toUpperCase();
+      var fs = narrowA ? 6.2 : 6.7;
+      var placed = false;
+      ctx.save();
+      ctx.font = '500 ' + fs + 'px ' + W.mono;
+      var tw = ctx.measureText(text).width;
+      ctx.restore();
+      var pad = 7;
+      /* two slots per lane: a name goes above its dot if it clears the last
+         one there, otherwise below, otherwise it is only a dot */
+      var order = n % 2 ? [1, 0] : [0, 1];
+      for (var k = 0; k < 2; k++) {
+        var slot = slots[li][order[k]];
+        var y = order[k] ? base + 13 : base - 12;
+        /* a name near an edge goes inward, so it never ends up pinned to
+           the frame where two of them collide at the same height */
+        var align = 'center', tx = x;
+        var left = x - tw / 2, right = x + tw / 2;
+        if (x > x1 - 10 - tw / 2) { align = 'right'; tx = x - 9; left = x - 9 - tw; right = x - 9; }
+        else if (x < x0 + 10 + tw / 2) { align = 'left'; tx = x + 9; left = x + 9; right = x + 9 + tw; }
+        if (left < slot.r + pad || right > x1 + 0.5) continue;
+        label(ctx, text, tx, y, { color: isSel ? W.orange : 'rgba(246,245,236,.55)', size: fs, align: align });
+        slot.r = right;
+        placed = true;
+        break;
+      }
+      if (!placed && !isSel) dropped++;
+    });
+
+    /* ---------------- the axis under the lanes ---------------- */
+    var yb = h - 42;
+    hairline(ctx, x0, yb, x1, yb, 'rgba(246,245,236,.30)', 1.1);
+    var step = axisStep(axisSpan(), x1 - x0, narrowA ? 46 : 60);
+    var ticks = axisTickDecades(step);
+    ticks.forEach(function (dec) {
+      var x = axisXOf(dec, x0, x1);
+      hairline(ctx, x, laneTop, x, yb, 'rgba(246,245,236,.055)');
+      hairline(ctx, x, yb, x, yb + 4, 'rgba(246,245,236,.28)');
+      label(ctx, '10' + sup(dec) + ' s', x, yb + 13, {
+        color: 'rgba(246,245,236,.42)', size: 6.4, align: 'center'
+      });
+      if (!narrowA && dec >= 6) {
+        label(ctx, ageText(Math.pow(10, dec)), x, yb + 23, {
+          color: 'rgba(246,245,236,.24)', size: 6.0, align: 'center'
+        });
+      }
+    });
+
+    /* ---------------- what is off the window, at the edges ---------------- */
+    if (before) {
+      label(ctx, '\u2039 ' + before + ' earlier', x0, yb - 9, {
+        color: 'rgba(233,107,66,.75)', size: 6.2, track: .5
+      });
+    }
+    if (after) {
+      label(ctx, after + ' later \u203a', x1, yb - 9, {
+        color: 'rgba(233,107,66,.75)', size: 6.2, track: .5, align: 'right'
+      });
+    }
+
+    /* ---------------- the readout ---------------- */
+    var span = axisSpan();
+    var pxPerDec = (x1 - x0) / span;
+    label(ctx, span.toFixed(1) + ' DECADES SHOWN · ' + shown + ' OF 15 STATIONS', 12, h - 16, {
+      color: shown === 15 ? 'rgba(246,245,236,.52)' : W.orange, size: 6.9, track: .7
+    });
+    var edge = [];
+    if (before) edge.push(before + ' to the left');
+    if (after) edge.push(after + ' to the right');
+    if (dropped) {
+      edge.push(dropped + (dropped === 1 ? ' name' : ' names') + ' hidden at this zoom — zoom to spread them out');
+    } else if (!edge.length) {
+      edge.push('every station is named at this zoom');
+    }
+    label(ctx, edge.join(' · '), 12, h - 6, {
+      color: dropped ? 'rgba(233,107,66,.80)' : 'rgba(246,245,236,.30)', size: 6.2
+    });
+    label(ctx, '1 DECADE = ' + pxPerDec.toFixed(0) + ' PX', x1, h - 16, {
+      color: 'rgba(246,245,236,.34)', size: 6.4, align: 'right', track: .6
+    });
+    label(ctx, axisIsFull() ? 'FULL AXIS' : 'ZOOMED ' + (axisFull() / span).toFixed(1) + '×', x1, h - 6, {
+      color: axisIsFull() ? 'rgba(246,245,236,.30)' : W.orange, size: 6.2, align: 'right', track: .6
+    });
+  }
+
   function plateSpacetime(cv) {
     var box = fit(cv); if (!box) return;
     var ctx = box.ctx, w = box.w, h = box.h;
@@ -1201,6 +1501,7 @@
     if (plates.ruler) plateRuler(plates.ruler);
     if (plates.calendar) plateCalendar(plates.calendar);
     if (plates.light) plateLight(plates.light);
+    if (plates.axis) plateAxis(plates.axis);
     if (plates.spacetime) plateSpacetime(plates.spacetime);
   }
 
@@ -1301,13 +1602,19 @@
     STATIONS.forEach(function (s, i) { if (s.id === id) idx = i; });
     if (idx < 0) return;
     state.sel = id;
-    if (!opts || opts.jump !== false) state.u = STATIONS[idx].u;
+    if (!opts || opts.jump !== false) {
+      var to = STATIONS[idx].u;
+      var from = camU();
+      state.u = to;
+      flyTo(to, from);
+    }
     pushHash(id);
     paintPanel();
     drawAll();
   }
 
   function scrub(u) {
+    fly = null;
     state.u = Math.max(0, Math.min(1, u));
     state.sel = null;
     paintPanel();
@@ -1317,6 +1624,7 @@
   function play(on) {
     if (REDUCED) return;
     state.playing = !!on;
+    fly = null;
     if (state.playing) state.sel = null;
     var btn = document.querySelector('#timeline-play');
     if (btn) {
@@ -1362,6 +1670,7 @@
     plates.ruler = document.querySelector('canvas[data-time="ruler"]');
     plates.calendar = document.querySelector('canvas[data-time="calendar"]');
     plates.light = document.querySelector('canvas[data-time="light"]');
+    plates.axis = document.querySelector('canvas[data-time="axis"]');
     plates.spacetime = document.querySelector('canvas[data-time="spacetime"]');
 
     var pinch = null, drag = null;
@@ -1391,6 +1700,102 @@
       state.sel = null;
       scrub(state.u + (ev.deltaY > 0 ? 0.022 : -0.022));
     }, { passive: false });
+
+    /* plate 06 — the axis itself: zoom about the cursor, drag to pan,
+       drag the band to travel, click a dot to take the corridor there */
+    if (plates.axis) {
+      var acv = plates.axis;
+      var adrag = null;
+
+      var axisGeom = function () {
+        var b = acv.getBoundingClientRect();
+        return { w: b.width, h: b.height, x0: axisGutter(b.width), x1: b.width - 16 };
+      };
+      var axisPick = function (ev) {
+        var g = axisGeom(), b = acv.getBoundingClientRect();
+        var mx = ev.clientX - b.left, my = ev.clientY - b.top;
+        var best = null, bd = 1e9;
+        STATIONS.forEach(function (st) {
+          var lg = logOf(st.t);
+          if (lg < axis.lo - 0.05 || lg > axis.hi + 0.05) return;
+          var x = axisXOf(lg, g.x0, g.x1);
+          var y = axisLaneY(g.w, g.h, laneOf(st));
+          var d = Math.sqrt((mx - x) * (mx - x) + (my - y) * (my - y));
+          if (d < 20 && d < bd) { bd = d; best = st; }
+        });
+        return best;
+      };
+
+      acv.addEventListener('wheel', function (ev) {
+        ev.preventDefault();
+        var g = axisGeom(), b = acv.getBoundingClientRect();
+        var x = Math.max(g.x0 + 0.5, Math.min(g.x1 - 0.5, ev.clientX - b.left));
+        axisZoom(ev.deltaY > 0 ? 1.16 : 1 / 1.16, axisLogAt(x, g.x0, g.x1));
+        drawAll();
+      }, { passive: false });
+
+      acv.addEventListener('pointerdown', function (ev) {
+        acv.setPointerCapture && acv.setPointerCapture(ev.pointerId);
+        var b = acv.getBoundingClientRect();
+        var my = ev.clientY - b.top;
+        adrag = {
+          x: ev.clientX, y: my, moved: 0, band: my > 36 && my < 66,
+          lo: axis.lo, hi: axis.hi, span: axisSpan()
+        };
+      });
+
+      acv.addEventListener('pointermove', function (ev) {
+        if (!adrag) return;
+        var g = axisGeom(), b = acv.getBoundingClientRect();
+        var dx = ev.clientX - adrag.x;
+        adrag.moved = Math.max(adrag.moved, Math.abs(dx) + Math.abs(ev.clientY - b.top - adrag.y));
+        if (adrag.band) {
+          var centre = axisLogAt(Math.max(g.x0, Math.min(g.x1, ev.clientX - b.left)), g.x0, g.x1);
+          axisSet(centre - adrag.span / 2, centre + adrag.span / 2);
+        } else {
+          var dlog = -(dx / (g.x1 - g.x0)) * adrag.span;
+          axisSet(adrag.lo + dlog, adrag.lo + dlog + adrag.span);
+        }
+        drawAll();
+      });
+
+      acv.addEventListener('pointerup', function (ev) {
+        if (adrag && adrag.moved < 6 && !adrag.band) {
+          var st = axisPick(ev);
+          if (st) select(st.id);
+        }
+        adrag = null;
+      });
+      acv.addEventListener('pointercancel', function () { adrag = null; });
+
+      acv.addEventListener('dblclick', function (ev) {
+        ev.preventDefault();
+        axisReset();
+        drawAll();
+      });
+
+      acv.addEventListener('keydown', function (ev) {
+        var step = axisSpan() * 0.18, mid = (axis.lo + axis.hi) / 2, used = true;
+        if (ev.key === '+' || ev.key === '=') axisZoom(1 / 1.4, mid);
+        else if (ev.key === '-' || ev.key === '_') axisZoom(1.4, mid);
+        else if (ev.key === '0') axisReset();
+        else if (ev.key === 'ArrowLeft') axisPan(-step);
+        else if (ev.key === 'ArrowRight') axisPan(step);
+        else used = false;
+        if (used) { ev.preventDefault(); drawAll(); }
+      });
+
+      document.querySelectorAll('[data-axis]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var what = b.getAttribute('data-axis');
+          var mid = (axis.lo + axis.hi) / 2;
+          if (what === 'in') axisZoom(1 / 1.6, mid);
+          else if (what === 'out') axisZoom(1.6, mid);
+          else axisReset();
+          drawAll();
+        });
+      });
+    }
 
     document.querySelectorAll('[data-station]').forEach(function (b) {
       b.addEventListener('click', function () { select(b.getAttribute('data-station')); });
@@ -1467,6 +1872,15 @@
     light: LIGHT_ROWS, comovingGly: comovingGly, ageAtZ: ageAtZ, heat: heat, heatU: heatU,
     spacetime: SPACETIME, cosmo: COSMO, modes: SP_MODES,
     timeAt: timeAt, ageText: ageText, hashStation: hashStation,
+    axis: {
+      window: function () { return { lo: axis.lo, hi: axis.hi, span: axisSpan(), full: axisIsFull() }; },
+      set: axisSet, zoom: axisZoom, pan: axisPan, reset: axisReset,
+      step: function (px, gap) { return axisStep(axisSpan(), px, gap); },
+      ticks: function (px, gap) { return axisTickDecades(axisStep(axisSpan(), px, gap)); },
+      lanes: LANES, counts: axisCounts, gutter: axisGutter
+    },
+    fly: function () { return fly ? { from: fly.from, to: fly.to, u: fly.u } : null; },
+    ease: easeInOut,
     nearest: function (u) { return nearestStation(u); },
     T_NOW: T_NOW, LOG_MIN: LOG_MIN, LOG_MAX: LOG_MAX
   };

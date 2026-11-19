@@ -55,7 +55,7 @@ of `merged/`, not the folder itself. `<base href="./">` means it also works from
 | `#comic` | Marv's comic — flip-book reader, 15 pages | Archive |
 | `#atlas` | **Sky Atlas** — fifteen drawn plates, 28 chapters (v6.3, v6.4) | Archive |
 | `#falak` | **الفلك الشرعي** — eight plates, computed prayer times and qibla (v6.4) | Archive |
-| `#timeline` | **Deep Time** — a 3D timeline of the universe, 15 stations, five plates (v6.7) | Archive |
+| `#timeline` | **Deep Time** — a 3D timeline of the universe, 15 stations, six plates (v6.8) | Archive |
 | `#mission` / `#devices/<id>` | 3D mission dossier (9 vehicles) | Engine |
 
 The merged nav lists every page, in story order — the wing strip now reads `Atlas · Falak · Deep Time · Explore`.
@@ -216,7 +216,7 @@ The plate height rule matters here: `prayers` uses `.atlas-canvas-xltall` (320 p
 mobile) because six labelled marks on an arc do not fit in 240 px. `render.mjs` reads the real
 height from the modifier class — it used to hard-code 640×250 and squashed every tall plate.
 
-## Deep Time — the 3D timeline (v6.5, deepened in v6.6 and v6.7)
+## Deep Time — the 3D timeline (v6.5, deepened in v6.6, v6.7 and v6.8)
 
 `#timeline` is the wing's only 3D page. Fifteen stations from the Planck time to now, in a corridor
 that recedes in perspective; drag to orbit, scroll to fly, click a ring, or use the scrubber and the
@@ -232,7 +232,7 @@ upper-right corner counts the age at the playhead continuously (`timeAt`, interp
 instead of snapping between stations.
 
 **It is not one ruler, and the page says so.** A linear timeline makes the first 99.99 % invisible;
-a single log axis puts ten of the fifteen stations inside its last 4 %. So there are five plates:
+a single log axis puts ten of the fifteen stations inside its last 4 %. So there are six plates:
 the corridor (three labelled segments, each with its own scale), the **true ruler** (60.6 decades to
 scale, with the bracket over the crowded 4 % and a linear bar underneath where five stations vanish
 inside 4 px), the **cosmic calendar** (13.8 Gyr as one year, one second = 437 years, everything
@@ -256,6 +256,8 @@ space/js/timeline.js
   timeAt(u)     log-time interpolation between stations       → the live readout
   comovingGly(z), ageAtZ(z)  the ΛCDM integrals               → plate 04
   COSMO        3,001-row table of t(a), η(a), χ(a), horizons   → plate 05
+  axis         {lo, hi} window in log₁₀ s, plus the tick step  → plate 06
+  fly          where the camera has got to, while state.u jumps → plate 01
   SPACETIME    { mode: 'proper' | 'comoving' | 'conformal' }
   hashStation() #timeline/<station> is a shareable address
   window.WingTimeline { stations, segments, state, select, scrub, play, logPos,
