@@ -6,6 +6,261 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v6.0 — 2026-11-17 — "Why can't I find the comic"
+
+> **"why can't i find the comic"** — pointing at the Drive folder that holds it.
+
+Fair question, and the answer was not "it is missing". Every one of the fifteen pages was
+already in `space/images/`, byte-identical to the Drive originals, wired into
+`space/js/sm-comic.js`. It was *unfindable*, for four reasons that compounded:
+
+1. **The shelf had no cards.** The markup says `.sm-world-card`; every card rule in the wing
+   was written for `.world-card`. So the three worlds rendered as three bare words floating
+   in space — no border, no surface, no shadow on their planets — and nothing about the page
+   said "you can open this".
+2. **The only finished comic was three clicks deep**: world → story → format → reader, with
+   two of the three worlds empty. Clicking Moon or Deep Space landed on "Coming soon".
+3. **The page's first paint threw.** `show()` built the back-label with
+   `STORIES[world][story].title` before a world was chosen, so `STORIES[null][0]` threw, the
+   rest of the initialisation never ran, and the heading stayed frozen on the static
+   "Choose a World" while the Reader, the shelf copy and the counts never arrived.
+4. **The reader was taller than a laptop.** The book is 1.5× its own width; a flat 430 px
+   made it 645 px tall, so the arrows, the page counter and the sound toggle sat below the
+   fold and the cover looked cut off.
+
+### What changed
+
+- **A front door.** `#comic` now opens with *Read it now · Marv's Comic Book · 15 pages ·
+  Mars → Open the comic*, one click from the shelf to page one, cover art included.
+- **Cards again.** `.sm-world-card` gets the surface, hairline, radius, planet shadow, hover
+  lift and focus ring the design system already gave `.world-card`, plus an accent hairline
+  in each world's own colour.
+- **Honest labels.** Each world says what is actually on it — *1 comic · 15 pages* for Mars,
+  *Two stories · in the works* for the Moon and Deep Space — computed from `STORIES`, so a
+  new comic updates its own label the moment it ships.
+- **Deep links.** `#comic`, `#comic/mars`, `#comic/mars/0`, `#comic/mars/0/comic`. The merged
+  router now resolves a hash by its first segment, and `sm-comic.js` reads the rest. The
+  Memory archive's *04 · Read — Marv's Comic* card and the home page's *Read the comic*
+  button point straight at the reader instead of the shelf.
+- **A reader that fits.** `--pw` is bounded by the viewport (`100svh`), the blurb is dropped
+  while a page is open, and the last blue glass pill on the page — the reader's back link —
+  now wears the site's neutral glass.
+- **A plan for the rest.** `docs/plans/COMICS-PLAN.md`: the five empty comics (Moon ×2, Mars 2,
+  Deep Space ×2) in build order, with working titles, page counts, house style per world, the
+  six videos, the asset rules and a per-slot definition of done.
+
+The comic is a Mars story, so Mars is the world that gets a count; the Moon and Deep Space
+now say plainly that they are being drawn rather than silently showing nothing.
+
+### And then it still would not open (v6.0.1)
+
+> **"when i open the comic [Read it now · Marv's Comic Book · Open the comic →], doesn't open"**
+
+Two more faults, both between the reader and the wing's *older* router:
+
+- **The old router claimed the fragment.** The SOLVIX handler at the bottom of `index.html`
+  catches every `a[href^="#"]`, calls `parseCurrentRoute()`, and anything it does not
+  recognise becomes **home**. `#comic/mars/0/comic` is not `#comic`, so it flipped the page
+  to Home (or, on a cold load, never left it). It now knows which fragments belong to Space
+  Memory (`SM_OWNED`, matched by *first segment*) and leaves them to the merged router.
+- **The reader module had no cache-buster.** `js/sm-comic.js` was the one script in the wing
+  loaded without a version query, so a browser that had visited before kept running the old
+  reader — which has no deep-link support at all — against the new markup. The front door
+  would set the address and do nothing. It is now `sm-comic.js?v=6.0`.
+- The reader also handles `a[href^="#comic"]` clicks itself, in the capture phase, so the
+  front door opens whether or not a router gets there first.
+
+If you were already on the page when this landed, one hard reload (`Ctrl/Cmd + Shift + R`)
+makes certain — after that the version query keeps it fresh.
+
+### And the pages did not turn (v6.0.2)
+
+> **"it doesn't show the pages nor animation of the comic"**
+
+The reader script was building a flipbook out of `.sm-cbook`, `.sm-csheet` and `.sm-cf`, and
+**none of those three classes had a single rule in the stylesheet**. The old, unused
+flipbook in this file is `.cbook` / `.csheet` / `.cf` — the namespaced copy the Space Memory
+merge introduced was never styled. So the sheets were ordinary blocks stacked down the page:
+the cover filled the frame, everything else sat underneath it, and the page turn had nothing
+to animate because there was no `preserve-3d`, no `rotateY`, no `perspective`.
+
+Ported the flipbook from the Drive build under the wing's names: stacked sheets with
+`transform-origin: left center`, `transform-style: preserve-3d`, a 0.9 s cubic-bezier
+`rotateY(-180deg)` turn, hidden back faces, the paper texture and gutter shadows, the
+`THE END!` blank, and single-page mode (`opacity` fade + `pointer-events: none`) for phones.
+
+Now: two-page spread on desktop (340 px faces, 8 sheets), one page at a time under 900 px,
+every one of the fifteen images loads (checked `naturalWidth` on all of them), and the label
+counts *Pages 2–3 of 15* as the sheet turns.
+
+### Verified
+
+- `node page.test.cjs` → **82 passed, 0 failed** (17 new assertions for the shelf).
+- 1440×900: shelf card 312×333 with a 190 px planet, front door 1000×126, reader book
+  680×510 with the arrows at y 831–871 inside a 900 px viewport.
+- 390×844: front door stacks to two rows, reader book 328×491, arrows at y 786–826.
+- Cold load of `#comic/mars/0/comic` → reader open on the cover, "Page 1 of 15".
+- Memory archive → *Marv's Comic* → reader, no intermediate shelf, no page errors.
+
+---
+
+## v5.9 — 2026-11-17 — "The Space Wing speaks the site's language"
+
+Two notes from the reader, in the same breath:
+
+> **"vesta and ceres look redicoloussssssssssss"**
+
+> **"still the space wing feels seperate than the main website, it doesn't give a better ux feeling"**
+
+v5.8 gave the wing one control vocabulary. It was still the *wing's* vocabulary: a near-black page,
+cyan everything, Michroma headlines, a pill trough for the nav, neon rings on every control. The
+main site is cream paper, ink, one orange accent, Space Grotesk over DM Sans, thin hairlines and a
+plain text nav with an orange rule under the page you are on. This pass makes the wing speak that
+language, and fixes the two worlds that were not wearing their own surfaces at all.
+
+### Why Vesta and Ceres looked wrong (the actual defect)
+
+Two bugs, both in `space/js/planets-extra.js`, both invisible in the CSS:
+
+1. **They were never wearing their own maps.** Every texture cloned from the Moon shared one
+   `Source`, and this three.js build has no `Source.clone()`. Each `image = photo` therefore wrote
+   over *every* world: Vesta ended up wearing the Moon's surface, and once its normal map arrived it
+   wore `vesta-normal.png` as its colour. The atlas in `textures/worlds/` was correct all along.
+   Fixed by giving each texture a source of its own (`detach()`).
+2. **The surface arrived without its mipmaps.** A texture that has already been drawn keeps the
+   shape of the image it was first uploaded with, so swapping the 4×4 stand-in for the photograph
+   left a flat, blurred sphere. `repaint()` builds a fresh texture when the photograph loads.
+
+Then the frame around them:
+
+- **The halo was a plate.** The bundle draws a flat disc of colour behind the sphere; around Vesta
+  it read as a grey saucer. It is now a soft ring measured against the sphere's own radius, and it
+  is gone entirely on airless worlds — Vesta, Ceres and the Moon. Jupiter keeps a thin warm rim.
+- **The stage was sliced by the fold.** `46vh` instead of `52vh`, so a world sits inside the page
+  with room under it, and the page title clears the masthead.
+- The drifting belt rocks are dimmed to 50%: weather, not a second scene.
+
+### The site's voice, in the wing
+
+- **Type.** `@font-face` for DM Sans straight from `assets/fonts/` (the wing had *no* font loading of
+  its own), Space Grotesk for every headline, DM Sans at 17/1.62 for every paragraph. Michroma is
+  retired from the chrome; Bangers stays inside the comic, where it belongs.
+- **The masthead is the main site's masthead.** `✳ Everyday Engineering` as the brand — and the way
+  back to the parent site — with `SPACE WING` beside it, a plain text nav whose current page is
+  underlined in orange, and one bordered `Main site →` pill where the main site keeps `Start with 01`.
+  The floating back chip and the breadcrumb are both gone: the brand is the way back.
+- **One accent: orange.** The eyebrow is the site's eyebrow — 12.5px, `.16em`, with the 26px orange
+  dash. The hero's second word is orange, exactly as the main hero's is. Labels, chips, HUDs and
+  status lines lose their cyan.
+- **Paper and ink for "selected".** Nav tab, world tab, world switch, puzzle segment, chip: cream
+  fill, dark ink in it. Primary buttons are cream paper; secondary buttons are a hairline.
+- **Surfaces.** 14px cards, cream hairlines, one soft shadow, no glow.
+- **The leftovers.** Quiz score, progress bar, Tailwind chips, the game cards' neon haze, the
+  telemetry line, the cover's cyan CTAs, the assistant panel and its send button — all in the same
+  paper now.
+- **Phones.** The six-world strip wraps into rows instead of running off both edges; the assistant
+  button steps up out of the buttons.
+
+### Verification
+
+- `node page.test.cjs` — **65 passed, 0 failed** (six new checks: own texture sources, fresh
+  texture on load, repainted relief, the halo ring, airless worlds, the site's type and accent).
+- 1440×900 and 390×844 shots of home, memory, journey, artifacts, explore (all six worlds), games,
+  quiz, comic, the cover and the assistant panel.
+- `docs/audits/AUDIT-v5.9-space-wing-voice.md` carries the before/after table.
+
+---
+
+## v5.8 — 2026-11-17 — "The Space Wing joins the control system"
+
+The request: **"Continue on improving ui ux consistency of every single part in the site especially the
+space part, open pr."**
+
+v5.7 gave the main site one control vocabulary. The Space Wing, which lives in its own document with
+its own stylesheet, kept the vocabulary it had grown — and it had grown a different word for every
+idea. This pass measured the wing the same way, then made it read from the same dictionary.
+`docs/audits/AUDIT-v5.8-space-wing-system.md` has the full table.
+
+### What the measurement said
+
+Computed styles, ten routes, 1440×900:
+
+- Buttons came in **55px, 48px, 44px and 39px**, all with the same job.
+- Three tab strips: the nav's 14px-radius box, a 999px world strip, and Space Memory's own 16px box —
+  and three different ways of drawing "selected" (a translucent wash with a ring, a 30% blue wash,
+  and a Tailwind `bg-nasa-blue` class rewritten from JavaScript).
+- Micro-labels ran **9.5, 10, 10.5 and 11px** with trackings from `.02em` to `.22em`.
+- Page titles came in two sizes with **opposite** letter-spacing (+.44px on Explore, −.44px on the
+  Quiz) and one in Bangers, a comic face, on a page whose controls were all Michroma.
+
+### The wing's half of the system (`<style id="ee-wing-consistency">`)
+
+Not a new idea — the main site's rules in the wing's colours:
+
+- **One pill** in three sizes: 48px page action, 40px control, 32px chip; 999px radius, one border.
+- **One row** at 12px radius for answers, map tags and sensor labels; **one card** at 18px.
+- **One selected state**: the accent fill with the ink flipped out of it — nav tab, world tab, world
+  switch, puzzle segments and chips all draw it the same way.
+- **One hover**: outline and glow, never movement (`.sm-btn`, chips and the back link stopped lifting).
+- **One micro-label**: 11px mono, `.14em` — eyebrows, rail captions, map tags, telemetry, the
+  breadcrumb and the menu's collection labels.
+- **One page title**: Michroma, `clamp(26px, 3.2vw, 40px)`, no tracking, on every page.
+- **One focus ring**: 2px accent, 3px off the edge, on everything focusable.
+
+### The wing's own defects, found while measuring
+
+1. **The floating back chip was sitting on the pages.** On Journey it covered a chapter heading; on
+   Artifacts a page's own back pill sat beside it in the same corner. Above the menu breakpoint the
+   breadcrumb beside the mark is the link to the parent site now and the chip stands down; below it
+   the crumb is hidden with the nav, so the script moves the chip into the bar as one 40px round
+   button. One way back at a time, and nothing floats over content.
+2. **Page actions were half-cut at the fold.** The end-of-page row is centred now (`.sm-actions-end`,
+   replacing an inline `justify-content: space-between`) and `#ee-main` ends in 96px of clearance, so
+   neither fixed corner can land on the last row.
+3. **Space Memory's world switch did nothing.** Its three buttons had been mangled into
+   `data-sm-world="'moon')"` by an earlier splice — no handler at all — so "Mars" and "Deep Space"
+   were inert. They call `switchWorld()` again, and `switchWorld` toggles a class instead of
+   rewriting `className` with Tailwind utilities.
+4. **Three CTAs pointed at a route that does not exist.** "Explore by worlds", "Explore the worlds →"
+   and the hub's Archive card all linked `#explore`; the section is `#worlds`.
+5. **The quiz was the last page outside the system.** Answer rows were Tailwind defaults and their
+   right/wrong states were utility colours swapped from JavaScript. They are `.quiz-opt` rows with
+   `.is-ok` / `.is-bad` / `.is-dim`, the same semantic green and red as the rest of the wing, and the
+   feedback line, "Next question" and "Try again" are pills.
+6. **Journey's chapter headings outshouted the page.** Set in the UI face at 48px — louder than any
+   page title on the wing — they are 32px Michroma now, one step below the page title, with the
+   chapter number in the same chip the rest of the site uses.
+7. **The Games menu was top-heavy and left-aligned** against cards that were themselves centred.
+   Centred, vertically composed, and its card titles come down from 34px to 24px so the page has one
+   loudest thing instead of two.
+8. **The comic keeps Bangers where the comedy is** — the frames and the "coming soon" panels — and
+   stops using it for the page title.
+
+### On phones
+
+- The three tab strips scroll sideways instead of wrapping their labels onto two lines.
+- The hero's three actions stack as one full-width column instead of a ragged 2 + 1.
+- The open menu's current page carries the same solid fill it carries in the strip; with the sliding
+  ink hidden, its dark text had been sitting on a dark wash.
+
+### Checks
+
+Screenshot pass at 1440×900 and 390×844 over `#home`, `#memory`, `#journey`, `#memory-worlds`
+(both Moon and Mars), `#worlds`, `#mission`, `#devices/eagle`, `#game`, `#quiz` (idle and answered),
+`#comic` and the phone menu: no console errors, no layout overflow, no fixed control on top of
+another. Structure suite: **54/54** (`page.test.cjs`). The only requests that fail are the wing's
+own missing mascot PNGs and audio manifest — unchanged since v5.6.
+
+### Still open
+
+1. The puzzle and hangar boards keep some of their own Tailwind utilities inside the board itself;
+   their shells, buttons and segments are on the system now, the play surfaces are next.
+2. The worlds globe's map tags can sit flush with the screen edge on a 390px phone when a point is
+   near the limb of the sphere.
+3. Part chips keep their data casing on the main site (`Six systems` beside `STRUCTURE`).
+
+---
+
 ## v5.7 — 2026-11-17 — "One system for every control"
 
 The request: **"Continue on improving ui ux consistency of every single part in the site."**

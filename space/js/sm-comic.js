@@ -18,7 +18,7 @@
       { title: 'Second Story', comic: { title: 'Moon Comic 2', images: [] }, video: { title: 'Moon Video 2', src: '' } }
     ],
     mars: [
-      { title: 'First Story', blurb: "Marv's adventure to Mars.",
+      { title: "Marv's Mars Mission", blurb: "Marv's adventure to Mars.",
         comic: { title: "Marv's Comic Book", images: seq('comic', 15),
           alts: ["Mighty Mars cover", "Mission control", "Building Marv in the lab", "The Great Launch", "Marv sleeping in deep space", "The Red Descent", "Touchdown on Mars", "Zap-glow-zing", "The great dust storm", "The sun returns", "Marv on Mt. Sharp", "Final report", "A legacy shaped", "Astro-Adventures", "The story of Marv"] },
         video: { title: "Marv's Video", src: '' } },
@@ -39,17 +39,27 @@
   const card = (i, ok, color, tg, cover, title, sub) => `<button class="sm-comic-card" data-i="${i}" ${ok ? '' : 'disabled'} style="--c:${color}"><div class="cover">${tg}${cover}</div><div><h3 class="font-nasa font-bold text-xl">${title}</h3><p class="text-sm text-gray-400">${sub}</p></div></button>`;
   function show(s, title, sub) {
     stage = s;
+    const now = $('comicNow');
+    if (now) now.hidden = s !== 'worlds';
     $('stageWorlds').classList.toggle('hidden', s !== 'worlds');
     $('stageComics').classList.toggle('hidden', s !== 'stories' && s !== 'formats');
     $('stageReader').classList.toggle('hidden', s !== 'reader');
     $('stageVideo').classList.toggle('hidden', s !== 'video');
     if (s !== 'video') { vid.pause(); vid.removeAttribute('src'); vid.load(); }
     $('backBtn').classList.toggle('hidden', s === 'worlds');
-    $('backLbl').textContent = s === 'stories' ? 'Back to worlds' : s === 'formats' ? 'Back to ' + WORLDS[world].name : 'Back to ' + STORIES[world][story].title.toLowerCase();
+    /* v6.0 · on the very first paint world is still null, and the old one-liner
+       read STORIES[null][0] and threw — which is why the shelf kept the static
+       "Choose a World" heading and never ran its own setup. */
+    let back = 'Back to worlds';
+    if (s === 'formats' && world && WORLDS[world]) back = 'Back to ' + WORLDS[world].name;
+    else if ((s === 'reader' || s === 'video') && world && STORIES[world] && STORIES[world][story]) back = 'Back to ' + STORIES[world][story].title;
+    $('backLbl').textContent = back;
+    const shelf = $('comic');
+    if (shelf) shelf.classList.toggle('reading', s === 'reader');
     $('comicTitle').textContent = title; $('comicSub').textContent = sub;
     scrollTo({ top: 0, behavior: 'smooth' });
   }
-  function openWorlds() { show('worlds', 'Choose a World', 'Pick a world to find its stories.'); }
+  function openWorlds() { show('worlds', 'The Comic Shelf', 'Marv\u2019s Mars comic is ready to read. The Moon and Deep Space are still being drawn.'); }
   function openWorld(w) {
     world = w; const W = WORLDS[w];
     $('comicCards').innerHTML = STORIES[w].map((s, i) => {
@@ -76,6 +86,58 @@
   $('stageWorlds').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) openWorld(b.dataset.w); });
   $('comicCards').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b || b.disabled) return; if (stage === 'stories') openStory(+b.dataset.i); else openFormat(+b.dataset.i); });
   $('backBtn').addEventListener('click', () => { if (stage === 'stories') openWorlds(); else if (stage === 'formats') openWorld(world); else openStory(story); });
+
+  /* v6.0 · what is actually on each shelf, said out loud, so the empty worlds
+     stop reading as "the comic is missing". */
+  const countOf = w => {
+    const st = STORIES[w] || [];
+    const comics = st.filter(s => s.comic.images.length).length;
+    const pages = st.reduce((n, s) => n + s.comic.images.length, 0);
+    const vids = st.filter(s => s.video.src).length;
+    if (!comics && !vids) return 'Two stories · in the works';
+    const bits = [];
+    if (comics) bits.push(comics + (comics > 1 ? ' comics' : ' comic'));
+    if (pages) bits.push(pages + ' pages');
+    if (vids) bits.push(vids + (vids > 1 ? ' videos' : ' video'));
+    return bits.join(' · ');
+  };
+  document.querySelectorAll('[data-meta]').forEach(el => { el.textContent = countOf(el.dataset.meta); });
+
+  /* v6.0 · deep links. '#comic' opens the shelf; '#comic/mars' a world;
+     '#comic/mars/0' a story; '#comic/mars/0/comic' the reader itself. Read
+     from the hash only — never written — so the wing's own router keeps
+     owning history and nothing ping-pongs. */
+  const FORMATS = { comic: 0, video: 1 };
+  function readRoute() {
+    const bits = (location.hash || '').replace(/^#/, '').split('/');
+    if (bits[0] !== 'comic') return;
+    const w = bits[1];
+    if (!w) { openWorlds(); return; }
+    if (!WORLDS[w] || !STORIES[w]) return;
+    const i = bits[2] === undefined || bits[2] === '' ? null : +bits[2];
+    if (i === null || !STORIES[w][i]) { openWorld(w); return; }
+    const f = bits[3] === undefined ? null : FORMATS[String(bits[3]).toLowerCase()];
+    openWorld(w); openStory(i);
+    if (f === 0 || f === 1) openFormat(f);
+  }
+  window.__SM_COMIC_ROUTE__ = readRoute;
+  window.SMComic = { open: readRoute, shelf: openWorlds, stories: STORIES, worlds: WORLDS };
+  addEventListener('hashchange', readRoute);
+  if (/^#comic(\/|$)/.test(location.hash || '')) setTimeout(readRoute, 0);
+
+  /* v6.0 · and the links do not wait for anyone else to hand us the hash. Any
+     anchor that points into this page opens the stage itself, in the capture
+     phase, so the front door works whichever router gets to it first — and
+     works when the hash is already the one being clicked. */
+  document.addEventListener('click', function (e) {
+    const a = e.target && e.target.closest ? e.target.closest('a[href^="#comic"]') : null;
+    if (!a) return;
+    const h = a.getAttribute('href').slice(1);
+    if (!/^comic(\/|$)/.test(h)) return;
+    e.preventDefault();
+    if (location.hash.slice(1) !== h) { try { history.pushState(null, '', '#' + h); } catch (err) { } }
+    readRoute();
+  }, true);
 
   /* realistic Moon, Mars & galaxy, all drawn in code; each one turns a little on hover */
   const H3 = (x, y, z, s) => { const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + s * 19.19) * 43758.5453; return n - Math.floor(n); };
