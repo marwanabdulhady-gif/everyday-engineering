@@ -66,7 +66,25 @@ The page had diagrams of the cosmic web. It now runs one.
 - **Plate order.** The accessible table sat between plates 06 and 07; the plates are now contiguous and
   the table follows them.
 
-### 4 · Still not shipped
+### 4 · Fixed: two pages of the wing could not be reached
+
+**Falak and Deep Time did nothing when clicked.** The wing has two routers: its own, and the Space
+Memory one, which owns eight fragments (`SM_OWNED`). The wing's router defers on those eight — but the
+memory router's `SM_ROUTES` table was **written by hand** and stopped being updated: `atlas` was added
+in v6.3, `falak` and `timeline` never were. So clicking *Falak* or *Deep Time* hit the deferral branch,
+was handed to a table that had never heard of them, and painted nothing: the reader stayed on Home, and
+nothing threw, so the fault banner stayed quiet. Opening `#timeline` directly was equally dead.
+
+The table is now **read off the document** — every `.page.sm-page` is a route by construction, which is
+what the word "page" already meant — so a page added in future cannot be half-added.
+
+It was found by loading the real page and clicking, which `page.test.cjs` had never done; it only read
+the markup. There is now a harness that does click: `.tmp/shot/routecheck.mjs` runs every script from
+the preview server, clicks all eight menu entries, opens `#falak` and `#timeline` cold, and reads the
+pixels of the canvases each page draws. It reports **30/30**, and reverting only the route table puts it
+back to **25/30** with exactly the four routing failures — so the check is known to catch the bug.
+
+### 5 · Still not shipped
 
 The models themselves. `detail-viewer.js` is a minified three.js bundle and this harness has no WebGL,
 so improving their materials or lighting would be unverifiable by the only method this repository
@@ -75,7 +93,7 @@ control layer above the canvas, where the change can be tested.
 
 ### Verification
 
-**373 assertions** (up from 335), `timelinecheck` 30/30. New plate-07 assertions cover the seeded
+**392 assertions** (up from 335), `timelinecheck` 30/30, `routecheck` 30/30. New plate-07 assertions cover the seeded
 determinism (the same field twice), the particle count, mass conservation (every one of the 55,480
 particles lands in a cell), that all particles stay inside the box, that contrast, peak and void
 fraction all rise with growth, and the clamps on the slider. Renders in `docs/screenshots/v6.10/`:

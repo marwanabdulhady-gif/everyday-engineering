@@ -6114,14 +6114,22 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 <script>
         /* ============ MERGED ROUTER · Space Memory routes ============ */
         window.addEventListener('DOMContentLoaded', function () {
-            const SM_ROUTES = {
-                'memory': 'memory',
-                'journey': 'journey',
-                'memory-worlds': 'memory-worlds',
-                'quiz': 'quiz',
-                'comic': 'comic',
-                'atlas': 'atlas'
-            };
+            /* ------------------------------------------------------------
+               v6.10 · these pages are read off the document, not retyped.
+               The table used to be written by hand, and every wing page
+               added after it was written had to be added twice: once to
+               this map and once to SM_DATA. v6.3 remembered for atlas;
+               v6.4 and v6.5 did not, and 'Falak' and 'Deep Time' have been
+               unreachable from the menu ever since — the wing's own router
+               hands those fragments to this one (SM_OWNED), and this one did
+               not know them, so the click painted nothing and left the
+               reader on Home. Anything that is a `.page.sm-page` is a route
+               by construction, which is what the word "page" already meant.
+               ------------------------------------------------------------ */
+            const SM_ROUTES = {};
+            document.querySelectorAll('.page.sm-page').forEach(function (el) {
+                if (el.id) SM_ROUTES[el.id] = el.id;
+            });
             const SM_DATA = { 'memory': 'home', 'journey': 'journey', 'memory-worlds': 'worlds', 'quiz': 'quiz', 'comic': 'comic', 'atlas': 'atlas', 'falak': 'falak', 'timeline': 'timeline' };
             const pageEls = () => Array.from(document.querySelectorAll('.page'));
             const idFor = h => SM_ROUTES[h] || null;

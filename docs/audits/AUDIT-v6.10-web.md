@@ -96,10 +96,40 @@ the camera around the same target OrbitControls uses — the offset is converted
 the polar angle is clamped to 0.22 rad from each pole, and the camera is put back and re-targeted. That
 closes the one interaction on the page that a keyboard could not reach.
 
-## 6 · Verification
+## 6 · The routing bug, and why no test saw it
+
+Reported after the preview went up: *the Falak page and the Deep Time page do not show.* They never
+had, since v6.4 and v6.5.
+
+The wing routes in two places. Its own router paints `home`, `worlds`, `mission`, `game` — and **defers**
+on the eight fragments listed in `SM_OWNED`, which belong to the Space Memory router. That router kept a
+hand-written table:
+
+```js
+const SM_ROUTES = { memory, journey, 'memory-worlds', quiz, comic, atlas };
+```
+
+`atlas` was remembered when it was added in v6.3. `falak` (v6.4) and `timeline` (v6.5) were not — even
+though both were added to `SM_DATA` beside it. So the click reached the deferral, was handed to a table
+that had never heard of the fragment, and returned. No page turned on, nothing threw, and the page's own
+fault banner had nothing to report. `#timeline` opened cold was equally dead.
+
+Two things were wrong, and only one of them is the table:
+
+1. **The table** is now derived: `document.querySelectorAll('.page.sm-page')` → route. A page that exists
+   in the markup is a route, which is what "page" already meant.
+2. **The verification** never clicked anything. `page.test.cjs` asserts that `#nav` links to `#falak` and
+   that `#falak` exists — both true, and both useless, because the bug was in the wiring between them.
+   `.tmp/shot/routecheck.mjs` now loads the page from the server with every script running, clicks all
+   eight entries, opens the two cold, and reads the pixels of the canvases each page draws (a page can
+   turn on and still be blank). It reports 30/30; reverting only the table gives 25/30 with exactly the
+   four routing failures, so the harness is known to catch it.
+
+## 7 · Verification
 
 ```
-node page.test.cjs       373 assertions pass  (was 335)
+node routecheck.mjs      30/30 · every wing page reachable by click and by address
+node page.test.cjs       392 assertions pass  (was 335)
 node timelinecheck.mjs   all timeline checks pass   (30)
 node webstat.mjs         g 0.35 σ 0.24 peak 2.2× void 1 %
                          g 0.6  σ 0.42 peak 4.6× void 4 %
@@ -113,7 +143,7 @@ Renders: `docs/screenshots/v6.10/`. The plate defaults to growth 1, so `web.png`
 `web-g055.png` is the same run before the sheets have broken up (grain and clumping, no filaments yet) and
 `web-g145.png` is past the fold with the orange caveat lit.
 
-## 7 · What is still open
+## 8 · What is still open
 
 - **No gravity.** Zel'dovich is a straight-line approximation; a real solver would let the knots keep
   growing past the fold and would show the caustics properly. A 2D particle-mesh solver on a 256² FFT is
