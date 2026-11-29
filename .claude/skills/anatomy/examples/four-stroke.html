@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four-Stroke Anatomy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ANATOMY · No. 01 · Four-stroke spark-ignition engine
+   Layers: Vector (Canvas2D painter's-algorithm line drawing, exportable as SVG)
+           WebGL  (particle FX: intake charge, flame front, exhaust)
+           3D     (live orbit of the true 3D model behind the drawing)
+   ============================================================ */
+:root{
+  --bg:#f5f5f2; --card:#ffffff; --ink:#1b1b19; --ink2:#5f5f59; --ink3:#9d9d96; --rule:#e5e4df; --chip:#f2f2ef;
+  --line:#262624; --face-hi:#ffffff; --face-lo:#c3c2bb; --face-dark:#4a4a45; --hatch:#3b3b37; --cavity:#ecebe6;
+  --accent:#c4561c; --accent-soft:#f6e3d8;
+  --gas-in:#3466d4; --gas-hot:#f2871d; --gas-flame:#ffd36a; --gas-ex:#8b847c; --spark:#9fc4ff;
+  --coolant:#5b9be0; --oil:#d9a520;
+  --shadow:0 1px 2px rgba(20,20,15,.05),0 14px 44px rgba(20,20,15,.08);
+  --serif:"EB Garamond",Georgia,"Times New Roman",serif;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#111211; --card:#1a1b1a; --ink:#ecebe6; --ink2:#a9a8a1; --ink3:#6f6e68; --rule:#2c2d2b; --chip:#232422;
+    --line:#d9d8d2; --face-hi:#3b3c3a; --face-lo:#1d1e1d; --face-dark:#0d0d0c; --hatch:#bdbcb5; --cavity:#141514;
+    --accent:#f08a4b; --accent-soft:#3a2418;
+    --gas-in:#6f9bff; --gas-hot:#ff9a3c; --gas-flame:#ffe08a; --gas-ex:#9a948c; --spark:#cfe2ff;
+    --coolant:#4a8fd8; --oil:#e2b23a;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 14px 44px rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111211; --card:#1a1b1a; --ink:#ecebe6; --ink2:#a9a8a1; --ink3:#6f6e68; --rule:#2c2d2b; --chip:#232422;
+  --line:#d9d8d2; --face-hi:#3b3c3a; --face-lo:#1d1e1d; --face-dark:#0d0d0c; --hatch:#bdbcb5; --cavity:#141514;
+  --accent:#f08a4b; --accent-soft:#3a2418;
+  --gas-in:#6f9bff; --gas-hot:#ff9a3c; --gas-flame:#ffe08a; --gas-ex:#9a948c; --spark:#cfe2ff;
+  --coolant:#4a8fd8; --oil:#e2b23a;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 14px 44px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* ---------- card ---------- */
+.card{background:var(--card);box-shadow:var(--shadow);border-radius:4px;padding:18px 22px 22px}
+.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:6px}
+.prompt{background:var(--chip);padding:7px 11px;font-size:12px;color:var(--ink2);border-radius:2px;max-width:620px}
+.prompt b{color:var(--ink);font-weight:600}
+.layers{display:flex;gap:14px;flex:none;padding-top:6px}
+.layers button{background:none;border:0;padding:0;font-size:11px;color:var(--ink3);display:flex;align-items:center;gap:6px;cursor:pointer}
+.layers button i{width:7px;height:7px;border-radius:50%;border:1px solid var(--ink3)}
+.layers button.on{color:var(--ink)}
+.layers button.on i{background:var(--ink);border-color:var(--ink)}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+
+/* ---------- stage ---------- */
+.stage{position:relative;height:min(68vh,640px);min-height:420px;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cv{cursor:grab}
+#cv.drag{cursor:grabbing}
+#fx{pointer-events:none}
+.tip{position:absolute;z-index:3;pointer-events:none;max-width:260px;background:var(--card);border:1px solid var(--ink);padding:7px 10px;box-shadow:var(--shadow);transform:translate(14px,-50%)}
+.tip b{display:block;font:500 10px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+.tip span{display:block;font-size:12px;line-height:1.4;color:var(--ink2);margin-top:3px}
+.tools{position:absolute;left:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:2}
+.tools button,.tools label{font:500 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--rule);background:var(--card);color:var(--ink2);padding:7px 9px;border-radius:2px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tools button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.tools input[type=range]{width:90px;accent-color:var(--ink)}
+.hint{position:absolute;right:0;bottom:4px;font-size:11px;color:var(--ink3);pointer-events:none}
+
+/* ---------- side column ---------- */
+.side{display:flex;flex-direction:column;min-width:0;padding-top:6px}
+.no{font-size:11px;color:var(--ink3)}
+.side h1{font:400 38px/1 var(--serif);margin:4px 0 22px;letter-spacing:-.01em}
+.side h1 em{color:var(--ink3);font-style:italic}
+.kicker{font-size:11px;color:var(--ink3)}
+.kicker b{color:var(--ink);font-weight:500}
+.big{display:flex;align-items:baseline;gap:8px;margin:2px 0 6px;min-height:72px}
+.big span{font:400 72px/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+.big em{font:italic 22px/1 var(--serif);color:var(--ink3)}
+.meter{display:flex;gap:3px;height:3px;margin:2px 0 7px}
+.meter i{flex:1;background:var(--rule);position:relative;overflow:hidden}
+.meter i b{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+.sub{font-size:11px;color:var(--ink2);min-height:17px;font-variant-numeric:tabular-nums}
+.ctl{margin-top:16px;display:grid;gap:12px}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:var(--ink3)}
+.ctl .row output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{width:100%;margin:4px 0 0;accent-color:var(--ink)}
+.ctl .ends{display:flex;justify-content:space-between;font-size:10px;color:var(--ink3);margin-top:-2px}
+.ctl .hide{display:none}
+.scrub{display:flex;align-items:center;gap:10px}
+.scrub button{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--rule);background:var(--card);cursor:pointer;display:grid;place-items:center;padding:0}
+.scrub button svg{width:11px;height:11px;fill:var(--ink)}
+.scrub input{flex:1}
+.charts{margin-top:16px;display:grid;gap:10px}
+.charts canvas{width:100%;display:block}
+#pv{height:150px}
+#vt{height:64px}
+.charts .cap{display:flex;justify-content:space-between;font:500 9px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+
+/* ---------- lesson strip ---------- */
+.lesson{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 16px;align-items:start;margin-top:22px;padding:0 4px}
+.lesson .num{font:500 10px/1 var(--mono);border:1px solid var(--ink3);color:var(--ink2);padding:5px 6px;border-radius:2px;margin-top:5px}
+.lesson h2{margin:0;font:500 21px/1.3 var(--sans);letter-spacing:-.01em}
+.lesson h2 span{color:var(--ink3);font-weight:400}
+.lesson p{margin:8px 0 0;max-width:760px;color:var(--ink2);font-size:14px;line-height:1.6}
+.lesson p code{font:12.5px var(--mono);color:var(--ink);background:var(--chip);padding:1px 5px;border-radius:2px}
+.tasks{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px}
+.tasks li{font-size:12px;color:var(--ink2);display:flex;gap:7px;align-items:center}
+.tasks li::before{content:"";width:10px;height:10px;border:1.5px solid var(--ink3);border-radius:2px;flex:none}
+.tasks li.ok{color:var(--ink)}
+.tasks li.ok::before{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--card)}
+.nav{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.dots{display:flex;gap:5px}
+.dots button{width:22px;height:4px;border:0;padding:0;background:var(--rule);cursor:pointer;border-radius:1px}
+.dots button.on{background:var(--ink)}
+.dots button.done{background:var(--ink3)}
+.navb{display:flex;gap:6px}
+.navb button{font:500 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--rule);background:var(--card);padding:9px 12px;border-radius:2px;cursor:pointer}
+.navb button.go{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.navb button:disabled{opacity:.35;cursor:default}
+.foot{margin-top:26px;font-size:11px;color:var(--ink3);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 4px}
+
+@media (max-width:900px){
+  .body{grid-template-columns:minmax(0,1fr)}
+  .stage{height:62vh;min-height:360px}
+  .side h1{font-size:32px;margin-bottom:12px}
+  .lesson{grid-template-columns:auto minmax(0,1fr)}
+  .nav{grid-column:1/-1;align-items:stretch;flex-direction:row;justify-content:space-between}
+  .cardhead{flex-direction:column}
+  .card{padding:14px 14px 18px}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="card" aria-label="Four-stroke engine explainer">
+    <header class="cardhead">
+      <div class="prompt"><b>/anatomy</b> explain how a four-stroke petrol engine turns fuel into torque, interactive</div>
+      <div class="layers" role="group" aria-label="Render layers">
+        <button id="ly-vec" class="on" type="button" title="Vector line drawing (exports as SVG)"><i></i>Vector</button>
+        <button id="ly-gl" type="button" title="Toggle WebGL gas effects"><i></i>WebGL</button>
+        <button id="ly-3d" type="button" title="Orbit state: click to reset the view"><i></i>3D</button>
+      </div>
+    </header>
+    <div class="body">
+      <div class="stage" id="stage">
+        <canvas id="cv" aria-label="Cutaway drawing of a single-cylinder four-stroke engine. Drag to orbit."></canvas>
+        <canvas id="fx" aria-hidden="true"></canvas>
+        <div class="tip" id="tip" hidden><b></b><span></span></div>
+        <div class="tools">
+          <button id="b-xray" type="button" aria-pressed="false">X-ray</button>
+          <button id="b-labels" type="button" aria-pressed="true">Labels</button>
+          <label>Explode <input id="r-ex" type="range" min="0" max="100" value="0" aria-label="Explode the assembly"></label>
+          <button id="b-rebuild" type="button">Rebuild</button>
+          <button id="b-svg" type="button">SVG ↓</button>
+        </div>
+        <div class="hint">Drag to orbit · scroll to zoom · hover a part</div>
+      </div>
+      <aside class="side">
+        <div class="no">No. 01</div>
+        <h1>Four-stroke<br><em>spark ignition</em></h1>
+        <div class="kicker"><span id="k1">Drawing</span> · <b id="k2">in progress</b></div>
+        <div class="big" aria-live="polite"><span id="big">0</span><em id="unit">parts</em></div>
+        <div class="meter" id="meter"></div>
+        <div class="sub" id="sub">&nbsp;</div>
+        <div class="ctl">
+          <div>
+            <div class="row"><label for="r-thr">Throttle</label><output id="o-thr">35%</output></div>
+            <input id="r-thr" type="range" min="0" max="100" value="35">
+            <div class="ends"><span>Idle</span><span>Wide open</span></div>
+          </div>
+          <div>
+            <div class="row"><label for="r-rpm">Speed · held by dyno</label><output id="o-rpm">2,400 rpm</output></div>
+            <input id="r-rpm" type="range" min="800" max="6500" step="50" value="2400">
+          </div>
+          <div id="cr-wrap" class="hide">
+            <div class="row"><label for="r-cr">Compression ratio</label><output id="o-cr">10.0 : 1</output></div>
+            <input id="r-cr" type="range" min="6" max="14" step="0.1" value="10">
+          </div>
+          <div>
+            <div class="row"><label for="r-th">Crank angle · 720° cycle</label><output id="o-th">0°</output></div>
+            <div class="scrub">
+              <button id="b-play" type="button" aria-label="Pause"><svg viewBox="0 0 12 12"><rect x="2" y="1" width="3" height="10"/><rect x="7" y="1" width="3" height="10"/></svg></button>
+              <input id="r-th" type="range" min="0" max="719" step="1" value="0" aria-label="Crank angle">
+            </div>
+          </div>
+        </div>
+        <div class="charts">
+          <div><div class="cap"><span>p–V loop · log p</span><span id="pv-cap">bar · cc</span></div><canvas id="pv"></canvas></div>
+          <div><div class="cap"><span>Valve timing</span><span>0–720°</span></div><canvas id="vt"></canvas></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="lesson" aria-live="polite">
+    <span class="num" id="l-num">01</span>
+    <div>
+      <h2 id="l-title">Meet the machine. <span>Hover three parts.</span></h2>
+      <p id="l-body"></p>
+      <ul class="tasks" id="l-tasks"></ul>
+    </div>
+    <div class="nav">
+      <div class="dots" id="l-dots"></div>
+      <div class="navb"><button id="l-prev" type="button">← Back</button><button id="l-next" class="go" type="button">Next →</button></div>
+    </div>
+  </section>
+  <div class="foot"><span>86 × 86 mm · 499.6 cc · SOHC two-valve · rod 143 mm · wet liner</span><span id="foot-r">Numbers from a calibrated cycle model, not a datasheet.</span></div>
+</main>
+
+<script>
+(() => {
+'use strict';
+/* =====================================================================
+   0. UTILITIES
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const D2R = Math.PI / 180;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const easeOut = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+const fmt = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// vectors are plain [x,y,z]; matrices are row-major arrays of 9
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const mulS = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+const rotX = t => { const c = Math.cos(t), s = Math.sin(t); return [1, 0, 0, 0, c, -s, 0, s, c]; };
+const rotY = t => { const c = Math.cos(t), s = Math.sin(t); return [c, 0, s, 0, 1, 0, -s, 0, c]; };
+const mm3 = (A, B) => { const R = new Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) R[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j]; return R; };
+const mv = (M, v) => [M[0] * v[0] + M[1] * v[1] + M[2] * v[2], M[3] * v[0] + M[4] * v[1] + M[5] * v[2], M[6] * v[0] + M[7] * v[1] + M[8] * v[2]];
+// axis remaps (all proper rotations, det = +1, so winding is preserved)
+const ALONG_X = [0, 0, 1, 1, 0, 0, 0, 1, 0];   // local z -> world x   (lathe/extrude axis becomes X)
+const ALONG_Y = [0, 1, 0, 0, 0, 1, 1, 0, 0];   // local z -> world y
+const FACE_Y = [1, 0, 0, 0, 0, -1, 0, 1, 0];   // shape drawn in (x,z), extruded toward -y
+
+/* =====================================================================
+   1. MESH KERNEL  — every part is a closed polyhedron with outward faces.
+      Face: {i:[vertex ids], h:[hard edge flags], sec:bool, adj:[face across each edge]}
+      hard edge  = crease, always drawn
+      soft edge  = drawn only on the silhouette (front face next to back face)
+   ===================================================================== */
+function newell(pts) {
+  const n = [0, 0, 0];
+  for (let k = 0; k < pts.length; k++) {
+    const a = pts[k], b = pts[(k + 1) % pts.length];
+    n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]);
+  }
+  return n;
+}
+function addFace(m, idx, hard, sec) {
+  const I = [], H = [];
+  for (let k = 0; k < idx.length; k++) { if (idx[k] === idx[(k + 1) % idx.length]) continue; I.push(idx[k]); H.push(!!hard[k]); }
+  if (I.length >= 3) m.f.push({ i: I, h: H, sec: !!sec });
+}
+function finalize(m) {
+  const map = new Map();
+  m.f.forEach((f, fi) => {
+    f.adj = new Array(f.i.length).fill(-1);
+    f.i.forEach((a, k) => {
+      const b = f.i[(k + 1) % f.i.length], key = a < b ? a + '_' + b : b + '_' + a, e = map.get(key);
+      if (e) { f.adj[k] = e[0]; m.f[e[0]].adj[e[1]] = fi; } else map.set(key, [fi, k]);
+    });
+  });
+  m.n = m.f.map(f => norm(newell(f.i.map(k => m.v[k]))));
+  m.edges = map.size;
+  return m;
+}
+function bake(m, M, t = [0, 0, 0]) { m.v = m.v.map(v => add(mv(M, v), t)); m.n = m.n.map(n => norm(mv(M, n))); return m; }
+
+/* lathe: revolve a profile [[r,z,hard],...] about local Z.
+   Profile is walked counter-clockwise in the (r,z) plane with the solid on the left.
+   o.a0/o.a1 give a partial revolution (cutaways) and close it with hatched section faces.
+   o.closed: profile is a loop (tubes); o.secSeg(i): faces from profile segment i are sections. */
+function lathe(profile, seg, o = {}) {
+  const maxL = o.maxL || 26, src = [], P = [];
+  const segs0 = o.closed ? profile.length : profile.length - 1;
+  for (let i = 0; i < profile.length; i++) {
+    P.push(profile[i]);
+    if (i < segs0) {
+      const a = profile[i], b = profile[(i + 1) % profile.length];
+      const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / maxL));
+      for (let s = 1; s < n; s++) { P.push([lerp(a[0], b[0], s / n), lerp(a[1], b[1], s / n), 0]); }
+      for (let s = 0; s < n; s++) src.push(i);
+    }
+  }
+  const m = { v: [], f: [] }, a0 = o.a0 ?? 0, a1 = o.a1 ?? Math.PI * 2;
+  const full = Math.abs(a1 - a0 - Math.PI * 2) < 1e-6, cols = full ? seg : seg + 1, id = [];
+  for (let i = 0; i < P.length; i++) {
+    id[i] = []; const [r, z] = P[i];
+    if (r === 0) { const k = m.v.length; m.v.push([0, 0, z]); for (let j = 0; j < cols; j++) id[i][j] = k; }
+    else for (let j = 0; j < cols; j++) { const t = a0 + (a1 - a0) * j / seg; id[i][j] = m.v.length; m.v.push([r * Math.cos(t), r * Math.sin(t), z]); }
+  }
+  const nseg = o.closed ? P.length : P.length - 1;
+  for (let i = 0; i < nseg; i++) {
+    const i2 = (i + 1) % P.length, sec = o.secSeg ? o.secSeg(src[i]) : false;
+    for (let j = 0; j < seg; j++) {
+      const j2 = full ? (j + 1) % seg : j + 1;
+      addFace(m, [id[i][j], id[i][j2], id[i2][j2], id[i2][j]], [P[i][2], !full && j2 === seg, P[i2][2], !full && j === 0], sec);
+    }
+  }
+  if (!full) for (const [j, sg] of [[0, -1], [seg, 1]]) {
+    const t = a0 + (a1 - a0) * j / seg, want = [-Math.sin(t) * sg, Math.cos(t) * sg, 0];
+    const idx = P.map((_, i) => id[i][j]);
+    if (dot(newell(idx.map(k => m.v[k])), want) < 0) idx.reverse();
+    addFace(m, idx, idx.map(() => true), o.capSec !== false);
+  }
+  return finalize(m);
+}
+/* extrude: a 2D shape [[x,y,hard],...] pushed along local Z from z0 to z0+h. */
+function extrude(shape, h, o = {}) {
+  let S = shape.slice(), A = 0;
+  for (let k = 0; k < S.length; k++) { const a = S[k], b = S[(k + 1) % S.length]; A += a[0] * b[1] - b[0] * a[1]; }
+  if (A < 0) S.reverse();
+  const m = { v: [], f: [] }, n = S.length, z0 = o.z0 ?? 0;
+  for (const p of S) m.v.push([p[0], p[1], z0]);
+  for (const p of S) m.v.push([p[0], p[1], z0 + h]);
+  for (let k = 0; k < n; k++) { const k2 = (k + 1) % n; addFace(m, [k, k2, n + k2, n + k], [true, S[k2][2], true, S[k][2]], o.secSide && o.secSide(k)); }
+  const top = S.map((_, k) => n + k), bot = S.map((_, k) => n - 1 - k);
+  addFace(m, top, top.map(() => true), o.secTop); addFace(m, bot, bot.map(() => true), o.secBot);
+  return finalize(m);
+}
+// axis-aligned box; sec:'-y' hatches the face on the y0 side (the saw cut of a cutaway)
+const box = (x0, x1, y0, y1, z0, z1, sec) => extrude([[x0, y0, 1], [x1, y0, 1], [x1, y1, 1], [x0, y1, 1]], z1 - z0, { z0, secSide: sec === '-y' ? k => k === 0 : null });
+const circ = (cx, cy, r, n) => Array.from({ length: n }, (_, k) => { const a = k / n * Math.PI * 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+function hull(pts) {
+  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  up.pop(); lo.pop(); return lo.concat(up);
+}
+// tubes (closed loop profiles)
+const tube = (ri, ro, z0, z1) => [[ri, z0, 1], [ro, z0, 1], [ro, z1, 1], [ri, z1, 1]];
+const solid = (r, z0, z1) => [[0, z0], [r, z0, 1], [r, z1, 1], [0, z1]];
+// half-annulus profile for a torus elbow cut on y>=0 (profile z = world y after ALONG_Y)
+function halfRing(Rb, ri, ro, n = 10) {
+  const p = [];
+  for (let k = 0; k <= n; k++) { const a = Math.PI * k / n; p.push([Rb + ro * Math.cos(a), ro * Math.sin(a), k === 0 || k === n]); }
+  for (let k = n; k >= 0; k--) { const a = Math.PI * k / n; p.push([Rb + ri * Math.cos(a), ri * Math.sin(a), k === 0 || k === n]); }
+  return p; // segments n (outer->inner flat) and 2n+1 (inner->outer flat) are the saw cut
+}
+
+/* =====================================================================
+   2. ENGINEERING MODEL  (all lengths mm, volumes cc, pressure bar)
+   ===================================================================== */
+const BORE = 86, STROKE = 86, R = STROKE / 2, ROD = 143, PIN2CROWN = 30;
+const AREA = Math.PI / 4 * BORE * BORE;              // 5808.8 mm²
+const VD = AREA * STROKE / 1000;                      // 499.6 cc swept
+const CROWN_TDC = R + ROD + PIN2CROWN;                // 216 mm above crank axis
+const deckFor = cr => CROWN_TDC + STROKE / (cr - 1);  // clearance height = S/(CR-1)
+const DECK0 = deckFor(10);
+// valve events (cycle degrees, 0 = TDC at start of intake)
+const IVO = 705, IVC = 225, EVO = 495, EVC = 15, LIFT = 9, SPARK = 338;
+function liftAt(th, open, close) {
+  const d = ((th - open) % 720 + 720) % 720, dur = ((close - open) % 720 + 720) % 720;
+  return d > dur ? 0 : LIFT * Math.pow(Math.sin(Math.PI * d / dur), 2);
+}
+// slider-crank: exact kinematics
+function kin(thDeg) {
+  const t = thDeg * D2R, sn = Math.sin(t), cs = Math.cos(t), k = Math.sqrt(ROD * ROD - R * R * sn * sn);
+  const zPin = R * cs + k;
+  return { pinY: R * sn, pinZ: R * cs, zPin, phi: Math.asin(R * sn / ROD), s: R + ROD - zPin, dsdth: R * sn * (1 + R * cs / k) };
+}
+const wiebe = th => 1 - Math.exp(-5 * Math.pow(clamp((th - 343) / 45, 0, 1), 3)); // mass fraction burned (Wiebe a=5, m=2)
+/* cycle(): pressure for every crank degree of a 720° cycle.
+   Polytropic compression/expansion, Wiebe heat release, blow-down, pumping loop.
+   Calibrated so WOT gives IMEP ≈ 12.4 bar, peak ≈ 60 bar at ≈15° ATDC — typical of a 10:1 NA petrol engine. */
+let cycKey = '', cyc = null;
+function cycle(thr, rpm, cr) {
+  const key = thr.toFixed(3) + '|' + Math.round(rpm) + '|' + cr.toFixed(2);
+  if (key === cycKey) return cyc;
+  const Vc = VD / (cr - 1), V = new Float64Array(721), P = new Float64Array(721);
+  for (let i = 0; i <= 720; i++) V[i] = Vc + AREA * kin(i % 360).s / 1000;
+  const x = clamp((rpm - 800) / 5700, 0, 1);
+  const ve = 0.80 + 0.13 * Math.sin(Math.PI * Math.min(1, x * 1.15)) - 0.05 * x; // breathing peaks mid-range
+  const p1 = (0.2 + 0.8 * thr) * ve * 1.04, pe = 1.05 + 0.12 * rpm / 6500;
+  const Vb = V[180], p2 = p1 * Math.pow(Vb / Vc, 1.32), rise = 4.6;
+  const pc = i => p1 * Math.pow(Vb / V[i], 1.32), px = i => p2 * rise * Math.pow(Vc / V[i], 1.27);
+  for (let i = 0; i <= 720; i++) {
+    if (i <= 180) P[i] = pe + (p1 - pe) * smooth(i / 25);
+    else if (i < 343) P[i] = pc(i);
+    else if (i <= 500) { const xb = wiebe(i); P[i] = (1 - xb) * pc(i) + xb * px(i); }
+    else if (i <= 540) P[i] = px(i) + (pe - px(i)) * smooth((i - 500) / 40);
+    else P[i] = pe;
+  }
+  let W = 0, peak = 0, peakAt = 0;
+  for (let i = 0; i < 720; i++) { W += 0.5 * (P[i] + P[i + 1]) * (V[i + 1] - V[i]); if (P[i] > peak) { peak = P[i]; peakAt = i; } }
+  const imep = W / VD, N = rpm / 1000, fmep = 0.97 + 0.15 * N + 0.05 * N * N; // Heywood friction correlation
+  const bmep = imep - fmep, T = bmep * 1e5 * VD * 1e-6 / (4 * Math.PI), kW = T * 2 * Math.PI * rpm / 60 / 1000;
+  cycKey = key;
+  cyc = { V, P, Vc, W: W * 0.1, imep, fmep, bmep, T, kW, peak, peakAt, ve, eta: 1 - Math.pow(cr, -0.4) };
+  return cyc;
+}
+function peakPowerRpm(thr, cr) {
+  let best = 0, at = 0;
+  for (let r = 800; r <= 6500; r += 50) { const c = cycle(thr, r, cr); if (c.kW > best) { best = c.kW; at = r; } }
+  cycKey = ''; return { best, at };
+}
+
+/* =====================================================================
+   3. PART MANIFEST  — the bill of materials. Every visible thing is a part:
+      {id,name,desc,group,layer,meshes,lines?,ex(explode vector),tone,update(S,K)}
+      layer: 0 bench · 1 cut shells (drawn behind) · 1.5 cavities on cut faces · 2 internals · 3 ghosts
+   ===================================================================== */
+const parts = [];
+const P = o => {
+  o.meshes = o.meshes || (o.mesh ? [o.mesh] : []);
+  o.ex = o.ex || [0, 0, 0]; o.layer = o.layer ?? 2; o.tone = o.tone ?? 1;
+  o.pose = { M: I3, t: [0, 0, 0] }; o.reveal = 0; o.drop = 0;
+  o.edges = o.meshes.reduce((s, m) => s + m.edges, 0) + (o.nLines || 0);
+  parts.push(o); return o;
+};
+const farSideNegX = D => D[0] > 0 ? 1 : 2;   // parts at -X hide behind the case when the camera is on +X
+const farSidePosX = D => D[0] < 0 ? 1 : 2;
+const headShift = S => S.deck - DECK0;
+
+// ---- bench ----
+P({ id: 'base', name: 'Test bench', group: 'bench', layer: 0, tone: .97, desc: 'Cast-iron bedplate, 520 × 320 mm. Everything is bolted to it so the dyno can hold the engine at any speed you choose.', mesh: box(-260, 260, -150, 170, -135, -121) });
+for (const [x, y] of [[-240, -130], [240, -130], [-240, 150], [240, 150]]) P({ id: 'foot', name: 'Levelling foot', group: 'bench', layer: 0, desc: 'Rubber-isolated foot. Single-cylinder engines shake: the bench must not.', mesh: bake(lathe(solid(14, -150, -135), 16), I3, [x, y, 0]) });
+P({ id: 'scale', name: 'Scale', group: 'bench', layer: 0, desc: 'Ruler along the bench edge: short ticks 10 mm, long ticks 50 mm.', nLines: 51,
+  lines: () => { const L = []; for (let x = -250; x <= 250; x += 10) L.push([[x, -150, -121], [x, -150 + (x % 50 === 0 ? 14 : 7), -121], .7]); return L; } });
+for (const x of [-62, 62]) P({ id: 'mount', name: 'Engine mount', group: 'bench', layer: .5, tone: .9, desc: 'Steel pedestal carrying the crankcase. The front halves are cut away with the rest of the engine.', mesh: box(x - 15, x + 15, 10, 60, -121, -98) });
+
+// ---- crankcase (sectioned on the cylinder centre-plane y = 0) ----
+const CC = { group: 'case', layer: 1, shell: true, tone: .96 };
+P({ ...CC, id: 'sump', name: 'Sump', desc: 'Oil pan. The crank dips nothing here: a pump feeds the bearings under pressure.', mesh: box(-70, 70, 0, 70, -98, -90, '-y'), ex: [0, 0, -60] });
+P({ ...CC, id: 'oil', name: 'Engine oil', layer: 1, ghost: .28, tint: 'oil', tintA: .8, desc: '≈0.6 L of 10W-40. It lubricates, but it also carries away about a tenth of the heat.', mesh: box(-58, 58, 0, 62, -90, -66), ex: [0, 0, -60] });
+P({ ...CC, id: 'caseback', name: 'Crankcase back wall', desc: 'Aluminium crankcase. Hatched faces show where the drawing is sawn in half.', mesh: box(-70, 70, 62, 70, -90, 104), ex: [0, 90, 0] });
+P({ ...CC, id: 'caseL', name: 'Crankcase, timing side', desc: 'Carries the left main bearing and the timing-belt end of the crank.', mesh: box(-70, -58, 0, 62, -90, 104, '-y'), ex: [-70, 0, 0] });
+P({ ...CC, id: 'caseR', name: 'Crankcase, drive side', desc: 'Carries the right main bearing; the flywheel hangs outside it.', mesh: box(58, 70, 0, 62, -90, 104, '-y'), ex: [70, 0, 0] });
+P({ ...CC, id: 'deckL', name: 'Crankcase deck', desc: 'Top face of the case where the cylinder block bolts down.', mesh: box(-70, -44, 0, 70, 104, 112, '-y'), ex: [0, 0, 30] });
+P({ ...CC, id: 'deckR', name: 'Crankcase deck', desc: 'Top face of the case where the cylinder block bolts down.', mesh: box(44, 70, 0, 70, 104, 112, '-y'), ex: [0, 0, 30] });
+
+// ---- crank train ----
+const crankPose = S => ({ M: rotX(-S.crank * D2R), t: [0, 0, 0] });
+const web = x0 => bake(extrude(hull([...circ(0, -4, 48, 28), ...circ(0, R, 25, 20)]).map(p => [p[0], p[1], 0]), 12, { z0: x0 }), ALONG_X);
+P({ id: 'crank', name: 'Crankshaft', group: 'crank', tone: .93, ex: [0, 0, -70],
+  desc: 'Turns the piston’s push into rotation. Throw r = 43 mm, so the stroke is 2r = 86 mm. The heavy webs are counterweights.',
+  meshes: [bake(lathe(solid(20, -95, -24), 22), ALONG_X), bake(lathe(solid(20, 24, 92), 22), ALONG_X), web(-24), web(12),
+           bake(lathe(solid(20, -12, 12), 22), ALONG_X, [0, 0, R])],
+  update(S) { this.pose = crankPose(S); } });
+P({ id: 'cpulley', name: 'Crank sprocket', group: 'crank', tone: .8, layer: farSideNegX, ex: [-70, 0, -70],
+  desc: '24 teeth. It drives a 48-tooth cam sprocket, so the camshaft turns once for every two crank turns.',
+  meshes: [bake(lathe(solid(23, -105, -95), 24), ALONG_X), bake(box(-105.5, -94.5, -3, 3, 17, 25), I3)],
+  update(S) { this.pose = crankPose(S); } });
+P({ id: 'flywheel', name: 'Flywheel', group: 'crank', tone: .9, layer: farSidePosX, ex: [110, 0, -70],
+  desc: '≈4 kg of stored energy. Only one stroke in four pushes; the flywheel carries the crank through the other three.',
+  meshes: [bake(lathe([[0, 0], [95, 0, 1], [95, 24, 1], [84, 24, 1], [84, 14, 1], [32, 14, 1], [32, 26, 1], [0, 26]], 48), ALONG_X, [92, 0, 0]),
+           bake(box(116, 118.5, -3, 3, 80, 95), I3)],
+  update(S) { this.pose = crankPose(S); } });
+const rodShape = hull([...circ(0, 0, 29, 24), ...circ(0, ROD, 15, 16)]).map(p => [p[0], p[1], 0]);
+P({ id: 'rod', name: 'Connecting rod', group: 'rod', tone: .92, ex: [0, -60, -20],
+  desc: 'l = 143 mm, l/r = 3.3. Because it leans, the piston is not at mid-stroke when the crank is at 90°.',
+  meshes: [bake(extrude(rodShape, 18, { z0: -9 }), ALONG_X), bake(lathe(tube(10.5, 12, -9.5, 9.5), 20, { closed: true }), ALONG_X, [0, 0, ROD])],
+  update(S, K) { this.pose = { M: rotX(K.phi), t: [0, K.pinY, K.pinZ] }; } });
+const pistonProfile = [[0, -30], [42.5, -30, 1], [42.5, 13, 1], [41, 13, 1], [41, 16, 1], [42.5, 16, 1], [42.5, 20, 1], [41, 20, 1], [41, 22, 1], [42.5, 22, 1], [42.5, 25, 1], [41, 25, 1], [41, 27, 1], [42.5, 27, 1], [42.5, 30, 1], [0, 30]];
+const pistonPose = (S, K) => ({ M: I3, t: [0, 0, K.zPin] });
+P({ id: 'piston', name: 'Piston', group: 'piston', tone: .97, ex: [0, 0, 120],
+  desc: 'Ø 86 mm, 30 mm from pin to crown. At 6,000 rpm it stops and reverses 200 times a second, peaking near 30 m/s.',
+  mesh: lathe(pistonProfile, 36, { maxL: 14 }), update(S, K) { this.pose = pistonPose(S, K); } });
+P({ id: 'rings', name: 'Piston rings', group: 'piston', tone: .45, ex: [0, 0, 175],
+  desc: 'Two compression rings seal 60 bar of combustion gas; the oil ring below scrapes the wall clean.',
+  meshes: [lathe(tube(41, 42.8, 25.2, 26.8), 36, { closed: true }), lathe(tube(41, 42.8, 20.2, 21.8), 36, { closed: true }), lathe(tube(41, 42.8, 13.2, 15.8), 36, { closed: true })],
+  update(S, K) { this.pose = pistonPose(S, K); } });
+P({ id: 'gpin', name: 'Gudgeon pin', group: 'piston', tone: .75, ex: [120, 0, 120],
+  desc: 'Hollow hardened pin, Ø 22 mm: the hinge between piston and rod.',
+  mesh: bake(lathe(tube(6, 11, -43, 43), 20, { closed: true }), ALONG_X), update(S, K) { this.pose = pistonPose(S, K); } });
+
+// ---- cylinder block (sectioned) ----
+const zScalePose = (S, z0) => { const sz = (S.deck - z0) / (DECK0 - z0); return { M: [1, 0, 0, 0, 1, 0, 0, 0, sz], t: [0, 0, z0 * (1 - sz)] }; };
+const CB = { group: 'block', layer: 1, shell: true, tone: .95, ex: [0, 0, 70] };
+P({ ...CB, id: 'liner', name: 'Cylinder liner', desc: 'Ø 86 mm bore, honed to hold an oil film. 86 × 86 mm is a “square” engine: bore equals stroke.',
+  mesh: lathe(tube(43, 48, 112, DECK0), 28, { closed: true, a0: 0, a1: Math.PI }), update(S) { this.pose = zScalePose(S, 112); } });
+P({ ...CB, id: 'jacket', name: 'Block outer wall', desc: 'Outer wall of the water jacket.',
+  mesh: lathe(tube(58, 64, 112, DECK0), 28, { closed: true, a0: 0, a1: Math.PI }), update(S) { this.pose = zScalePose(S, 112); } });
+P({ ...CB, id: 'jring', name: 'Block flanges', desc: 'Closes the water jacket at top and bottom.',
+  meshes: [lathe(tube(48, 58, 112, 120), 28, { closed: true, a0: 0, a1: Math.PI }), lathe(tube(48, 58, DECK0 - 6, DECK0), 28, { closed: true, a0: 0, a1: Math.PI })],
+  update(S) { this.pose = zScalePose(S, 112); } });
+P({ ...CB, id: 'coolant', name: 'Coolant', layer: 1, ghost: .3, tint: 'coolant', tintA: .85,
+  desc: 'Water–glycol around the liner. Roughly a third of the fuel’s energy leaves the engine this way.',
+  mesh: lathe(tube(48, 58, 120, DECK0 - 6), 28, { closed: true, a0: 0, a1: Math.PI }), update(S) { this.pose = zScalePose(S, 112); } });
+
+// ---- cylinder head (moves with compression ratio) ----
+const headPose = S => ({ M: I3, t: [0, 0, headShift(S)] });
+const CH = { group: 'head', layer: 1, shell: true, tone: .96, ex: [0, 0, 150] };
+P({ ...CH, id: 'gasket', name: 'Head gasket', tone: .5, desc: 'Multi-layer steel. Lower the head (raise CR) and the chamber shrinks; this is the seal that has to survive it.',
+  meshes: [box(-66, -43, 0, 66, DECK0, DECK0 + 2, '-y'), box(43, 66, 0, 66, DECK0, DECK0 + 2, '-y')], update(S) { this.pose = headPose(S); } });
+P({ ...CH, id: 'head', name: 'Cylinder head', desc: 'Forms the roof of the combustion chamber and carries the ports, valves and camshaft.',
+  mesh: box(-62, 62, 0, 60, DECK0 + 2, DECK0 + 46, '-y'), update(S) { this.pose = headPose(S); } });
+// ports: channels in the cut face. Centre-lines in (x,z); drawn as cavities just in front of the saw cut.
+const portLine = sgn => [[19 * sgn, 3], [23 * sgn, 13], [34 * sgn, 22], [48 * sgn, 25.5], [62 * sgn, 26]];
+function band(cl, w) {
+  const L = [], Rr = [];
+  cl.forEach((p, k) => { const a = cl[Math.max(0, k - 1)], b = cl[Math.min(cl.length - 1, k + 1)]; const tx = b[0] - a[0], tz = b[1] - a[1], l = Math.hypot(tx, tz); const nx = -tz / l, nz = tx / l; L.push([p[0] + nx * w, p[1] + nz * w]); Rr.push([p[0] - nx * w, p[1] - nz * w]); });
+  return L.concat(Rr.reverse()).map(p => [p[0], p[1], 0]);
+}
+const portMesh = sgn => bake(extrude(band(portLine(sgn).map(p => [p[0], p[1] + DECK0]), sgn < 0 ? 11 : 10), .4, { z0: .2 }), FACE_Y);
+P({ ...CH, id: 'iport', name: 'Intake port', layer: 1.5, tone: .9, tint: 'cavity', tintA: 1, desc: 'Curved so the incoming charge tumbles: tumble speeds up burning later.', mesh: portMesh(-1), update(S) { this.pose = headPose(S); } });
+P({ ...CH, id: 'eport', name: 'Exhaust port', layer: 1.5, tone: .9, tint: 'cavity', tintA: 1, desc: 'Hottest passage in the engine: gas leaves at 700–900 °C.', mesh: portMesh(1), update(S) { this.pose = headPose(S); } });
+for (const x of [-48, 48]) P({ ...CH, id: 'hbolt', name: 'Head bolt', tone: .55, layer: 2, desc: 'Four torque-to-yield bolts clamp the head against a peak of ≈60 bar (≈35 kN on the piston).', mesh: lathe(solid(7, DECK0 + 46, DECK0 + 53), 6), ex: [0, 0, 150], update(S) { this.pose = { M: I3, t: [x, 48, headShift(S)] }; } });
+
+// ---- valvetrain ----
+const VALVES = [{ id: 'ivalve', name: 'Intake valve', x: -19, r: 17, o: IVO, c: IVC, desc: 'Ø 34 mm, larger than the exhaust: the piston only sucks at 1 bar, the exhaust is pushed out at several.' },
+                { id: 'evalve', name: 'Exhaust valve', x: 20, r: 14, o: EVO, c: EVC, desc: 'Ø 28 mm. Opens 45° before bottom dead centre to let the pressure blow down before the piston comes back up.' }];
+for (const v of VALVES) {
+  const lift = S => liftAt(S.th, v.o, v.c), base = S => headShift(S) - lift(S);
+  P({ id: v.id, name: v.name, group: 'valves', tone: .88, ex: [0, 0, 200], desc: v.desc,
+    mesh: lathe([[0, 0], [v.r, 0, 1], [v.r, 2, 1], [5, 9], [3.5, 16, 1], [3.5, 110, 1], [0, 110]], 24),
+    update(S) { this.pose = { M: I3, t: [v.x, 0, DECK0 + base(S)] }; } });
+  P({ id: v.id + 'spring', name: 'Valve spring', group: 'valves', ex: [0, 0, 225], nLines: 92,
+    desc: 'Closes the valve and keeps the tappet on the cam. Watch it shorten by exactly the valve lift.',
+    lines(S) { const zb = DECK0 + 46 + headShift(S), zt = DECK0 + 86 + base(S), L = [], N = 92; let pr = null;
+      for (let k = 0; k <= N; k++) { const a = k / N * 6.5 * Math.PI * 2, p = [v.x + 11 * Math.cos(a), 11 * Math.sin(a), lerp(zb, zt, k / N)]; if (pr) L.push([pr, p, 1.1]); pr = p; } return L; } });
+  P({ id: v.id + 'ret', name: 'Spring retainer', group: 'valves', tone: .7, ex: [0, 0, 225], desc: 'Locked to the stem by two split collets.',
+    mesh: lathe(solid(12.5, 86, 90), 20), update(S) { this.pose = { M: I3, t: [v.x, 0, DECK0 + base(S)] }; } });
+  P({ id: v.id + 'tap', name: 'Bucket tappet', group: 'valves', tone: .85, ex: [0, 0, 245], desc: 'The cam lobe presses on this cup, never directly on the valve.',
+    mesh: lathe(solid(15, 96, 110), 24), update(S) { this.pose = { M: I3, t: [v.x, 0, DECK0 + base(S)] }; } });
+}
+const ZC = DECK0 + 126;   // camshaft axis: base circle (r16) touches tappet top (deck+110)
+function lobe(phase, x) {
+  const w = ((IVC - IVO + 720) % 720) / 4 * D2R, pts = [];   // half of the cam-degree duration
+  for (let k = 0; k < 48; k++) { const a = k / 48 * Math.PI * 2; let d = Math.abs(((a + Math.PI / 2) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI)); d = Math.min(d, 2 * Math.PI - d);
+    const rr = 16 + (d < w ? LIFT * Math.pow(Math.cos(Math.PI * d / (2 * w)), 2) : 0); pts.push([rr * Math.cos(a), rr * Math.sin(a), 0]); }
+  return bake(bake(extrude(pts, 14, { z0: x - 7 }), ALONG_X), rotX(phase * D2R));
+}
+const camPose = S => ({ M: rotX(-S.th / 2 * D2R), t: [0, 0, ZC + headShift(S)] });
+P({ id: 'cam', name: 'Camshaft', group: 'cam', tone: .86, ex: [0, 0, 270],
+  desc: 'Turns at half crank speed. Each lobe is a stored valve-lift curve: 9 mm of lift spread over 240° of crank rotation.',
+  meshes: [bake(lathe(solid(11, -105, 50), 18), ALONG_X), lobe((IVO - 720 + IVC) / 4 + 180 * 0, -19), lobe((EVO + EVC + 720) / 4, 20)],
+  update(S) { this.pose = camPose(S); } });
+P({ id: 'campulley', name: 'Cam sprocket', group: 'cam', tone: .8, layer: farSideNegX, ex: [-70, 0, 270],
+  desc: '48 teeth — twice the crank sprocket. Follow the two timing marks: the crank’s goes round twice for each turn of this one.',
+  meshes: [bake(lathe([[0, 0], [46, 0, 1], [46, 10, 1], [0, 10]], 40), ALONG_X, [-105, 0, 0]), bake(box(-105.5, -94.5, -3, 3, 37, 46), I3)],
+  update(S) { this.pose = camPose(S); } });
+P({ id: 'cover', name: 'Cam cover', group: 'cam', layer: 3, ghost: .1, ex: [0, 0, 330], desc: 'Shown as a phantom so you can watch the cam work.',
+  mesh: box(-62, 62, 0, 52, DECK0 + 46, DECK0 + 152), update(S) { this.pose = headPose(S); } });
+
+// ---- timing belt (rebuilt every frame between the two sprockets) ----
+function arc(c, r, a0, a1, through, n = 22) {
+  const TAU = Math.PI * 2; let d = ((a1 - a0) % TAU + TAU) % TAU; const t = ((through - a0) % TAU + TAU) % TAU;
+  if (t > d) d = d - TAU;   // go the other way round so we pass 'through'
+  return Array.from({ length: n + 1 }, (_, k) => { const a = a0 + d * k / n; return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]; });
+}
+function beltPath(c1, r1, c2, r2) {
+  const dy = c2[0] - c1[0], dz = c2[1] - c1[1], d = Math.hypot(dy, dz), u = [dy / d, dz / d], w = [-u[1], u[0]];
+  const sb = (r2 - r1) / d, cb = Math.sqrt(1 - sb * sb);
+  const np = [-sb * u[0] + cb * w[0], -sb * u[1] + cb * w[1]], nm = [-sb * u[0] - cb * w[0], -sb * u[1] - cb * w[1]];
+  const ang = v => Math.atan2(v[1], v[0]);
+  return [...arc(c2, r2, ang(np), ang(nm), ang(u)), ...arc(c1, r1, ang(nm), ang(np), ang([-u[0], -u[1]]))];
+}
+P({ id: 'belt', name: 'Timing belt', group: 'cam', layer: farSideNegX, nLines: 60,
+  desc: 'Toothed rubber belt, 2 : 1 ratio. If it slips one tooth, valve timing is off by 15°.',
+  lines(S) {
+    const o1 = mulS([-70, 0, -70], S.exS), o2 = mulS([-70, 0, 270], S.exS), x = -100 + o1[0];
+    const pts = beltPath([o1[1], o1[2]], 24, [o2[1], o2[2] + ZC + headShift(S)], 47), L = [];
+    for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; L.push([[x, a[0], a[1]], [x, b[0], b[1]], 2.2]); }
+    // moving teeth marks (belt speed = crank sprocket surface speed)
+    let per = 0; const seg = []; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); seg.push([a, b, per, l]); per += l; }
+    const off = ((S.crank * D2R * 24) % 9.5 + 9.5) % 9.5;
+    for (let s = off; s < per; s += 9.5) { const g = seg.find(q => s >= q[2] && s < q[2] + q[3]); if (!g) continue; const t = (s - g[2]) / g[3]; const p = [lerp(g[0][0], g[1][0], t), lerp(g[0][1], g[1][1], t)]; L.push([[x - 6, p[0], p[1]], [x + 6, p[0], p[1]], .6, 'ink3']); }
+    return L;
+  } });
+
+// ---- spark plug ----
+const PLUG_M = rotX(-35 * D2R);
+P({ id: 'plug', name: 'Spark plug', group: 'plug', tone: .9, layer: 1, ex: [0, 80, 230],
+  desc: 'Fires 22° before top dead centre: the flame needs time to cross the chamber, so it is lit early and peak pressure lands ≈15° after TDC.',
+  meshes: [lathe([[0, -1], [2.2, -1, 1], [2.2, 6, 1], [7, 6, 1], [7, 24, 1], [10.5, 24, 1], [10.5, 34, 1], [6.5, 34, 1], [6.5, 62, 1], [3, 62, 1], [3, 70, 1], [0, 70]], 12)].map(m => bake(m, PLUG_M)),
+  update(S) { this.pose = { M: I3, t: [0, 0, DECK0 + 1 + headShift(S)] }; } });
+
+// ---- intake: stub, elbow, runner (with throttle butterfly), air box ----
+const IN = { group: 'intake', layer: farSideNegX, tone: .95, ex: [-90, 0, 150] };
+const intakePose = S => ({ M: I3, t: [0, 0, headShift(S)] });
+const ZP = DECK0 + 26;
+P({ ...IN, id: 'istub', name: 'Intake flange', desc: 'Joins the runner to the head.', mesh: bake(lathe(tube(9.5, 12, -70, -62), 20, { closed: true, a0: -Math.PI / 2, a1: Math.PI / 2 }), ALONG_X, [0, 0, ZP]), update(S) { this.pose = intakePose(S); } });
+P({ ...IN, id: 'ielbow', name: 'Intake bend', desc: 'Turns the flow 90° with a 10 mm centre-line radius.',
+  mesh: bake(lathe(halfRing(10, 9.5, 12), 10, { closed: true, a0: Math.PI, a1: 1.5 * Math.PI, secSeg: i => i === 10 || i === 21, capSec: false }), ALONG_Y, [-70, 0, ZP + 10]), update(S) { this.pose = intakePose(S); } });
+P({ ...IN, id: 'runner', name: 'Intake runner', desc: '170 mm long. Runner length is tuned: the pressure wave it carries helps ram air in near peak torque.',
+  mesh: lathe(tube(9.5, 12, ZP + 10, ZP + 175), 20, { closed: true, a0: 0, a1: Math.PI }), update(S) { this.pose = { M: I3, t: [-80, 0, headShift(S)] }; } });
+P({ ...IN, id: 'tbody', name: 'Throttle body', tone: .9, desc: 'Houses the butterfly. The throttle does not add fuel — it starves the engine of air.',
+  mesh: box(-96, -64, 0, 16, ZP + 70, ZP + 96, '-y'), update(S) { this.pose = intakePose(S); } });
+P({ ...IN, id: 'butterfly', name: 'Throttle butterfly', layer: 2, tone: .55, desc: 'Ø 19 mm disc. Nearly shut, it drops manifold pressure to ≈0.3 bar; that vacuum is the pumping loss.',
+  mesh: lathe(solid(9.3, -0.8, 0.8), 18), update(S) { this.pose = { M: rotY((10 + 80 * S.throttle) * D2R), t: [-80, 0, ZP + 83 + headShift(S)] }; } });
+P({ ...IN, id: 'airbox', name: 'Air filter', tone: .93, ex: [-90, 0, 210], desc: 'Paper element. Engine air demand at 6,000 rpm, wide open: ≈25 litres per second.',
+  mesh: lathe([[0, 0], [40, 0, 1], [40, 44, 1], [0, 44]], 40), update(S) { this.pose = { M: I3, t: [-80, 0, ZP + 175 + headShift(S)] }; } });
+
+// ---- exhaust: header, elbow, down-pipe, silencer ----
+const EX = { group: 'exhaust', layer: farSidePosX, tone: .93, ex: [100, 0, 150] };
+P({ ...EX, id: 'header', name: 'Exhaust header', desc: 'Glows dull red at full load.', mesh: bake(lathe(tube(10, 12.5, 62, 140), 20, { closed: true, a0: -Math.PI / 2, a1: Math.PI / 2 }), ALONG_X, [0, 0, ZP]), update(S) { this.pose = intakePose(S); } });
+P({ ...EX, id: 'eelbow', name: 'Exhaust bend', desc: 'Mandrel bend, 16 mm radius.',
+  mesh: bake(lathe(halfRing(16, 10, 12.5), 10, { closed: true, a0: 0, a1: Math.PI / 2, secSeg: i => i === 10 || i === 21, capSec: false }), ALONG_Y, [140, 0, ZP - 16]), update(S) { this.pose = intakePose(S); } });
+P({ ...EX, id: 'downpipe', name: 'Down-pipe', desc: 'Carries the pulses down to the silencer.', mesh: lathe(tube(10, 12.5, 30, ZP - 16), 20, { closed: true, a0: 0, a1: Math.PI }),
+  ex: [100, 0, 60], update(S) { const sz = (ZP - 16 + headShift(S) - 30) / (ZP - 16 - 30); this.pose = { M: [1, 0, 0, 0, 1, 0, 0, 0, sz], t: [156, 0, 30 * (1 - sz)] }; } });
+P({ ...EX, id: 'silencer', name: 'Silencer', tone: .9, ex: [130, 0, 0], desc: 'Reflects and absorbs the pressure pulses. Each pulse is one exhaust stroke: 20 per second at 2,400 rpm.',
+  meshes: [bake(lathe([[0, 0], [30, 0, 1], [34, 8, 1], [34, 84, 1], [30, 92, 1], [0, 92]], 32), I3, [156, 0, -64])] });
+P({ ...EX, id: 'tail', name: 'Tailpipe', tone: .7, ex: [150, 0, 0], desc: 'Exit.', mesh: bake(lathe(tube(7, 9, 186, 218), 16, { closed: true }), ALONG_X, [0, 0, -40]) });
+
+// assembly order (the drawing is built in this sequence) = manifest order, grouped
+const ORDER = ['bench', 'case', 'crank', 'rod', 'piston', 'block', 'head', 'valves', 'cam', 'plug', 'intake', 'exhaust'];
+parts.sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group));
+parts.forEach((p, i) => p.order = i);
+const TOTAL_EDGES = parts.reduce((s, p) => s + p.edges, 0);
+
+/* =====================================================================
+   4. STATE, CAMERA, CANVASES
+   ===================================================================== */
+const S = {
+  th: 0, crank: 0, playing: !reduceMotion, throttle: .35, rpm: 2400, cr: 10, deck: DECK0,
+  ex: 0, exS: 0, xray: false, labels: true, fx: true,
+  az: 34, el: 26, zoom: 1, panX: 0, panY: 0, hover: null, focus: new Set(),
+  buildT: reduceMotion ? 99 : 0, built: false, liveAt: 0, lesson: 0,
+  seen: new Set(), watched: 0, hadPause: false, done: [], got: []
+};
+const DEF_CAM = { az: 34, el: 26, zoom: 1 };
+const cv = $('#cv'), ctx = cv.getContext('2d'), fx = $('#fx'), stage = $('#stage');
+let dpr = 1, Wc = [0, 0, 0], k0 = 1, Dv, Xs, Ys, kk, cx, cy;
+const Lgt = norm([-0.35, -0.6, 0.72]);
+
+// ---- theme ----
+const C = {}, RGB = {};
+const hex = h => { h = h.trim().replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const rgb = (c, a = 1) => a >= 1 ? `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})` : `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a.toFixed(3)})`;
+let hatch = null, dark = false;
+function readTheme() {
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ['bg', 'card', 'ink', 'ink2', 'ink3', 'rule', 'line', 'face-hi', 'face-lo', 'face-dark', 'hatch', 'cavity', 'accent', 'gas-in', 'gas-hot', 'gas-flame', 'gas-ex', 'spark', 'coolant', 'oil']) { C[k] = cs.getPropertyValue('--' + k).trim(); RGB[k] = hex(C[k]); }
+  dark = (RGB.card[0] + RGB.card[1] + RGB.card[2]) < 300;
+  const c = document.createElement('canvas'), s = Math.max(6, Math.round(6.5 * dpr)); c.width = c.height = s;
+  const g = c.getContext('2d'); g.strokeStyle = C.hatch; g.globalAlpha = .5; g.lineWidth = Math.max(1, .75 * dpr);
+  g.beginPath(); for (const o of [-s, 0, s]) { g.moveTo(o - 1, s + 1); g.lineTo(o + s + 1, -1); } g.stroke();
+  hatch = ctx.createPattern(c, 'repeat');
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readTheme(); drawCharts(); });
+
+function setCamera() {
+  const a = S.az * D2R, e = S.el * D2R;
+  Dv = [Math.cos(e) * Math.sin(a), -Math.cos(e) * Math.cos(a), Math.sin(e)];         // toward the viewer
+  Xs = [Math.cos(a), Math.sin(a), 0];                                                   // screen right
+  Ys = [-Math.sin(e) * Math.sin(a), Math.sin(e) * Math.cos(a), Math.cos(e)];            // screen up
+  kk = k0 * S.zoom / (1 + .55 * S.exS); cx = cv.width / 2 + S.panX * dpr; cy = cv.height * 0.53 + S.panY * dpr;
+}
+function fit() {
+  const r = stage.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
+  for (const c of [cv, fx]) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
+  // bounding box of the assembled model, projected with the default camera
+  const sv = { az: S.az, el: S.el }; S.az = DEF_CAM.az; S.el = DEF_CAM.el; k0 = 1; S.zoom = S.zoom || 1; setCamera();
+  let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+  for (const p of parts) for (const m of p.meshes) for (const v of m.v) for (let i = 0; i < 3; i++) { mn[i] = Math.min(mn[i], v[i]); mx[i] = Math.max(mx[i], v[i]); }
+  Wc = mulS(add(mn, mx), .5);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const p of parts) for (const m of p.meshes) for (const v of m.v) { const w = [v[0] - Wc[0], v[1] - Wc[1], v[2] - Wc[2]], x = dot(w, Xs), y = dot(w, Ys); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  k0 = Math.min(cv.width * .94 / (x1 - x0), cv.height * .9 / (y1 - y0));
+  S.az = sv.az; S.el = sv.el;
+  readTheme(); sizeCharts();
+}
+const proj = w => { const x = w[0] - Wc[0], y = w[1] - Wc[1], z = w[2] - Wc[2]; return [cx + kk * (x * Xs[0] + y * Xs[1] + z * Xs[2]), cy - kk * (x * Ys[0] + y * Ys[1] + z * Ys[2]), x * Dv[0] + y * Dv[1] + z * Dv[2]]; };
+
+/* =====================================================================
+   5. RENDERER — painter's algorithm with layers, silhouettes, hatching.
+   ===================================================================== */
+let lastItems = [];
+function partColor(p, lam, hi) {
+  let c = mix(RGB['face-lo'], RGB['face-hi'], .28 + .72 * lam);
+  c = mix(RGB['face-dark'], c, p.tone);
+  if (p.tint) c = mix(c, RGB[p.tint], p.tintA ?? .35);
+  if (hi) c = mix(c, RGB.accent, .25);
+  return c;
+}
+function render() {
+  setCamera();
+  const W = cv.width, H = cv.height, items = [];
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+  for (const p of parts) {
+    if (p.reveal <= 0) continue;
+    const off = add(mulS(p.ex, S.exS), [0, 0, p.drop]), M = p.pose.M, t = add(p.pose.t, off);
+    const layer = typeof p.layer === 'function' ? p.layer(Dv) : p.layer;
+    const ghost = p.ghost || (S.xray && p.shell) ? (p.ghost || .14) : 0;
+    for (const m of p.meshes) {
+      const n = m.v.length, sx = new Float32Array(n), sy = new Float32Array(n), sd = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const v = m.v[i]; const q = proj([M[0] * v[0] + M[1] * v[1] + M[2] * v[2] + t[0], M[3] * v[0] + M[4] * v[1] + M[5] * v[2] + t[1], M[6] * v[0] + M[7] * v[1] + M[8] * v[2] + t[2]]); sx[i] = q[0]; sy[i] = q[1]; sd[i] = q[2]; }
+      const F = m.f.length, front = new Uint8Array(F), nw = new Array(F);
+      for (let fi = 0; fi < F; fi++) { nw[fi] = norm(mv(M, m.n[fi])); front[fi] = dot(nw[fi], Dv) > 1e-5 ? 1 : 0; }
+      for (let fi = 0; fi < F; fi++) {
+        if (!front[fi]) continue;
+        const f = m.f[fi], L = f.i.length, pts = new Array(L * 2); let d = 0;
+        for (let k = 0; k < L; k++) { const id = f.i[k]; pts[k * 2] = sx[id]; pts[k * 2 + 1] = sy[id]; d += sd[id]; }
+        const edges = []; for (let k = 0; k < L; k++) if (f.h[k] || f.adj[k] < 0 || !front[f.adj[k]]) edges.push(k);
+        items.push({ key: layer * 1e6 + d / L, pts, edges, p, lam: Math.max(0, dot(nw[fi], Lgt)), sec: f.sec, ghost });
+      }
+    }
+    if (p.lines) for (const sg of p.lines(S)) {
+      const a = proj(add(mv(M, sg[0]), off)), b = proj(add(mv(M, sg[1]), off));
+      items.push({ key: layer * 1e6 + (a[2] + b[2]) / 2, line: [a[0], a[1], b[0], b[1]], w: sg[2] || 1, lc: sg[3], p, ghost });
+    }
+  }
+  items.sort((a, b) => a.key - b.key);
+  const lineRGB = RGB.line, acc = RGB.accent;
+  for (const it of items) {
+    const p = it.p, hi = p === S.hover || S.focus.has(p.id), a0 = p.reveal;
+    if (it.line) {
+      it.ec = hi ? acc : (it.lc ? RGB[it.lc] : lineRGB); it.ea = a0 * (it.ghost ? .35 : 1);
+      ctx.globalAlpha = it.ea; ctx.strokeStyle = rgb(it.ec); ctx.lineWidth = it.w * dpr * Math.sqrt(S.zoom);
+      ctx.beginPath(); ctx.moveTo(it.line[0], it.line[1]); ctx.lineTo(it.line[2], it.line[3]); ctx.stroke(); continue;
+    }
+    const pts = it.pts, L = pts.length / 2;
+    ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let k = 1; k < L; k++) ctx.lineTo(pts[k * 2], pts[k * 2 + 1]); ctx.closePath();
+    it.col = partColor(p, it.lam, hi); it.fa = a0 * (it.ghost ? it.ghost : 1);
+    ctx.globalAlpha = it.fa; ctx.fillStyle = rgb(it.col); ctx.fill();
+    if (!it.ghost) { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = .7 * dpr; ctx.stroke(); }   // seal anti-alias seams
+    if (it.sec && !it.ghost) { ctx.fillStyle = hatch; ctx.fill(); }
+    if (it.edges.length) {
+      it.ec = hi ? acc : lineRGB; it.ea = a0 * (it.ghost ? Math.min(1, it.ghost * 2.6) : 1);
+      ctx.globalAlpha = it.ea; ctx.strokeStyle = rgb(it.ec); ctx.lineWidth = (hi ? 1.25 : .8) * dpr;
+      ctx.beginPath();
+      for (const k of it.edges) { const k2 = (k + 1) % L; ctx.moveTo(pts[k * 2], pts[k * 2 + 1]); ctx.lineTo(pts[k2 * 2], pts[k2 * 2 + 1]); }
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+  lastItems = items;
+  if (S.labels && S.built && S.lesson === 0 && S.exS < .02) drawLabels();
+}
+function hitTest(mx, my) {
+  for (let i = lastItems.length - 1; i >= 0; i--) {
+    const it = lastItems[i]; if (!it.pts || (it.ghost && !it.p.ghost) || it.p.id === 'cover') continue;
+    const P2 = it.pts, L = P2.length / 2; let inside = false;
+    for (let a = 0, b = L - 1; a < L; b = a++) { const xa = P2[a * 2], ya = P2[a * 2 + 1], xb = P2[b * 2], yb = P2[b * 2 + 1]; if ((ya > my) !== (yb > my) && mx < (xb - xa) * (my - ya) / (yb - ya) + xa) inside = !inside; }
+    if (inside) return it.p;
+  }
+  return null;
+}
+// leader labels, stacked in two columns so they never collide
+const LABELS = [['piston', [0, -42.5, 5]], ['rod', [0, -20, 60]], ['crank', [-18, -40, -12]], ['flywheel', [104, -70, -60]], ['cam', [-19, -16, 0]],
+  ['ivalve', [-19, -3.5, 70]], ['evalve', [20, -3.5, 70]], ['plug', [0, 30, 60]], ['butterfly', [0, -9, 0]], ['campulley', [-100, -46, 0]], ['coolant', [-53, 4, 170]], ['silencer', [0, -34, 50]]];
+function drawLabels() {
+  const L = [];
+  for (const [id, loc] of LABELS) { const p = parts.find(q => q.id === id); if (!p || p.reveal < 1) continue; const w = add(add(mv(p.pose.M, loc), p.pose.t), mulS(p.ex, S.exS)); const s = proj(w); L.push({ p, x: s[0], y: s[1] }); }
+  const pad = 6 * dpr, gap = 17 * dpr, sides = [L.filter(l => l.x < cv.width * .5), L.filter(l => l.x >= cv.width * .5)];
+  ctx.font = `500 ${9.5 * dpr}px ${getComputedStyle(document.body).getPropertyValue('--mono') || 'monospace'}`; ctx.textBaseline = 'middle';
+  sides.forEach((arr, side) => {
+    arr.sort((a, b) => a.y - b.y); let last = -1e9;
+    for (const l of arr) { l.ly = Math.max(l.y, last + gap); last = l.ly; }
+    const over = last - (cv.height - 40 * dpr); if (over > 0) for (const l of arr) l.ly -= over;
+    for (const l of arr) {
+      const txt = l.p.name.toUpperCase(), tw = ctx.measureText(txt).width, lx = side ? cv.width - pad - tw : pad, ex = side ? lx - 6 * dpr : lx + tw + 6 * dpr;
+      ctx.globalAlpha = .9; ctx.strokeStyle = C.ink3; ctx.lineWidth = .8 * dpr; ctx.beginPath(); ctx.moveTo(ex, l.ly); ctx.lineTo(l.x + (side ? 26 : -26) * dpr * 0, l.ly); ctx.lineTo(l.x, l.y); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(l.x, l.y, 2.2 * dpr, 0, 7); ctx.fill();
+      ctx.fillStyle = C.card; ctx.fillRect(lx - 3 * dpr, l.ly - 7 * dpr, tw + 6 * dpr, 14 * dpr); ctx.fillStyle = l.p === S.hover ? C.accent : C.ink2; ctx.fillText(txt, lx, l.ly);
+    }
+  });
+}
+
+/* =====================================================================
+   6. WEBGL FX — gas as particles. World positions -> same projection -> point sprites.
+   ===================================================================== */
+const FX = { gl: null, n: 0, buf: null, data: new Float32Array(900 * 7), c2: null };
+(function initGL() {
+  const gl = fx.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
+  if (!gl) { FX.c2 = fx.getContext('2d'); return; }
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;attribute float s;attribute vec4 c;uniform vec2 r;varying vec4 v;void main(){vec2 q=p/r*2.-1.;gl_Position=vec4(q.x,-q.y,0,1);gl_PointSize=s;v=c;}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.15,d);a*=a*v.a;gl_FragColor=vec4(v.rgb*a,a);}'));
+  gl.linkProgram(pr); gl.useProgram(pr);
+  FX.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, FX.buf);
+  const loc = n => gl.getAttribLocation(pr, n), F = 4;
+  gl.enableVertexAttribArray(loc('p')); gl.vertexAttribPointer(loc('p'), 2, gl.FLOAT, false, 7 * F, 0);
+  gl.enableVertexAttribArray(loc('s')); gl.vertexAttribPointer(loc('s'), 1, gl.FLOAT, false, 7 * F, 2 * F);
+  gl.enableVertexAttribArray(loc('c')); gl.vertexAttribPointer(loc('c'), 4, gl.FLOAT, false, 7 * F, 3 * F);
+  FX.ur = gl.getUniformLocation(pr, 'r'); gl.enable(gl.BLEND); FX.gl = gl;
+  $('#ly-gl').classList.add('on');
+})();
+const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+const CH_N = 230, chamber = Array.from({ length: CH_N }, (_, i) => ({ rho: Math.sqrt(rnd()) * .93, a: rnd() * 6.283, w: rnd(), f: i / CH_N, j: rnd() }));
+const mkStream = n => Array.from({ length: n }, () => ({ s: rnd(), y: (rnd() - .5) * 1.5, z: (rnd() - .5) * 1.2, j: rnd() }));
+const inS = mkStream(80), exS = mkStream(80);
+function pathOf(pts) { const seg = []; let L = 0; for (let k = 0; k < pts.length - 1; k++) { const l = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]); seg.push([pts[k], pts[k + 1], L, l]); L += l; } return { seg, L }; }
+function along(path, s) { const d = s * path.L; const g = path.seg.find(q => d >= q[2] && d <= q[2] + q[3]) || path.seg[path.seg.length - 1]; const t = (d - g[2]) / g[3]; return [lerp(g[0][0], g[1][0], t), lerp(g[0][1], g[1][1], t), (g[1][0] - g[0][0]) / g[3], (g[1][1] - g[0][1]) / g[3]]; }
+function fxFrame(dt, K) {
+  const out = FX.data; let n = 0;
+  const vis = S.fx && S.built && S.exS < .04 ? 1 - S.exS / .04 : 0;
+  const push = (w, size, col, a) => { if (n >= 900 || a <= .01) return; const q = proj(w); const o = n * 7; out[o] = q[0]; out[o + 1] = q[1]; out[o + 2] = size * dpr * Math.sqrt(S.zoom); out[o + 3] = col[0] / 255; out[o + 4] = col[1] / 255; out[o + 5] = col[2] / 255; out[o + 6] = a * vis; n++; };
+  if (vis > 0) {
+    const th = S.th, hs = headShift(S), deck = S.deck, crown = K.zPin + PIN2CROWN, c = cycle(S.throttle, S.rpm, S.cr);
+    const pNow = c.P[Math.round(th) % 720], xb = wiebe(th), flameR = th >= 343 && th < 540 ? 4 + xb * 74 : 0;
+    const tip = [0, 0, deck - 1], cool = smooth((th - 430) / 110);
+    for (const q of chamber) {
+      q.a += dt * (0.6 + q.j) * (th < 360 ? 2.2 : 1.2);
+      const w = [Math.cos(q.a) * q.rho * 42, Math.sin(q.a) * q.rho * 42, crown + 1.2 + q.w * Math.max(0, deck - crown - 2.4)];
+      let col, a = .5 + Math.min(.4, pNow / 90), size = 6.5;
+      if (th < 180) { if (q.f > .93) { col = RGB['gas-ex']; a = .3; } else if (q.f < th / 180 * .93) col = RGB['gas-in']; else continue; }
+      else if (th < 343) { col = q.f > .93 ? RGB['gas-ex'] : RGB['gas-in']; }
+      else if (th < 540) {
+        const dd = Math.hypot(w[0] - tip[0], w[1] - tip[1], w[2] - tip[2]);
+        if (dd < flameR) { col = mix(mix(RGB['gas-flame'], RGB['gas-hot'], clamp((flameR - dd) / 30, 0, 1)), RGB['gas-ex'], cool); size = 8 - 2 * cool; a = .75 - .35 * cool; }
+        else col = RGB['gas-in'];
+      } else { if (q.f < (th - 540) / 180 * .93) continue; col = RGB['gas-ex']; a = .4; }
+      push(w, size, col, a);
+    }
+    // intake stream: filter -> runner -> bend -> port -> valve
+    const ivl = liftAt(th, IVO, IVC), evl = liftAt(th, EVO, EVC);
+    const ip = pathOf([[-80, ZP + 178 + hs], [-80, ZP + 10 + hs], [-73, ZP + 3 + hs], [-62, ZP + hs], ...portLine(-1).reverse().map(p => [p[0], p[1] + deck]), [-14, deck - 6]]);
+    const sp = dt * (0.08 + ivl / LIFT * (0.25 + S.rpm / 9000)) * (0.4 + S.throttle);
+    inS.forEach((q, i) => { if (ivl > .2) q.s = (q.s + sp * (0.8 + q.j * .4)) % 1; const g = along(ip, q.s); if (i / inS.length > .35 + .65 * S.throttle) return; push([g[0] - g[3] * q.z * 8, q.y * 6, g[1] + g[2] * q.z * 8], 5.5, RGB['gas-in'], ivl > .2 ? .55 : .22); });
+    const ep = pathOf([[20, deck - 4], ...portLine(1).map(p => [p[0], p[1] + deck]), [140, ZP + hs], [151, ZP - 5 + hs], [156, ZP - 16 + hs], [156, 0]]);
+    const se = dt * (0.08 + evl / LIFT * (0.35 + S.rpm / 7000));
+    exS.forEach(q => { if (evl > .2) q.s = (q.s + se * (0.8 + q.j * .4)) % 1; const g = along(ep, q.s); const hot = mix(RGB['gas-hot'], RGB['gas-ex'], smooth(q.s * 1.6)); push([g[0] - g[3] * q.z * 8, q.y * 6, g[1] + g[2] * q.z * 8], 6, hot, evl > .2 ? .55 : .18); });
+    // the spark
+    if (th >= SPARK && th < SPARK + 7) for (let k = 0; k < 14; k++) push([tip[0] + (rnd() - .5) * 6, tip[1] + (rnd() - .5) * 6, tip[2] - rnd() * 4], 4 + rnd() * 8, RGB.spark, .9);
+  }
+  if (FX.gl) {
+    const gl = FX.gl; gl.viewport(0, 0, fx.width, fx.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    if (dark) gl.blendFunc(gl.ONE, gl.ONE); else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform2f(FX.ur, fx.width, fx.height); gl.bufferData(gl.ARRAY_BUFFER, out.subarray(0, n * 7), gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, n);
+  } else if (FX.c2) {
+    const g = FX.c2; g.clearRect(0, 0, fx.width, fx.height);
+    for (let i = 0; i < n; i++) { const o = i * 7; g.globalAlpha = out[o + 6]; g.fillStyle = `rgb(${out[o + 3] * 255 | 0},${out[o + 4] * 255 | 0},${out[o + 5] * 255 | 0})`; g.beginPath(); g.arc(out[o], out[o + 1], out[o + 2] * .35, 0, 7); g.fill(); }
+  }
+}
+
+/* =====================================================================
+   7. CHARTS  — p–V loop (log p) and valve timing strip
+   ===================================================================== */
+const pv = $('#pv'), vt = $('#vt'), pg = pv.getContext('2d'), vg = vt.getContext('2d');
+function sizeCharts() { for (const c of [pv, vt]) { const r = c.getBoundingClientRect(); c.width = Math.max(10, Math.round(r.width * dpr)); c.height = Math.max(10, Math.round(r.height * dpr)); } }
+const strokeOf = th => th < 180 ? 0 : th < 360 ? 1 : th < 540 ? 2 : 3;
+const STROKES = ['Intake', 'Compression', 'Power', 'Exhaust'];
+function drawCharts() {
+  const c = cycle(S.throttle, S.rpm, S.cr), W = pv.width, H = pv.height, m = 8 * dpr, b = 14 * dpr, top = 14 * dpr;
+  const Vmax = VD + c.Vc, lp0 = Math.log(0.2), lp1 = Math.log(100);
+  const X = v => m + (W - 2 * m) * v / Vmax, Y = p => H - b - (H - b - top) * (Math.log(Math.max(.2, p)) - lp0) / (lp1 - lp0);
+  pg.clearRect(0, 0, W, H); pg.lineWidth = dpr * .8; pg.strokeStyle = C.rule; pg.fillStyle = C.ink3; pg.font = `${9 * dpr}px ${'Inter, sans-serif'}`;
+  for (const p of [1, 10, 100]) { pg.beginPath(); pg.moveTo(m, Y(p)); pg.lineTo(W - m, Y(p)); pg.stroke(); pg.fillText(p + '', m + 2, Y(p) - 3 * dpr); }
+  for (const [v, t] of [[c.Vc, 'TDC'], [Vmax, 'BDC']]) { pg.beginPath(); pg.moveTo(X(v), m); pg.lineTo(X(v), H - b); pg.stroke(); pg.fillText(t, Math.min(X(v) + 3, W - 26 * dpr), H - 3 * dpr); }
+  const cols = [C['gas-in'], C.ink, C.accent, C['gas-ex']];
+  for (let s = 0; s < 4; s++) { pg.beginPath(); pg.strokeStyle = cols[s]; pg.lineWidth = 1.5 * dpr; for (let i = s * 180; i <= s * 180 + 180; i++) { const k = i % 720; const x = X(c.V[k]), y = Y(c.P[k]); i === s * 180 ? pg.moveTo(x, y) : pg.lineTo(x, y); } pg.stroke(); }
+  const k = Math.round(S.th) % 720; pg.fillStyle = C.accent; pg.beginPath(); pg.arc(X(c.V[k]), Y(c.P[k]), 3.5 * dpr, 0, 7); pg.fill();
+  $('#pv-cap').textContent = `${fmt(c.P[k], 1)} bar · ${fmt(c.V[k], 0)} cc`;
+  // valve timing
+  const w = vt.width, h = vt.height, xx = th => w * th / 720;
+  vg.clearRect(0, 0, w, h); vg.font = `${9 * dpr}px Inter, sans-serif`; vg.textBaseline = 'top';
+  for (let s = 0; s < 4; s++) { vg.fillStyle = s % 2 ? C.chip || C.rule : C.card; vg.fillStyle = s % 2 ? C.rule : C.bg; vg.fillRect(xx(s * 180), 0, xx(180), h); vg.fillStyle = s === strokeOf(S.th) ? C.ink : C.ink3; vg.fillText(STROKES[s].toUpperCase(), xx(s * 180) + 4 * dpr, 4 * dpr); }
+  for (const [o, cl, col] of [[IVO, IVC, C['gas-in']], [EVO, EVC, C['gas-ex']]]) { vg.beginPath(); vg.moveTo(0, h); for (let t = 0; t <= 720; t += 2) vg.lineTo(xx(t), h - (h - 22 * dpr) * liftAt(t, o, cl) / LIFT); vg.lineTo(w, h); vg.closePath(); vg.globalAlpha = .35; vg.fillStyle = col; vg.fill(); vg.globalAlpha = 1; vg.strokeStyle = col; vg.lineWidth = 1.2 * dpr; vg.stroke(); }
+  vg.fillStyle = C.accent; vg.fillRect(xx(SPARK) - dpr, 18 * dpr, 2 * dpr, h); vg.fillStyle = C.ink; vg.fillRect(xx(S.th) - .75 * dpr, 0, 1.5 * dpr, h);
+}
+
+/* =====================================================================
+   8. LESSONS — action-mapped: each one has a thing to do, not just read.
+   ===================================================================== */
+const LESSONS = [
+  { t: 'Meet the machine.', a: 'Hover three parts, then pull it apart.', cam: { az: 34, el: 26 }, cr: false,
+    b: 'A single-cylinder 500 cc four-stroke: 86 mm bore × 86 mm stroke. Sixty-odd parts, but only four jobs — <b>seal</b> a volume (liner, head, rings), <b>change</b> it (piston, rod, crank), <b>time</b> it (cam, valves, belt) and <b>light</b> it (spark plug). The front half is sawn away along the cylinder centre-line: hatched faces are where the saw went.',
+    tasks: [['Hover 3 different parts', () => S.seen.size >= 3], ['Explode past 60 %', () => S.ex >= .6]] },
+  { t: 'The slider-crank.', a: 'Pause, then scrub the crank to 90°.', cam: { az: 20, el: 18 }, focus: ['crank', 'rod', 'piston'],
+    b: 'The crank turns steadily; the piston does not. Its distance below the top is <code>s = r + l − (r cos θ + √(l² − r² sin² θ))</code> with r = 43 mm and l = 143 mm. At 90° the crank pin is halfway round — yet the piston is already <b>49.6 mm</b> down, 6.6 mm past mid-stroke, because the rod leans. So the piston lingers near the bottom and rushes over the top.',
+    tasks: [['Pause the engine', () => S.hadPause], ['Scrub to 88–92°', () => { const c = S.th % 360; return !S.playing && c >= 88 && c <= 92; }]] },
+  { t: 'Four strokes, two turns.', a: 'Watch a whole cycle, then find the overlap.', cam: { az: 28, el: 22 }, focus: ['ivalve', 'evalve', 'cam', 'campulley', 'cpulley', 'belt'],
+    b: 'One cycle is <b>720°</b> — two crank turns — so the cam is belted at half speed (48-tooth sprocket on a 24-tooth). Intake opens 15° before TDC and closes 45° after BDC, so moving air keeps ramming in after the piston turns. Exhaust opens 45° before BDC to blow the pressure down. Near TDC both valves are briefly open together: <b>valve overlap</b>.',
+    tasks: [['Let it run a full 720° cycle', () => S.watched >= 720], ['Scrub to a moment both valves are open', () => liftAt(S.th, IVO, IVC) > .01 && liftAt(S.th, EVO, EVC) > .01 && !S.playing]] },
+  { t: 'The Otto cycle.', a: 'Move the compression ratio and watch efficiency.', cam: { az: 30, el: 20 }, cr: true, focus: ['head', 'piston', 'gasket'],
+    b: 'Plot pressure against volume and the strokes trace a loop; its <b>area is the work</b> per cycle. Squeeze harder and the loop grows for the same fuel: air-standard efficiency is <code>η = 1 − 1/CR^(γ−1)</code>, 60.2 % at 10 : 1. Watch the head move — CR = (V<sub>d</sub> + V<sub>c</sub>)/V<sub>c</sub>, so a higher ratio means a smaller clearance volume. Petrol engines stop near 10–13 : 1 because <b>knock</b> arrives first.',
+    tasks: [['Raise CR to 12 or more', () => S.cr >= 12], ['Drop CR to 7 or less', () => S.cr <= 7]] },
+  { t: 'Torque and power.', a: 'Open the throttle and find peak power.', cam: { az: 36, el: 24 }, cr: true, focus: ['flywheel', 'butterfly'],
+    b: 'Work per cycle <code>W = ∮ p dV</code>; one power stroke every two turns, so brake torque <code>T = (W − friction)/4π</code> and power <code>P = T·ω</code>. Torque follows how well the cylinder breathes, peaking mid-range; friction keeps climbing with speed. Power is their product, so it peaks higher up — then falls off.',
+    tasks: [['Throttle above 95 %', () => S.throttle >= .95], ['Hold the speed within 3 % of peak power', () => { if (S.throttle < .95) return false; const pk = peakCache(); return cycle(S.throttle, S.rpm, S.cr).kW >= pk * .97; }]] }
+];
+let pkKey = '', pkVal = 0;
+const peakCache = () => { const k = S.throttle.toFixed(2) + S.cr.toFixed(1); if (k !== pkKey) { pkKey = k; pkVal = peakPowerRpm(S.throttle, S.cr).best; } return pkVal; };
+function setLesson(i) {
+  S.lesson = clamp(i, 0, LESSONS.length - 1); const L = LESSONS[S.lesson];
+  $('#l-num').textContent = String(S.lesson + 1).padStart(2, '0');
+  $('#l-title').innerHTML = `${L.t} <span>${L.a}</span>`; $('#l-body').innerHTML = L.b;
+  S.focus = new Set(L.focus || []); S.watched = 0;
+  if (L.cam) { tweenCam(L.cam); }
+  $('#cr-wrap').classList.toggle('hide', !L.cr && S.lesson < 3);
+  $('#l-prev').disabled = S.lesson === 0; $('#l-next').textContent = S.lesson === LESSONS.length - 1 ? 'Start over' : 'Next →';
+  $('#l-dots').innerHTML = LESSONS.map((_, k) => `<button type="button" aria-label="Lesson ${k + 1}" class="${k === S.lesson ? 'on' : S.done[k] ? 'done' : ''}"></button>`).join('');
+  $('#l-dots').querySelectorAll('button').forEach((b, k) => b.onclick = () => setLesson(k));
+  renderTasks();
+}
+function renderTasks() {
+  const L = LESSONS[S.lesson]; let all = true;
+  const got = S.got[S.lesson] = S.got[S.lesson] || [];
+  const html = L.tasks.map(([txt, ok], i) => { const v = got[i] = got[i] || !!ok(); all = all && v; return `<li class="${v ? 'ok' : ''}">${txt}</li>`; }).join('');
+  if ($('#l-tasks').innerHTML !== html) $('#l-tasks').innerHTML = html;
+  if (all && !S.done[S.lesson]) { S.done[S.lesson] = true; setLesson(S.lesson); }
+}
+let camTween = null;
+function tweenCam(to) { camTween = { from: { az: S.az, el: S.el, zoom: S.zoom }, to: { az: to.az, el: to.el, zoom: to.zoom ?? 1 }, t: 0 }; }
+
+/* =====================================================================
+   9. READOUTS
+   ===================================================================== */
+const meter = $('#meter');
+function buildMeter() {
+  const groups = ORDER.map(g => parts.filter(p => p.group === g).length).filter(Boolean);
+  meter.innerHTML = groups.map(n => `<i style="flex:${n}"><b></b></i>`).join('');
+}
+function setMeter(frac) { const segs = meter.children; if (segs.length !== 1) { meter.innerHTML = '<i><b></b></i>'; } meter.firstChild.firstChild.style.transform = `scaleX(${clamp(frac, 0, 1)})`; }
+function readouts(K) {
+  if (!S.built) {
+    const rev = parts.filter(p => p.reveal > 0), lines = rev.reduce((s, p) => s + p.edges, 0);
+    $('#k1').textContent = 'Drawing'; $('#k2').textContent = rev.length === parts.length ? 'Complete' : 'in progress';
+    $('#big').textContent = rev.length; $('#unit').textContent = `of ${parts.length} parts`;
+    $('#sub').textContent = `${fmt(lines)} of ${fmt(TOTAL_EDGES)} lines`;
+    let acc = 0; [...meter.children].forEach((seg, gi) => { const g = ORDER.filter(o => parts.some(p => p.group === o))[gi]; const ps = parts.filter(p => p.group === g); const f = ps.filter(p => p.reveal >= 1).length / ps.length; seg.firstChild.style.transform = `scaleX(${f})`; acc++; });
+    return;
+  }
+  const c = cycle(S.throttle, S.rpm, S.cr), th = S.th, k = Math.round(th) % 720, ω = S.rpm * 2 * Math.PI / 60;
+  const slow = Math.max(1, Math.round((S.rpm / 60) / visRev())), ivl = liftAt(th, IVO, IVC), evl = liftAt(th, EVO, EVC);
+  let k1, k2, big, unit, sub, frac;
+  switch (S.lesson) {
+    case 0: k1 = 'Speed'; k2 = S.rpm < 1100 ? 'idle' : S.rpm > 5200 ? 'near redline' : 'running'; big = fmt(S.rpm); unit = 'rpm'; frac = S.rpm / 6500;
+      sub = `${STROKES[strokeOf(th)].toLowerCase()} stroke · slow motion ×1/${slow}`; break;
+    case 1: k1 = 'Piston travel'; k2 = 'from top dead centre'; big = fmt(K.s, 1); unit = 'mm'; frac = K.s / STROKE;
+      sub = `crank ${fmt(th % 360, 0)}° · piston speed ${fmt(Math.abs(K.dsdth * ω / 1000), 1)} m/s`; break;
+    case 2: k1 = 'Cycle angle'; k2 = STROKES[strokeOf(th)].toLowerCase(); big = fmt(th, 0); unit = '°'; frac = th / 720;
+      sub = `intake valve ${fmt(ivl, 1)} mm · exhaust ${fmt(evl, 1)} mm${ivl > .01 && evl > .01 ? ' · OVERLAP' : ''}`; break;
+    case 3: k1 = 'Cylinder pressure'; k2 = STROKES[strokeOf(th)].toLowerCase(); big = fmt(c.P[k], 1); unit = 'bar'; frac = c.P[k] / 80;
+      sub = `CR ${fmt(S.cr, 1)} : 1 · Otto η ${fmt(c.eta * 100, 1)} % · peak ${fmt(c.peak, 0)} bar${S.cr > 12.5 ? ' · knock risk' : ''}`; break;
+    default: k1 = 'Brake torque'; k2 = S.throttle > .95 ? 'full load' : S.throttle < .1 ? 'closed throttle' : 'part load'; big = fmt(Math.max(c.T, 0), 1); unit = 'N·m'; frac = c.T / 50;
+      sub = `${fmt(S.rpm)} rpm · ${fmt(Math.max(c.kW, 0), 1)} kW · BMEP ${fmt(c.bmep, 1)} bar`;
+  }
+  $('#k1').textContent = k1; $('#k2').textContent = k2; $('#big').textContent = big; $('#unit').textContent = unit; $('#sub').textContent = sub; setMeter(frac);
+  $('#o-th').textContent = `${fmt(th, 0)}°`; if (S.playing) $('#r-th').value = Math.round(th) % 720;
+}
+const visRev = () => (0.3 + 1.2 * (S.rpm - 800) / 5700) * (S.lesson === 2 ? .45 : 1);   // displayed crank rev/s
+
+/* =====================================================================
+   10. FRAME LOOP
+   ===================================================================== */
+let tPrev = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - tPrev) / 1000); tPrev = now;
+  // build-up animation (the drawing assembles itself, part by part)
+  if (!S.built) {
+    S.buildT += dt;
+    for (const p of parts) { const r = clamp((S.buildT - p.order * .05) / .45, 0, 1); p.reveal = r; p.drop = (1 - easeOut(r)) * 80; }
+    if (parts.every(p => p.reveal >= 1)) { if (!S.liveAt) S.liveAt = S.buildT + 1.1; if (S.buildT > S.liveAt) { S.built = true; setMeter(0); setLesson(S.lesson); } }
+  }
+  if (camTween) { camTween.t = Math.min(1, camTween.t + dt / .9); const e = smooth(camTween.t); for (const k of ['az', 'el', 'zoom']) S[k] = lerp(camTween.from[k], camTween.to[k], e); if (camTween.t >= 1) camTween = null; }
+  if (S.playing && S.built) { const d = visRev() * 360 * dt; S.th = (S.th + d) % 720; if (S.lesson === 2) S.watched += d; }
+  S.crank = S.th % 360;
+  S.exS = lerp(S.exS, S.ex, 1 - Math.pow(.001, dt));
+  S.deck = deckFor(S.cr);
+  const K = kin(S.crank);
+  for (const p of parts) if (p.update) p.update(S, K);
+  render(); fxFrame(dt, K); drawCharts(); readouts(K);
+  if (S.built) renderTasks();
+  $('#ly-3d').classList.toggle('on', Math.abs(S.az - DEF_CAM.az) > 2 || Math.abs(S.el - DEF_CAM.el) > 2 || Math.abs(S.zoom - 1) > .05);
+  requestAnimationFrame(frame);
+}
+
+/* =====================================================================
+   11. INPUT
+   ===================================================================== */
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, az: S.az, el: S.el, moved: false }; cv.setPointerCapture(e.pointerId); cv.classList.add('drag'); camTween = null; });
+cv.addEventListener('pointermove', e => {
+  const r = cv.getBoundingClientRect(), mx = (e.clientX - r.left) * dpr, my = (e.clientY - r.top) * dpr;
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; S.az = clamp(drag.az - dx * .35, -80, 80); S.el = clamp(drag.el + dy * .3, 6, 80); }
+  const hit = drag && drag.moved ? null : hitTest(mx, my);
+  S.hover = hit; const tip = $('#tip');
+  if (hit) { S.seen.add(hit.name); tip.hidden = false; tip.querySelector('b').textContent = hit.name; tip.querySelector('span').textContent = hit.desc || ''; const tx = e.clientX - r.left, ty = e.clientY - r.top; tip.style.left = Math.min(tx, r.width - 270) + 'px'; tip.style.top = ty + 'px'; }
+  else tip.hidden = true;
+});
+const endDrag = () => { drag = null; cv.classList.remove('drag'); };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('pointerleave', () => { S.hover = null; $('#tip').hidden = true; });
+cv.addEventListener('wheel', e => { e.preventDefault(); S.zoom = clamp(S.zoom * Math.exp(-e.deltaY * .0012), .5, 3.5); }, { passive: false });
+cv.addEventListener('dblclick', () => tweenCam(DEF_CAM));
+$('#ly-3d').onclick = () => tweenCam(DEF_CAM);
+$('#ly-gl').onclick = () => { S.fx = !S.fx; $('#ly-gl').classList.toggle('on', S.fx && !!FX.gl); };
+$('#b-xray').onclick = e => { S.xray = !S.xray; e.currentTarget.setAttribute('aria-pressed', S.xray); };
+$('#b-labels').onclick = e => { S.labels = !S.labels; e.currentTarget.setAttribute('aria-pressed', S.labels); };
+$('#r-ex').oninput = e => { S.ex = e.target.value / 100; };
+$('#b-rebuild').onclick = () => { S.built = false; S.buildT = 0; S.liveAt = 0; buildMeter(); };
+const syncThr = () => { S.throttle = $('#r-thr').value / 100; $('#o-thr').textContent = `${$('#r-thr').value}%`; };
+const syncRpm = () => { S.rpm = +$('#r-rpm').value; $('#o-rpm').textContent = `${fmt(S.rpm)} rpm`; };
+const syncCr = () => { S.cr = +$('#r-cr').value; $('#o-cr').textContent = `${fmt(S.cr, 1)} : 1`; };
+$('#r-thr').oninput = syncThr; $('#r-rpm').oninput = syncRpm; $('#r-cr').oninput = syncCr;
+function setPlaying(v) { S.playing = v; if (!v) S.hadPause = true; $('#b-play').setAttribute('aria-label', v ? 'Pause' : 'Play'); $('#b-play').innerHTML = v ? '<svg viewBox="0 0 12 12"><rect x="2" y="1" width="3" height="10"/><rect x="7" y="1" width="3" height="10"/></svg>' : '<svg viewBox="0 0 12 12"><path d="M3 1l8 5-8 5z"/></svg>'; }
+$('#b-play').onclick = () => setPlaying(!S.playing);
+$('#r-th').oninput = e => { setPlaying(false); S.th = +e.target.value; };
+$('#l-prev').onclick = () => setLesson(S.lesson - 1);
+$('#l-next').onclick = () => setLesson(S.lesson === LESSONS.length - 1 ? 0 : S.lesson + 1);
+document.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === ' ') { e.preventDefault(); setPlaying(!S.playing); } if (e.key === 'ArrowRight') setLesson(S.lesson + 1); if (e.key === 'ArrowLeft') setLesson(S.lesson - 1); });
+// SVG export: the same draw list, serialised
+$('#b-svg').onclick = () => {
+  const W = cv.width / dpr, H = cv.height / dpr, f = v => (v / dpr).toFixed(1); const out = [];
+  out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W | 0} ${H | 0}" width="${W | 0}" height="${H | 0}"><defs><pattern id="h" width="6.5" height="6.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6.5" stroke="${C.hatch}" stroke-opacity=".5" stroke-width=".75"/></pattern></defs><rect width="100%" height="100%" fill="${C.card}"/><g stroke-linejoin="round" stroke-linecap="round">`);
+  for (const it of lastItems) {
+    if (it.line) { out.push(`<line x1="${f(it.line[0])}" y1="${f(it.line[1])}" x2="${f(it.line[2])}" y2="${f(it.line[3])}" stroke="${rgb(it.ec)}" stroke-opacity="${it.ea.toFixed(2)}" stroke-width="${it.w}"/>`); continue; }
+    const P2 = it.pts, L = P2.length / 2; let d = ''; for (let k = 0; k < L; k++) d += (k ? 'L' : 'M') + f(P2[k * 2]) + ' ' + f(P2[k * 2 + 1]); d += 'Z';
+    out.push(`<path d="${d}" fill="${rgb(it.col)}" fill-opacity="${it.fa.toFixed(2)}"/>`); if (it.sec && !it.ghost) out.push(`<path d="${d}" fill="url(#h)"/>`);
+    if (it.edges.length) { let e = ''; for (const k of it.edges) { const k2 = (k + 1) % L; e += `M${f(P2[k * 2])} ${f(P2[k * 2 + 1])}L${f(P2[k2 * 2])} ${f(P2[k2 * 2 + 1])}`; } out.push(`<path d="${e}" fill="none" stroke="${rgb(it.ec)}" stroke-opacity="${it.ea.toFixed(2)}" stroke-width=".8"/>`); }
+  }
+  out.push('</g></svg>');
+  const svg = out.join(''), btn = $('#b-svg'), flash = t => { btn.textContent = t; setTimeout(() => btn.textContent = 'SVG ↓', 1600); };
+  // clipboard first (works inside sandboxed viewers), then a download for local files
+  if (navigator.clipboard) navigator.clipboard.writeText(svg).then(() => flash('SVG copied'), () => {});
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); a.download = 'four-stroke-anatomy.svg'; document.body.appendChild(a); a.click(); a.remove(); } catch (err) { console.warn(err); }
+};
+
+/* =====================================================================
+   12. BOOT
+   ===================================================================== */
+new ResizeObserver(() => fit()).observe(stage);
+window.addEventListener('resize', sizeCharts);
+if (innerWidth < 600) { S.labels = false; $('#b-labels').setAttribute('aria-pressed', 'false'); }
+fit(); buildMeter(); syncThr(); syncRpm(); syncCr(); setPlaying(S.playing);
+$('#l-body').textContent = 'The drawing is assembling itself. Lessons start when the last part is in.';
+$('#l-tasks').innerHTML = '';
+requestAnimationFrame(frame);
+window.__anatomy = { S, parts, cycle, kin, peakPowerRpm };   // handle for automated QA
+})();
+</script>
+</body>
+</html>
