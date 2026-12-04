@@ -6,7 +6,7 @@ let scene = null;
 let host = null;
 
 function unmount() {
-  if (window.SolvixDual) window.SolvixDual.detach();
+  if (window.WingDual) window.WingDual.detach();
   if (scene) {
     try {
       scene.dispose();
@@ -70,6 +70,66 @@ function fitToFrame(scene) {
   }
 }
 
+/* v6.8 · a poster, not an apology.
+ * When WebGL is unavailable the stage used to say one sentence and go dark.
+ * <model-viewer> answers the same problem with a poster image: a still that
+ * stands in for the scene until — or instead of — the scene itself. This is
+ * that idea without an image: the machine keeps its name, its world and the
+ * reason the stage is empty, in the wing's own type. */
+function posterCard(model, world) {
+  const card = document.createElement('div');
+  card.className = 'machine-poster';
+  card.setAttribute('role', 'note');
+
+  const kicker = document.createElement('p');
+  kicker.className = 'machine-poster-k';
+  kicker.textContent = 'NO 3D · THIS BROWSER HAS NO WEBGL';
+
+  const name = document.createElement('p');
+  name.className = 'machine-poster-name';
+  const title = document.getElementById('mission-title');
+  name.textContent = (title && title.textContent.trim()) || world || 'This machine';
+
+  const note = document.createElement('p');
+  note.className = 'machine-poster-note';
+  note.textContent = 'The model needs WebGL, and this browser has turned it off or cannot provide it. ' +
+    'The writing below, the photographs and the specifications are unaffected — this stage is the only part that has to wait for a browser that can draw it.';
+
+  card.appendChild(kicker);
+  card.appendChild(name);
+  card.appendChild(note);
+  return card;
+}
+
+/* v6.10 · the machine can be turned from the keyboard.
+ * Dragging was the only way to orbit a model, which left the one interaction
+ * on the page that a keyboard could not reach. OrbitControls has no key
+ * handling, so this turns the camera around the same target by hand: the
+ * offset is converted to spherical coordinates, moved, and put back. */
+function orbitBy(scene, dYaw, dPitch) {
+  try {
+    const controls = scene && scene.controls;
+    const camera = scene && scene.camera;
+    if (!controls || !camera || !controls.target) return;
+    const target = controls.target;
+    const off = camera.position.clone().sub(target);
+    const radius = off.length();
+    if (!(radius > 0.001)) return;
+    const theta = Math.atan2(off.x, off.z) + dYaw;
+    const phi = Math.max(0.22, Math.min(Math.PI - 0.22, Math.acos(Math.max(-1, Math.min(1, off.y / radius))) + dPitch));
+    camera.position.set(
+      target.x + radius * Math.sin(phi) * Math.sin(theta),
+      target.y + radius * Math.cos(phi),
+      target.z + radius * Math.sin(phi) * Math.cos(theta)
+    );
+    camera.lookAt(target);
+    controls.update();
+    if (controls.saveState) controls.saveState();
+  } catch (error) {
+    /* a camera that will not move is not a broken page */
+  }
+}
+
 function mount(model, world, onReady) {
   host = document.getElementById('machine-host');
   if (!host) return;
@@ -78,7 +138,10 @@ function mount(model, world, onReady) {
   const canvas = document.createElement('canvas');
   canvas.className = 'machine-canvas';
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'Interactive 3D model of the machine');
+  canvas.setAttribute('tabindex', '0');
+  canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown');
+  canvas.setAttribute('aria-label',
+    'Interactive 3D model of the machine. Press the arrow keys to turn it, or drag it with the pointer.');
   host.appendChild(canvas);
 
   const zone = document.getElementById('machine-zone');
@@ -91,8 +154,18 @@ function mount(model, world, onReady) {
         if (onReady) onReady();
       },
     });
-    window.SolvixViewer.instance = scene;
-    if (window.SolvixDual) window.SolvixDual.attach(scene, model);
+    window.WingViewer.instance = scene;
+    canvas.addEventListener('keydown', (ev) => {
+      const step = 0.12;
+      let used = true;
+      if (ev.key === 'ArrowLeft') orbitBy(scene, -step, 0);
+      else if (ev.key === 'ArrowRight') orbitBy(scene, step, 0);
+      else if (ev.key === 'ArrowUp') orbitBy(scene, 0, -step * 0.7);
+      else if (ev.key === 'ArrowDown') orbitBy(scene, 0, step * 0.7);
+      else used = false;
+      if (used) ev.preventDefault();
+    });
+    if (window.WingDual) window.WingDual.attach(scene, model);
     // The first frame is drawn inside the constructor, before this function
     // has the instance back, so the framing is applied on the next frame — and
     // again once the streamed model has replaced itself.
@@ -100,10 +173,9 @@ function mount(model, world, onReady) {
     setTimeout(() => fitToFrame(scene), 1400);
   } catch (error) {
     console.error('The 3D view failed to start', error);
-    const note = document.createElement('p');
-    note.className = 'machine-fallback';
-    note.textContent = 'This browser could not open the 3D view. The pages below still work.';
-    host.appendChild(note);
+    canvas.remove();
+    host.appendChild(posterCard(model, world));
+    window.WingViewer.poster = true;
     if (onReady) onReady();
   }
 }
@@ -137,5 +209,5 @@ if (typeof window !== 'undefined') {
   }
 }
 
-window.SolvixViewer = { mount, unmount, preloadModel, preloadMoonGround, preloadMarsGround };
-window.dispatchEvent(new Event('solvix:viewer-ready'));
+window.WingViewer = { mount, unmount, preloadModel, preloadMoonGround, preloadMarsGround };
+window.dispatchEvent(new Event('wing:viewer-ready'));

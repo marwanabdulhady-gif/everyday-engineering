@@ -356,7 +356,7 @@ GlobeView.prototype.setWorld = function (world) {
 /* What the rest of the page reads                                    */
 /* ------------------------------------------------------------------ */
 
-window.SolvixPlanets = {
+window.WingPlanets = {
   worlds: Object.keys(WORLDS),
   /* The file each world is wrapped in — the flat canvas in js/explore.js reads
      the same table, so there is only ever one place a map is named. */
@@ -366,8 +366,8 @@ window.SolvixPlanets = {
   }
 };
 
-window.SolvixGlobe = GlobeView;
+window.WingGlobe = GlobeView;
 /* The globe is already on the page. This tells js/explore.js that the class
    has learned three more worlds, so it can hand them to that globe — not ask
    for a new one. */
-window.dispatchEvent(new Event('solvix:planets-ready'));
+window.dispatchEvent(new Event('wing:planets-ready'));

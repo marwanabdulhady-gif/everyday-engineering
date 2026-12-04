@@ -124,7 +124,7 @@
   function cloneModel(scene) {
     var twin = scene.model.clone(true);
     twin.matrixAutoUpdate = false;
-    twin.userData.solvixTwin = true;
+    twin.userData.wingTwin = true;
     scene.scene.add(twin);
     return twin;
   }
@@ -305,7 +305,7 @@
     start();
   }
 
-  window.SolvixDual = {
+  window.WingDual = {
     attach: attach,
     detach: detach,
     pairs: PAIRS,

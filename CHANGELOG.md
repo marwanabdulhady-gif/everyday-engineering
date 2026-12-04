@@ -6,6 +6,604 @@ This file is the single source of truth for what changed and when. Every update 
 
 ---
 
+## v6.10 — 2026-11-17 — "the web, simulated"
+
+> **"Dig deeper and improve the 3d models and simulation more, improve the whole ui ux experience."**
+
+The page had diagrams of the cosmic web. It now runs one.
+
+### 1 · Plate 07 — a real simulation, not a picture of one
+
+- **The physics.** A two-dimensional **Zel'dovich approximation**: 55,480 particles laid on a
+  380 × 146 grid in a 240 Mpc box, each given a displacement from the gradient of a seeded sum of
+  32 plane waves, moved in a straight line by a single growth factor. No gravity, no forces, no
+  relaxation — one displacement field, one scale, and the web falls out of it because that is what
+  the approximation does.
+- **It is computed, not drawn.** `buildWeb()` runs the draw at mount: 32 modes with
+  `k = 2π / (12 + pow(rnd(), 1.15) · 90)` rad per cell (wavelengths 12–102 cells, so the field is
+  smooth on the grid rather than noise), amplitude `k^-0.8`, then one global scale set so the rms
+  displacement is **3.4 cells** at growth 1. The particle positions are the physics; the plate is a
+  scatter of *those*, additively blended, so brightness is where particles actually pile up.
+- **The numbers it reports are the numbers it computed.** Growth factor, redshift `1/g − 1`,
+  δ rms, peak overdensity, void fraction — all read off a 95 × 60 bilinear-splat density grid in the
+  same pass. Measured: **g 0.35 → σ 0.24, peak 2.2×, 1 % void; g 1.0 → σ 0.75, peak 11.9×, 21 %
+  void; g 1.4 → σ 1.02, peak 12.0×, 36 % void.**
+- **It admits where it stops.** Zel'dovich is exact only until the first caustic — the first place two
+  streams cross. Past growth 1 the plate says so in orange: *"past the first fold: the model has
+  nothing more to say here."* That is the honest edge of the approximation, labelled rather than
+  hidden.
+- **The run is the same run every visit:** seed `rand(424242)`, one draw, no time dependence.
+- **It is yours to run.** A growth slider (0.02–1.6) and two buttons: *Run it* sweeps the growth over
+  eleven seconds, *Start of the run* returns to a nearly uniform field. Reduced motion disables the
+  sweep. The plate defaults to **today** — a reader should meet the web, then discover that it was
+  never drawn.
+
+### 2 · Everything that made the first attempt wrong
+
+- **Modes in the wrong units.** `k` started as cycles-across-the-box, up to ~14 rad per cell: per-pixel
+  noise, and positions wrapped many times per box. Radians-per-cell with a floor of twelve cells is the
+  difference between a web and static.
+- **Averaging instead of summing.** The density downsample averaged its four children, quietly
+  quartering the mass — which produced a beautiful 98 % void fraction out of nothing. Statistics that
+  ignore mass conservation lie.
+- **A regular lattice shows its own grid.** Sampling at perfect integer positions made a moiré weave
+  that read as fabric. The seed positions are now jittered by up to ±0.46 of a cell.
+- **Two sweeps that proved nothing.** `simtune.mjs`, a standalone sweep of five parameter sets, printed
+  identical statistics for all five because it did not exercise the real code path. Deleted from the
+  reasoning, kept in the harness as a caution. `gradcheck.mjs` (units) was what actually settled the
+  scale.
+
+### 3 · UI, whole page
+
+- **The corridor highlights what is under the pointer** — hovered rings brighten and go cream, the
+  cursor becomes a pointer, so "click a ring" is discoverable before it is clicked.
+- **The tour names what it is passing.** While the shot runs, the plate prints *PASSING ·
+  RECOMBINATION* in the top left; the panel is a scroll away in cinema mode.
+- **The machine can be turned from the keyboard.** The model canvas takes focus, declares
+  `aria-keyshortcuts`, and arrow keys orbit the camera around the same target OrbitControls uses
+  (spherical offset, clamped at the poles). The one interaction on the page that a keyboard could not
+  reach now has a key for it, and a focus ring that says so.
+- **Plate order.** The accessible table sat between plates 06 and 07; the plates are now contiguous and
+  the table follows them.
+
+### 4 · Fixed: two pages of the wing could not be reached
+
+**Falak and Deep Time did nothing when clicked.** The wing has two routers: its own, and the Space
+Memory one, which owns eight fragments (`SM_OWNED`). The wing's router defers on those eight — but the
+memory router's `SM_ROUTES` table was **written by hand** and stopped being updated: `atlas` was added
+in v6.3, `falak` and `timeline` never were. So clicking *Falak* or *Deep Time* hit the deferral branch,
+was handed to a table that had never heard of them, and painted nothing: the reader stayed on Home, and
+nothing threw, so the fault banner stayed quiet. Opening `#timeline` directly was equally dead.
+
+The table is now **read off the document** — every `.page.sm-page` is a route by construction, which is
+what the word "page" already meant — so a page added in future cannot be half-added.
+
+It was found by loading the real page and clicking, which `page.test.cjs` had never done; it only read
+the markup. There is now a harness that does click: `.tmp/shot/routecheck.mjs` runs every script from
+the preview server, clicks all eight menu entries, opens `#falak` and `#timeline` cold, and reads the
+pixels of the canvases each page draws. It reports **30/30**, and reverting only the route table puts it
+back to **25/30** with exactly the four routing failures — so the check is known to catch the bug.
+
+### 5 · Still not shipped
+
+The models themselves. `detail-viewer.js` is a minified three.js bundle and this harness has no WebGL,
+so improving their materials or lighting would be unverifiable by the only method this repository
+trusts. The .glb bounding-box reader stays deleted. What changed for the models this pass is the
+control layer above the canvas, where the change can be tested.
+
+### Verification
+
+**392 assertions** (up from 335), `timelinecheck` 30/30, `routecheck` 30/30. New plate-07 assertions cover the seeded
+determinism (the same field twice), the particle count, mass conservation (every one of the 55,480
+particles lands in a cell), that all particles stay inside the box, that contrast, peak and void
+fraction all rise with growth, and the clamps on the slider. Renders in `docs/screenshots/v6.10/`:
+`web.png` at today, `web-g055.png`, `web-g1.png`, `web-g145.png` past the fold, `narrow-web.png` at
+380 px, and `cine-pass.png` with the passing caption.
+
+---
+
+## v6.9 — 2026-11-19 — "the cinema"
+
+> **"Use the repos to push all of our 3d models and our ux experience to a whole unique super
+> mind blowing level."**
+
+The corridor stopped being a diagram you look at and became a shot you are inside.
+
+### 1 · The tour is a camera move
+
+- **Bank.** The camera's screen axes now rotate about the view direction by up to 7.5°, driven by how
+  fast the tour is turning. It is the one cue that separates *a camera flying down a corridor* from *a
+  corridor rotating in front of a camera*, and every 3D engine in the list (three.js OrbitControls,
+  deck.gl's controllers) gets it from the same place: a roll term in the view basis.
+- **The lens opens with speed.** Focal length is scaled by `1 − 0.13·speed`, so at speed the tunnel
+  widens and the rings sweep past the edge instead of sliding politely by.
+- **The dust becomes streaks.** Every moving particle moves away from one point — the focus of
+  expansion — so a single projection of that point turns 430 dots into motion lines for the cost of one
+  division each. The head of each streak stays a dot, so the field still reads as dust.
+- **Rings flash as you fly through them.** Crossing a station sets a 760 ms pulse: the ring redraws
+  white with a bloom. The tour marks its own arrivals instead of printing them.
+- **A vignette.** Corners fall off before the middle, which is what makes a flat canvas read as a lens
+  rather than a poster. Kept shallow (46 % at the extreme corner) so the manifest stays legible.
+- **The tour swings.** While playing, yaw and pitch wander on slow sines and the roll banks into the
+  turn; stopping hands the reader their own angles back exactly as they left them.
+
+### 2 · Cinema, and the keyboard
+
+A **Cinema** button (and `F`) takes the plate full screen: the canvas becomes 100 vh, the cursor is
+hidden, and a single line at the foot says *space pause · ← → stations · f leave*. Entering starts the
+tour; leaving restores the page. `Space` plays and pauses, `←`/`→` step station by station, `Home`/`End`
+jump to the Planck epoch or to now.
+
+### 3 · Two things tried and dropped
+
+- **A plan drawn from each model's own .glb.** I wrote a glTF reader with no decoder and no WebGL —
+  every primitive carries the min/max of its vertices, so walking the node tree and transforming eight
+  corners per mesh gives the machine's real bounding boxes. It worked (157 boxes for the Lunar Module,
+  119 for Perseverance) and it looked like a birdcage: these assets carry large shell primitives, so the
+  drawing was dominated by five boxes that are not the machine. **Deleted rather than shipped.**
+- **Editing the three.js bundle blind.** The machine viewer is a minified three.js build; this harness
+  has no WebGL, so any change to its lighting or materials would be unverifiable by the only method this
+  repository trusts. The models' one improvement this pass stays at the app layer: the v6.8 poster card.
+
+### 4 · Fixed on the way
+
+`ageText` printed **"0.0 kyr"** for anything between one year and a century. It now prints years up to
+ten, then kyr.
+
+### Verification
+
+**335 assertions** (up from 319), `timelinecheck` 30/30. Renders in `docs/screenshots/v6.9/`:
+`corridor.png` at rest, `cine-slow.png` (speed 0.25), `cine-fast.png` (0.92, with streaks and bank),
+`cine-pass.png` (a ring pulsing as the camera crosses it), `narrow-corridor.png` at 380 px. The
+cinematic fields are pinnable through `__TIMELINE_STATE__` (`speed`, `roll`, `pulses`), so every one of
+those frames is reproducible.
+
+---
+
+## v6.8 — 2026-11-19 — "the axis is an instrument, the camera flies"
+
+> **"Use the needed from here to improve our 3d models and our 3d journeys and universe timeline."**
+
+A list of thirty-two repositories arrived: three.js, React Three Fiber, Drei, three-mesh-bvh,
+OpenJSCAD, model-viewer, three-globe, CesiumJS, Rapier, Godot, Bevy, d3, Observable Plot, deck.gl,
+ECharts, vis-timeline, timelines-chart… Most of them need WebGL, a bundler or a game loop running at
+60 Hz, and this wing has none of those on purpose: every plate is a 2D canvas that can be rendered to
+a PNG and looked at without a browser. So this pass took the *ideas* from the four that fit, and
+said plainly which ones it could not use.
+
+| Repo | Idea taken |
+|---|---|
+| **vis-timeline** | parallel lanes, and a time axis whose tick granularity follows the zoom |
+| **timelines-chart** (vasturiano) | the whole extent drawn behind the window you are in |
+| **d3** (via its `tickIncrement`) | the tick step that is chosen, not counted: 1, 2, 5 × 10ⁿ decades |
+| **deck.gl** | the camera *transitions* between views instead of snapping |
+| **model-viewer** (Google) | a poster stands in for a scene that cannot be drawn |
+| **three.js / three-mesh-bvh / three-atmosphere / CesiumJS / Rapier / Godot / Bevy / R3F / Drei / deck.gl-GPU / WebGPU** | not used — they need WebGL, which is exactly what the plates avoid |
+
+### 1 · Plate 06 · the axis itself
+
+Every station on the one honest log axis, in **four lanes according to how its date is known** —
+nine measured, four calculated, two simulated, and a lane left deliberately empty for *illustrative*,
+because nothing here is invented. Then the part the page has only ever asserted in prose: it is
+**zoomable**. Wheel or `+`/`−` changes the window, drag pans, dragging the orange band travels, a click
+takes the corridor to that station, double-click restores the whole 60.6 decades, `[←][→][+][−][0]`
+work from the keyboard.
+
+The tick step is chosen the way d3 chooses one — the smallest step from `1, 2, 3, 5, 8, 12, 20, 30,
+45, 62` decades whose labels fit the width — so the axis re-graduates from every decade to every sixty
+as the window opens, and never prints two labels on top of each other. Names that will not fit are
+dropped and *counted*: "3 names hidden at this zoom — zoom to spread them out". Stations outside the
+window are counted at the edges: "‹ 2 earlier · 11 later ›".
+
+Why it matters: on the full axis, the Planck epoch, inflation, the particle soup and the first nuclei
+are four marks inside the width of a letter. That is the claim plates 02 and 03 make in prose. Here
+you can watch them separate.
+
+### 2 · The camera flies
+
+`select()` used to teleport the camera down the corridor. It now **eases**: cubic in-out over 260 ms
+plus 2.2 s per corridor length, with the duration scaled by distance, cancelled by a drag, a wheel or
+Play. `state.u` — the number the panel and every plate read — still changes at once, so the page never
+shows a transitional lie; only the camera lags, which is what a camera does. `WingTimeline.fly()`
+reports the flight and `WingTimeline.ease()` is the curve, both asserted for monotonicity, symmetry and
+endpoints.
+
+### 3 · The models get a poster
+
+The machine viewer is a minified three.js bundle; this pass did not touch it blind. What it did do is
+the `model-viewer` idea at the app layer: when WebGL is missing, the stage used to print one sentence
+and go dark. It now draws a **poster card** — the machine's own name (from `#mission-title`), the
+reason, and what still works — in the wing's type, instead of an apology.
+
+### Verification
+
+- **319 assertions** (up from 269): the window never leaves the data, never closes below 1.2 decades,
+  clamps instead of escaping when panned, ticks are evenly spaced and always inside the window, the
+  lanes count 9 / 4 / 2 / 0 and add to 15, the easing is monotone, symmetric and lands on both
+  endpoints, a jump moves the reader instantly *and* launches the camera.
+- Rendered and looked at: `axis.png` (whole axis), `axis-first.png` (13 decades round the first three
+  minutes), `axis-late.png` (the last 6 decades), `narrow-axis.png` (380 px, where the lanes keep their
+  names in the margin and give up their counts).
+- No change to `corridor.png`: the fly is a camera, not a rewrite.
+
+---
+
+## v6.7 — 2026-11-19 — "Deep Time, third pass: the light cone"
+
+> **"Dig deeper and continue on searching, making and improving a 3d timeline of the universe."**
+
+Search again, then build. This pass adds the figure cosmologists actually use — the **spacetime
+diagram in three coordinate systems** — plus a text version of the whole page for screens that
+cannot draw it, plus real mobile layouts for all five plates.
+
+### The search
+
+| Found | Taken |
+|---|---|
+| **Cosmic Light Cone** (emergentmind, plain-canvas demo) | the three panels — proper / comoving / conformal — and the observation that switching coordinates slides the same curves between pictures. Taken as a **mode switch on one plate**: three buttons, one diagram |
+| **Davis & Lineweaver 2004**, *Expanding Confusion* (CSIRO/ANU) | the canonical figure and its numbers: our past light cone is a teardrop in proper distance; 46 Glyr to the particle horizon; an event horizon that cuts light off for ever. Taken as the geometry, and the teardrop annotated at its widest point (5.85 Gly, at z = 1.59) |
+| `maveric-007/cosmos-explorer` | "the shell radius is **comoving distance, not a linear time fraction**". Taken as a test: the horizon must come out at 46.13 Gly, not at 13.79/13.79 |
+| `dforero0896/cosmic_web_explorer` | WebGPU 2LPT cosmic web with a T-web knot/filament/void classifier and CSV export — an honest simulated layer. Not taken (no WebGL here), but it is the reason the *simulated* word exists in the legend |
+| `lucascranach/cranach-timeline` | a 3D timeline in WebGPU with a focused-year beam. Taken: nothing yet; noted as the closest *timeline grammar* to this corridor built on a modern stack |
+
+### 1 · Plate 05 · spacetime, three ways
+
+One plate, three coordinate systems, one switch. Everything on it comes from two integrals over the
+scale factor, computed at load:
+
+```
+t(a) = (1/H₀) ∫ dln a / E(a)        → 13.7909 Gyr at a = 1
+η(a) = (c/H₀) ∫ dln a / (a E(a))    → 46.135 Gly at a = 1
+```
+
+and the rest is rearrangement: comoving distance to an object = η_now − η(a); particle horizon = η(a);
+event horizon = η(∞) − η(a) with η(∞) = 62.8 Gly; Hubble sphere = c/H(a).
+
+| |  |  |
+|---|---|---|
+| **proper distance** | light cone is a **teardrop**, widest 5.85 Gly at z = 1.59 | galaxies move outward as a·χ |
+| **comoving** | cone starts 46 Gly away and ends on us | galaxies are four vertical lines |
+| **conformal** | **45°, exactly** — the panel is square so one Gly across is one Gly up | every horizon straightens into a line |
+
+The conformal panel is square *on purpose*: with a different pixel scale on the two axes, "light travels
+at 45°" would be a claim the aspect ratio had already broken.
+
+### 2 · The same fifteen stations as a table
+
+A `<details>` under plate 05 holds a six-column table — number, station (with its Arabic name in HTML,
+`dir="rtl"`), date, temperature then, how the date is known, share of cosmic time — built from the same
+`STATIONS` array the corridor draws from. If the canvas cannot draw, the page still has the content.
+
+### 3 · Five plates that fit a phone
+
+The v6.6 plates assumed a 1100 px canvas and quietly spilled their right-hand columns on a phone. All
+five now have narrow layouts, checked by rendering at **380 px**: the corridor drops its fifteen-row
+manifest (the panel and the buttons carry the names), plate 04 stacks its bars under their labels,
+plate 05 drops the reading column and keeps the diagram. Screenshots: `docs/screenshots/v6.7/narrow-*.png`.
+
+### Verification
+
+- **269 assertions** (up from 247): the age, the 46.1 Gly horizon, the 16.7 Gly event horizon, the
+  14.5 Gly Hubble sphere, monotone η and falling χ across a 3,000-row table, the teardrop's 5.85 Gly
+  maximum, the table's fifteen rows × six columns × fifteen RTL Arabic cells, and the three buttons.
+- Re-rendered and looked at: `spacetime.png`, `spacetime-comoving.png`, `spacetime-conformal.png`, plus
+  three narrow plates.
+- `docs/audits/AUDIT-v6.7-timeline.md`; plan section 8.
+
+---
+
+## v6.6 — 2026-11-19 — "Deep Time, second pass: dig deeper"
+
+> **"Dig deeper and continue on searching, making and improving a 3d timeline of the universe."**
+
+The same page, made to carry more physics and fewer adjectives. Four things changed: the corridor's
+**colour became a measured quantity**, the panel's vocabulary of evidence became **four words with a
+legend**, a **fourth plate** arrived that computes where that light is *now*, and **every station
+became a URL**.
+
+### What the second search turned up
+
+| Found | Taken |
+|---|---|
+| `astrotomato/cosmic-truths` part 4 — a single-file three.js cosmic timeline | camera radius keyframed per epoch; **nothing is ever deleted** from the scene. Taken: a dolly keyframe per station. Not taken: WebGL |
+| `pandakingpunc/cosmic-web-atlas` — look back in time | draws the sphere the light set out from *and* the distance to it today; labels invented filler as estimated. Taken: plate 04 |
+| `yufengwolf/size-of-space` (79 objects, 24 decades) | shareable `#compare=a,b` links. Taken: `#timeline/stars` |
+| `Nayruuu/my-universe` v2 | measured / calculated / simulated / illustrative, as a legend rather than a badge |
+| `nasa/openmct`, `nasa/edsc-timeline`, `spacelibres/solarsystem` | time bars with play/pause and speed presets — already present in v6.5, re-checked |
+
+### 1 · Colour is temperature, not decoration
+
+Every station now carries a **number** (`tempK`), not a string: 10³² K at the Planck epoch, 10²⁸ K
+through inflation, 10¹⁵ K in the particle soup, 10⁹ K at nucleosynthesis, 3,000 K at recombination,
+60 → 40 K in the dark ages, 25 K at the first galaxies, and **2.7255 K** today. The rings are tinted
+from that number through a log ramp: white at the furnace, ember red at recombination, cold blue
+after the first stars. A straight log ramp was tried first and rejected — it put 10³² → 10⁹ K in 81 %
+of the colour track and made every ring read the same — so the ramp is warped (`f^0.55`) and the
+key in the lower-left corner prints both ends. The top-right corner now shows a **continuous** age
+readout (interpolated in log time between stations) instead of snapping at each station.
+
+### 2 · Four words for how a date is known
+
+`measured · calculated · simulated · illustrative` — with a legend under the panel that says what each
+one is allowed to mean. The dark ages and the first stars are **simulated**; the Planck epoch, inflation,
+the Sun's redshift and the Milky Way's assembly are **calculated**; nothing on the timeline is
+illustrative (the corridor itself is, and says so).
+
+### 3 · Plate 04 — how far away is that light *now*?
+
+The new plate integrates the ΛCDM distance relation instead of quoting a table: H₀ 67.4, Ωm 0.315,
+ΩΛ 0.685, Simpson over `dz/E(z)` and over `da/(aE)`. It prints, for four emitters, **where the light
+set out**, **how long it has been travelling**, and **where the source is today**, plus the present-day
+recession speed in units of *c*:
+
+| Emitter | z | set out from | light travel | distance now | receding at |
+|---|---|---|---|---|---|
+| the cosmic microwave background | 1,100 | 41 Mly | 13.79 Gyr | 45.2 Gly | 3.1 c |
+| GN-z11, the first galaxies | 10.6 | 2.74 Gly | 13.35 Gyr | 31.8 Gly | 2.2 c |
+| the end of reionization | 6 | 3.92 Gly | 12.86 Gyr | 27.5 Gly | 1.9 c |
+| the gas that became the Sun | 0.43 | 3.90 Gly | 4.67 Gyr | 5.58 Gly | 0.39 c |
+| **Andromeda** | — | 2.54 Mly | 2.54 Myr | 2.54 Mly | **not receding** — 110 km/s towards us |
+
+The coma-versus-full-stop headline of the plate is the CMB row: **light that left 41 million
+light-years away is now 45.2 billion light-years away**, because expansion did the rest. Andromeda is
+on the plate deliberately — it is the counter-example that stops "everything is flying apart" from
+being the lesson.
+
+### 4 · A station is an address
+
+`#timeline/stars` opens the page at the first stars, and clicking a ring (or the arrow keys) writes
+the address back with `history.replaceState`, so the URL can be shared without stacking up history.
+
+### Verification
+
+- **247 assertions** in `.tmp/shot/page.test.cjs` (up from 212), including: every station has a `tempK`,
+  temperatures fall monotonically with time, the ramp is monotone and lands on cold blue at 2.7 K /
+  ember red at 3,000 K / white at 10³² K, `ageText` formats 10⁻⁴³ s and 13.8 Gyr, `timeAt` inverts the
+  station positions, the CMB's 45.2 Gly / 13.79 Gyr / 41 Mly / 3.1 c all come out of the integral,
+  Andromeda does not recede, and the legend explains all four words in a sentence each.
+- `timelinecheck.mjs` 30/30 still passes; all six plates re-rendered and looked at
+  (`docs/screenshots/v6.6/`).
+
+---
+
+## v6.5 — 2026-11-17 — "Deep Time: a 3D timeline of the universe"
+
+> **"Make a 3d timeline of the universe, search for similar github repos, projects, sites and
+> videos first and then implement it."**
+
+A tenth wing page, `#timeline`. Fifteen stations from the Planck time to now, in a 3D corridor you
+can orbit and fly through — and, underneath it, the two plates that admit what the corridor costs.
+
+### The search, first — as asked
+
+Six repositories, two web projects, three videos, and one book's idea:
+
+| Found | Taken |
+|---|---|
+| `anshvermadev/Cosmic-Particle-Timeline` (ORIGIN, 26,000 particles, 39 scenes) | the playhead, keyboard grammar, reduced motion — not the audio or the particle budget |
+| `russellambriz/early-universe` (the first second, Planck → quark) | the epoch table with temperatures, and its honesty that the Planck era is speculative |
+| `Nayruuu/my-universe` | the habit of labelling data **measured / calculated / illustrative** — every station says how its date is known |
+| `UTKARSH-ai-design/UNIVERSE-Xplorer` | disclose compression rather than hide it |
+| `pratyushshivam/lookback`, `bolinocroustibat/universe-timeline` | log-space zoom, tier labels |
+| **Deep Timeline** (Gary Oberbrunner, 2025; originally a 40-foot paper tape) | the log axis, and the decision to also show what it hides |
+| **ChronoZoom** (Walter Alvarez, Berkeley, 2012) | semantic zoom: time per metre may change, provided it is labelled |
+| **melodysheep**, *Timelapse of the Entire Universe* / *of the Future*; **Carl Sagan's cosmic calendar** | the pace, and the calendar as the linear counter-plate |
+
+Full write-up and the rejected ideas: `docs/plans/TIMELINE-PLAN.md`.
+
+### The problem every version of this idea has
+
+A **linear** timeline makes the first 99.99 % of cosmic history invisible. A **log** timeline —
+put the fifteen stations where they truly fall and ten of them land inside the last 4 % of the
+axis. The page refuses to pick a side and shows all three answers:
+
+1. **the corridor** (3D, interactive) — 15 stations in three labelled segments, each with its own
+   scale, so the story can be read at human pace;
+2. **the true ruler** — one honest log axis, 60.6 decades, the same 15 stations where they really
+   fall, with a dashed bracket over the 4 % that holds ten of them and a linear bar underneath
+   where five of the fifteen vanish inside 4 px;
+3. **the cosmic calendar** — 13.8 Gyr as one year, computed rather than quoted: the Sun on
+   1 September, animals on 17 December, and one calendar second = 437 years, so *all* of farming,
+   writing, Rome and the printing press fit in the last thirty seconds of 31 December.
+
+### The 3D
+
+A real perspective camera — look-at basis, near-plane rejection, painter's-order drawing — into a
+2D canvas. **Not WebGL**, deliberately: the wing's globes and dossiers already use three.js, but a
+WebGL canvas cannot be rendered in this sandbox (no headless Chromium, no GL), and the standing rule
+is that a visual is checked by looking at it. This page's frames come out of the same
+`jsdom` + `@napi-rs/canvas` harness as the falak plates, so every one of them was inspected as a
+PNG. It also keeps a 1.3 MB bundle off a page whose maths is 30 kB, and it degrades to a still
+image instead of a black rectangle.
+
+Interaction: drag to orbit and tilt, scroll to fly, a labelled range input, 15 station buttons,
+← → / Home / End, Space to play, and `prefers-reduced-motion` disables the loop and the autoplay.
+Everything the canvas does is reachable from the DOM, and no canvas carries Arabic.
+
+### Content
+
+Fifteen stations, each with a date, a temperature, a paragraph, one fact, and **how the date is
+known**: Planck epoch, inflation, the particle soup, the first nuclei, recombination, the dark ages,
+the first stars, the first galaxies, reionization, the Milky Way, the Sun and the Earth, first life,
+oxygen, animals, now. The last panel is the punchline: *Homo sapiens* is 0.002 % of cosmic time and
+all of written history is 0.00004 %.
+
+### Verified
+
+- **212 assertions** pass (`.tmp/shot/page.test.cjs`), up from 172, including the log positions
+  (Planck at 0, now at 1, 60.6 decades), the calendar mapping (now = day 365, the Sun = day 243,
+  5,000 years of writing = the last 11 calendar seconds), station ordering in both time and
+  corridor position, and the no-Arabic-in-a-canvas rule extended to the new module.
+- A separate 30-check harness (`.tmp/shot/timelinecheck.mjs`) mounts the real page and clicks it:
+  the panel follows the selection, the buttons press, the scrubber moves the camera, the panel
+  names how each date is known.
+- The four plates are in `docs/screenshots/v6.5/`, including a mid-corridor frame.
+
+The audit — including the layout failures the renders caught in all three plates — is
+`docs/audits/AUDIT-v6.5-timeline.md`.
+
+---
+
+## v6.4 — 2026-11-17 — "Deeper into the sky, and the sky as a timekeeper"
+
+> **"Dig deeper in astronomy for dummies and other simplified astronomy books and researches to
+> keep building the site and also we need go build a part for explaining الفلك الشرعي."**
+
+Two halves, one page each: the Sky Atlas grew from nine plates to fifteen, and the wing gained a
+tenth page — `#falak`, الفلك الشرعي — that explains how the sky is used to tell the time, the
+direction and the month. Sources first, in both halves: four Arabic courses and their playlists,
+the chapters of *Astronomy For Dummies* that had no plate, and the published conventions for
+prayer angles and crescent visibility.
+
+### The atlas, 9 → 15
+
+| Plate | What it draws |
+|---|---|
+| 10 Comets and meteors | the radiant as perspective; a shower is the Earth walking through a comet's debris |
+| 11 The Sun | the core fusing 600 Mt of hydrogen a second, and the photon's 100,000-year walk out |
+| 12 The planets | every planet and the Sun on one axis — a diagram that is not to scale is a lie |
+| 13 Galaxies | Hubble's three shapes, and the hundred billion stars inside each |
+| 14 The life of a star | mass decides the ending: dwarf, neutron star, black hole, on one track |
+| 15 Exoplanets | you never see the planet; you watch the star blink |
+
+Same rules as the first nine: drawn in code, wing palette, `role="img"` and a written
+description, no Arabic inside the canvas. The wide list went from two plates to three (`planets`
+needed the width). All six were redrawn between one and four times each after looking at the PNGs.
+
+### الفلك الشرعي (`#falak`)
+
+A new page between the atlas and Explore: **eight plates, a live city panel, and no stored
+numbers.** `space/js/falak.js` implements the chain itself — Julian day → solar declination and
+equation of time → hour angle → altitude — so the times, the qibla bearing, the distance to the
+Kaaba and the current sun height are all computed in the browser. The plate list:
+
+1. **خط الزوال** — the noon altitude, the meridian, the shadow at 11:00 / 12:00 / 13:00.
+2. **أوقات الصلاة** — the whole day on one horizon line: six marks, the −18° twilight band, the
+   Asr shadow triangle.
+3. **الشفق** — a cross-section of the sky, and why the schools read the afterglow differently.
+4. **القبلة** — an azimuthal map on the Kaaba, distance rings, six cities placed by true bearing.
+5. **الاستهلال** — elongation against altitude: Danjon's limit, the ICOP minima, naked eye vs
+   binoculars, and the three classical ways a sighting fails.
+6. **الشهر** — 354 daily ticks in a ring, twelve month boundaries, and the 11-day annual drift.
+7. **منازل القمر** — the ecliptic cut into 28 houses of 12°51′, with the moon walking one a night.
+8. **ميل الشمس** — the sun's declination over the year, and the prayer times riding the same curve.
+
+Plus the vocabulary of the subject in one place, the four sources with links, and the caveat that
+is not decoration: **the numbers are an instrument, not a calendar, and not a ruling** — the
+conventions are printed on the page (Umm al-Qura 18.5° / 90 min, MWL 18/17, Egyptian 19.5/17.5,
+Karachi 18/18, ISNA 15/15, Asr at 1× or 2× shadow) precisely because your local authority may use
+a different one.
+
+### The numbers were verified, not asserted
+
+- Makkah, 21 June 2024: computed `05:39 12:25 19:06` against Umm al-Qura's `05:40 12:25 19:06`.
+  Fifteen of eighteen city/prayer pairs match to the minute; the rest within three.
+- The qibla formula was re-implemented independently in Python: all six bearings agree to 0.01°.
+- The suite asserts the Makkah five, all six bearings, the Jeddah–Kaaba distance, the strict
+  ordering of the six times in every city, sunrise/sunset symmetry about solar noon, and that the
+  Hanafi Asr always follows the jumhūr's.
+- One expectation was wrong, not the code: the first test wanted Riyadh at 244.9°; the page and
+  the independent implementation both said 243.8°, so the test was corrected to the verified value.
+
+### Checked by looking, 23 times
+
+Headless Chromium still cannot run here, so the harness renders every canvas through `jsdom` +
+`@napi-rs/canvas` against the real modules and flattens it onto `#05070f`. It now honours the tall
+canvas modifiers and pins the render date, so the printed times are stable. Nine plates were
+rewritten because of what the PNG showed — `prayers` got leader lines and alternate lanes,
+`twilight` became a sky cross-section, `qibla` became an azimuthal map, `hilal`'s header stopped
+colliding with its own axis, `month`'s 354 one-pixel dots became visible ticks, `mansions` lost the
+Arabic that was drawing as boxes, and `season`'s solstice labels moved off the curve. The
+Arabic-in-canvas rule is now **an assertion**, not a convention: no `label()` call in `atlas.js` or
+`falak.js` may contain an Arabic code point.
+
+**172 assertions** pass (`.tmp/shot/page.test.cjs`), up from 83.
+
+### Navigation
+
+The wing strip reads **Atlas · Falak · Explore**; the pages chain **Comic → Atlas → Falak →
+Explore** with the same two buttons at the foot of each. The page uses the wing's own chrome
+throughout and adds no colour: the standing complaint that the wing feels like a separate site is
+exactly what a new page would break.
+
+The plan is `docs/plans/FALAK-PLAN.md` (and §7 of `docs/plans/ATLAS-PLAN.md` for the six new
+plates); the audit, including what the renders caught, is `docs/audits/AUDIT-v6.4-falak.md`; the
+23 renders are in `docs/screenshots/v6.4/`.
+
+---
+
+## v6.3 — 2026-11-17 — "The Sky Atlas, and the end of the old name"
+
+> **"Open a PR and build visuals in the space wing part based on this video — extract the
+> caption fully first, plan the visuals and search for more videos and visuals, remove the name
+> volix from the space wing."**
+
+Both halves are in this pass: a ninth wing page built out of one 10-hour chaptered video, and the
+removal of the wing's original product name from everything a visitor or a developer can see.
+
+### The Sky Atlas (`#atlas`)
+
+Nine canvas plates, drawn in code, each with a paragraph saying why it matters:
+
+1. **Orion** — eight stars at their real relative magnitudes, the belt, the sword, the nebula;
+   four Arabic names in clickable chips that light their star in the plate.
+2. **Magnitude** — nine objects from the Sun (−26.7) to the Hubble limit (31), bar lengths in
+   proportion to light, the naked-eye limit at 6 in orange.
+3. **Dark adaptation** — the 0–30 minute curve, marks at 10 and 20 minutes, a dashed drop where
+   one white light undoes it.
+4. **Glass** — a 7° field against a 1° field at the same scale, and `7×50` decoded: 7×
+   magnification, 50 mm front lens.
+5. **Distance** — six stops from 8 light-minutes to Eta Carinae at 7,500 light-years, a photon
+   walking the ruler, and the words *not to scale*.
+6. **Lensing** — one quasar, four rays bent around a cluster, a dashed Einstein ring.
+7. **The Moon** — the eight phases, terminator computed from the phase angle.
+8. **H–R** — log temperature against log luminosity, the main sequence, seven named stars.
+9. **Black hole** — the shadow, the photon ring, the accretion disk in perspective.
+
+And, under them, **all twenty-eight chapters** of the source with their timestamps — the full
+extraction, in order, so a reader can go to the minute a claim is made. The source is
+*Astronomy For Dummies* (5th ed., 2023) as read in the Ketab Podcast series
+(`youtu.be/Pg4UUHoe-WU`, 10:41:21).
+
+The page is the wing's ninth, chained **Comic → Atlas → Explore**, and it uses the wing's own
+chrome (`sm-scope`, `sm-eyebrow`, `sm-page-title`, `sm-btn`) rather than a new visual language —
+the standing complaint about the wing was that it felt like a separate site, and a new page is
+exactly where that reappears if you let it.
+
+### The plates are checked, not assumed
+
+Headless Chromium cannot run in this sandbox (no `libnss3`), so the plates are rendered through
+`jsdom` + `@napi-rs/canvas` against the real `space/js/atlas.js`. The first render pass found
+**eight real layout bugs** — the Moon drew all eight faces full, the H–R labels clipped at the
+right edge, the light-year distances collided with the axis, the lensing rays were drawn through
+the cluster, the black hole's "accretion disk" label was drawn off the canvas — all fixed and
+re-rendered. The Moon is additionally verified by pixel scan: the eight lit spans come out
+`none / 7 / 24 / 41 / full / 41 / 24 / 7`, mirror-symmetric. 83 DOM assertions cover the page,
+the routing, the plates and the rename.
+
+The full write-up is `docs/audits/AUDIT-v6.3-atlas.md`; the plan, the sources searched and the
+rejected ideas are `docs/plans/ATLAS-PLAN.md`; the renders are `docs/screenshots/v6.3/`.
+
+### The old product name is gone from the wing
+
+| Was | Is |
+|---|---|
+| `window.SolvixAudio / Nav / Explore / Viewer / Header / Globe / Planets / Dual` | `window.Wing*` |
+| `solvixTwin`, `solvix:viewer-ready`, `solvix:globe-ready`, `solvix:planets-ready` | `wingTwin`, `wing:*` |
+| storage `solvix_pz`, `solvix_hb`; audio key `solvix.audio` | `wing.puzzles`, `wing.hangar`, `wing.audio` |
+| `/solvix` route alias, `<h1>SOLVIX</h1>`, "Solvix Scout" | gone, `<h1>Space Wing</h1>`, "Scout" |
+
+Saved progress migrates: the two old keys are read once, copied to `wing.puzzles` and
+`wing.hangar` if those are empty, then deleted. (The first version of that migration read and
+wrote the *new* key on both sides — a no-op; caught by the new test, fixed.) Those two strings
+are the only trace of the old name left in the wing, and the suite asserts it stays that way.
+
+`space/README.md` was rewritten around the new name and now documents the atlas page; the root
+`README.md`'s six passages naming the product were rewritten; Arabic strings in
+`js/core/i18n.js` that still said it were replaced. `CHANGELOG.md` and the v6.1 audit keep the
+name where they describe what the app was called at the time — rewriting history is not a rename.
+
+---
 ## v6.2 — 2026-11-17 — "One site, page by page"
 
 > **"Continue on improving ui ux consistency and navigation of every single part in the site

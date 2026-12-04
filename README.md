@@ -1,10 +1,53 @@
 # Everyday Engineering
 
-**Seventy-four interactive 3D models in one static site — plus a Space Wing of thirteen spacecraft.** Thirty-six lectures about the engineered world you already live in — houses, water, power, networks, machines, roads and systems — plus a **Heritage Collection** of fourteen inventions from *1001 Inventions: Muslim Heritage in Our World*, a **Robotics Collection** of twenty-four lectures from TTC's *Robotics* course (Dr John Long), and the **Space Wing** (`space/`): SOLVIX and Space Memory merged into a second document that ships beside this one. Every record has a written story, an explorable 3D model, sliders, a cinematic story mode and a quiz.
+**Seventy-four interactive 3D models in one static site — plus a Space Wing of thirteen spacecraft.** Thirty-six lectures about the engineered world you already live in — houses, water, power, networks, machines, roads and systems — plus a **Heritage Collection** of fourteen inventions from *1001 Inventions: Muslim Heritage in Our World*, a **Robotics Collection** of twenty-four lectures from TTC's *Robotics* course (Dr John Long), and the **Space Wing** (`space/`): the mission viewer and the Space Memory archive merged into a second document that ships beside this one. Every record has a written story, an explorable 3D model, sliders, a cinematic story mode and a quiz.
 
-**v5.4 adds three worlds to Explore by Worlds.** The atlas held three globes because the archive's nine machines only ever reached three places; it now holds six. **Jupiter** arrives with three machines that flew past and never landed — Pioneer 10, Voyager 1 and 2 — so their pins are amber and open an encounter card with the date and the distance instead of a mission page, and the world says plainly that nothing has landed there. **Vesta** and **Ceres** arrive with Dawn, which circled both: one machine, two worlds, the same mission page behind it. The two new rock surfaces and Jupiter's belts and Great Red Spot are painted in the browser in the same equirectangular layout as the NASA photographs, on spheres copied from the Moon's own geometry, so the globe's turn, drag and pins carry them unchanged; Ceres swaps in Dawn's photograph when it loads, and the flat fallback reads the same maps. Each world also prints the sentence it has always had written for it and never shown. See `CHANGELOG.md`. **v5.3 brings the Space Wing into the site's navigation.** The wing had its own header and no sign of the parent site beyond a floating chip: eight links that shrank to 13px and wrapped on a phone, no `aria-current`, one title for ten routes, no skip link. It now carries an Everyday Engineering › Space Wing crumb, collapses into the same disclosure menu as the masthead below 860px (Escape, focus return, label flip, reset on resize), puts the site's four collections at the foot of that menu, marks the current tab for screen readers, titles every route, and gains the skip link it never had — all injected in one block at the end of `<body>`, so the delivered app is still the delivered app. See `CHANGELOG.md`. **v5.2 removes the grey rectangles from the models.** The v3.6 CAD-detail layer sized its shells from each part's bounding box, so lecture 23's Earth sat behind eight plates, lecture 32's deck became a slab over its own truss, and every wall, hopper and housing gained ribs it never asked for — unselectable, unlabelled, and squarely between the camera and the part. Five shell-drawing recipes are retired (ribs, laminae, hopper ribs, section boxes, gusset plates); the bolts, gears, dials, bands, flanges and the five extra selectable parts all stay. Verified with a software renderer built for the occasion — every one of the 36 lectures rendered and reviewed, plus an audit of 462 parts. See `CHANGELOG.md`. **v5.1 gives the site a navigation that works everywhere.** The masthead used to hide every link but the CTA below 660px — a phone had no menu at all. It now collapses at 900px into a disclosure menu (bar-to-X button, Escape closes, focus returns), every nav item marks the current page with `aria-current`, *Lectures*/*About* scroll instead of re-rendering the index, anchors clear the sticky bar, and the footer links became one rule inside a landmark. The Space Wing also gained a persistent **← Everyday Engineering** chip — until now it was a dead end. See `CHANGELOG.md`.
+**v6.10 makes the web, instead of drawing it.** Deep Time gains a seventh plate that is a **real
+simulation**: 55,480 particles on a 380 × 146 grid in a 240 Mpc box, each given a displacement from a
+seeded 32-mode field, moved in a straight line by one growth factor. **No gravity** — and yet voids
+empty, sheets form, filaments meet at nodes, because that is what the Zel'dovich approximation does. The
+plate reports growth, redshift, δ rms, peak overdensity and void fraction **computed from the same pass
+that paints it** (σ 0.75 and 21 % void at today; 1.02 and 36 % past the fold), and it prints the honesty
+where the physics ends: *past the first fold, the model has nothing more to say here.* A slider runs the
+growth and two buttons run it for you. Plus whole-page polish: rings **brighten under the pointer**, the
+tour **names what it is passing**, and the **3D models can now be turned with the arrow keys** — the last
+interaction on the page a keyboard could not reach.
+**v6.9 makes the corridor a shot.** The Deep Time corridor no longer slides down a tunnel — it
+**banks** into its own turn, its **lens opens with speed**, the dust field turns into **streaks that
+stream from the focus of expansion**, and every ring **flashes white as the camera flies through it**. A
+new *Cinema* button (or `F`) takes the plate **full screen** and starts the tour; `Space` plays and
+pauses, `←`/`→` step station to station, `Home`/`End` jump to the Planck epoch or to now, and the keys
+are printed inside the full-screen frame. Stopping hands you your own orbit back exactly as you left it.
+(I also tried drawing a plan of each machine from its own .glb bounding boxes — real data, wrong picture:
+the assets carry large shell primitives, so it came out a birdcage. Deleted rather than shipped.)
+**v6.8 makes the axis an instrument.** Deep Time gains a sixth plate: every station on the one honest
+log axis, in four lanes by *how its date is known* (nine measured, four calculated, two simulated, and
+one lane left empty for *illustrative* — nothing here is invented), and this one you can **zoom**: wheel
+or drag the orange band, and the tick step re-graduates itself the way d3 picks one. It is the claim
+plates 02 and 03 make in prose, made checkable — on the full axis the Planck epoch, inflation and the
+first nuclei are four marks inside the width of a letter. The corridor's camera also stopped
+teleporting: it **eases** down the corridor over a duration that scales with distance, while every
+number on the page changes at once, so a transition can never show a reading that is not yet true. And
+the machine viewer's WebGL fallback is now a **poster card** that keeps the machine's name, not a grey
+sentence. Ideas taken from vis-timeline, timelines-chart, d3 and deck.gl; the rest of the thirty-two
+repositories needed WebGL, which is what this page's plates deliberately avoid. **v6.7 adds the light cone.** Deep Time gains the figure cosmology actually uses: a spacetime diagram
+that switches between **proper distance** (where the light cone is a teardrop — the widest it ever gets
+is 5.85 billion light-years), **comoving distance** (galaxies stand still as four vertical lines) and
+**conformal time** (the panel is square, so light really is at 45° and every horizon straightens into a
+line). Everything is integrated from Planck 2018's parameters — 13.79 Gyr, a 46.1 Gly particle horizon,
+a 16.7 Gly event horizon, a 14.5 Gly Hubble sphere — and the same fifteen stations are also printed as
+a six-column table for screens that cannot draw a canvas. All five plates now have layouts checked at
+380 px, which found three real defects. **v6.6 digs into the Deep Time page.** The corridor's colour is now a **measured quantity**: every one
+of the fifteen stations carries a temperature in kelvin (10³² K → 2.7255 K) and every ring is tinted
+from it — white at the furnace, ember red at recombination, cold blue for everything since — with the
+key printed on the plate and a continuous age readout where the date used to snap. The evidence
+vocabulary became four words with a legend (*measured · calculated · simulated · illustrative*), a
+fourth plate arrived that **integrates** the ΛCDM distance relation instead of quoting it (the CMB set
+out from 41 million light-years, has travelled 13.79 billion years, and is 45.2 billion light-years
+away, receding at 3.1 c — with Andromeda alongside as the galaxy that is not receding at all), and
+every station became an address: `#timeline/stars`. **v6.5 makes the universe a place you can fly through.** A tenth wing page, `#timeline`, puts fifteen stations — Planck time, inflation, the first nuclei, recombination, the dark ages, the first stars and galaxies, reionization, the Milky Way, the Sun, life, oxygen, animals, now — into a 3D corridor that recedes in perspective: drag to orbit, scroll to fly, click a ring. It is built as a look-at camera into a 2D canvas rather than WebGL, so every frame can be rendered and inspected outside a browser, and it ships no bundle. The page argues with itself about scale and shows all three answers: the corridor (three labelled segments), one honest 60.6-decade log ruler where ten of the fifteen stations fall inside its last 4 %, and Sagan's cosmic calendar computed rather than quoted — one second is 437 years, so everything anyone ever wrote fits in the last thirty seconds of 31 December. **v6.4 goes deeper, and adds the sky as a timekeeper.** The Sky Atlas grows to **fifteen** plates — a meteor radiant, the Sun's core and the photon's hundred-thousand-year climb out of it, every planet on one honest axis, Hubble's three galaxy shapes, the life of a star by mass, and the transit dip that is the only way we have ever seen a planet around another sun — and the wing gains a tenth page, **الفلك الشرعي** (`#falak`), which explains how the sky is used to fix the prayer times, the qibla and the month: eight plates, a live city panel, and no stored numbers at all — the times are computed in the browser from the solar geometry and the angles are printed on the page, because your local authority may use different ones. Makkah on 21 June 2024 comes out within a minute of Umm al-Qura's published times, and the six qibla bearings were re-implemented independently and agree to 0.01°. **v6.3 draws the Sky Atlas.** The Space Wing gains a ninth page: nine small plates — Orion's real star magnitudes, a magnitude ladder from the Sun to the Hubble limit, the dark-adaptation curve, a 7° field against a 1° field, seven distances from 8 light-minutes to 7,500 light-years, one quasar seen four times, the eight phases of the Moon, an H–R diagram and the edge of a black hole — each drawn in code, each with the paragraph that says why it matters, and all twenty-eight chapters of the source set in order with their timestamps. The same pass takes the wing's old product name out of the app: globals are `WingAudio`, `WingExplore`, `WingViewer`, `WingGlobe`, `WingPlanets`, `WingDual`, `WingNav`, `WingHeader`; events are `wing:*`; saved progress moves from the old keys to `wing.puzzles` and `wing.hangar`, read once from the old ones so nobody loses a puzzle. See `CHANGELOG.md`. **v5.4 adds three worlds to Explore by Worlds.** Explore by Worlds held three globes because the archive's nine machines only ever reached three places; it now holds six. **Jupiter** arrives with three machines that flew past and never landed — Pioneer 10, Voyager 1 and 2 — so their pins are amber and open an encounter card with the date and the distance instead of a mission page, and the world says plainly that nothing has landed there. **Vesta** and **Ceres** arrive with Dawn, which circled both: one machine, two worlds, the same mission page behind it. The two new rock surfaces and Jupiter's belts and Great Red Spot are painted in the browser in the same equirectangular layout as the NASA photographs, on spheres copied from the Moon's own geometry, so the globe's turn, drag and pins carry them unchanged; Ceres swaps in Dawn's photograph when it loads, and the flat fallback reads the same maps. Each world also prints the sentence it has always had written for it and never shown. See `CHANGELOG.md`. **v5.3 brings the Space Wing into the site's navigation.** The wing had its own header and no sign of the parent site beyond a floating chip: eight links that shrank to 13px and wrapped on a phone, no `aria-current`, one title for ten routes, no skip link. It now carries an Everyday Engineering › Space Wing crumb, collapses into the same disclosure menu as the masthead below 860px (Escape, focus return, label flip, reset on resize), puts the site's four collections at the foot of that menu, marks the current tab for screen readers, titles every route, and gains the skip link it never had — all injected in one block at the end of `<body>`, so the delivered app is still the delivered app. See `CHANGELOG.md`. **v5.2 removes the grey rectangles from the models.** The v3.6 CAD-detail layer sized its shells from each part's bounding box, so lecture 23's Earth sat behind eight plates, lecture 32's deck became a slab over its own truss, and every wall, hopper and housing gained ribs it never asked for — unselectable, unlabelled, and squarely between the camera and the part. Five shell-drawing recipes are retired (ribs, laminae, hopper ribs, section boxes, gusset plates); the bolts, gears, dials, bands, flanges and the five extra selectable parts all stay. Verified with a software renderer built for the occasion — every one of the 36 lectures rendered and reviewed, plus an audit of 462 parts. See `CHANGELOG.md`. **v5.1 gives the site a navigation that works everywhere.** The masthead used to hide every link but the CTA below 660px — a phone had no menu at all. It now collapses at 900px into a disclosure menu (bar-to-X button, Escape closes, focus returns), every nav item marks the current page with `aria-current`, *Lectures*/*About* scroll instead of re-rendering the index, anchors clear the sticky bar, and the footer links became one rule inside a landmark. The Space Wing also gained a persistent **← Everyday Engineering** chip — until now it was a dead end. See `CHANGELOG.md`.
 
-**v5.0 opens the Space Wing.** A fourth nav entry, `Space ✳`, leaves this document for `space/` — the SOLVIX mission viewer and the Space Memory archive delivered as one app, untouched apart from the three path changes subfolder hosting needs (see below). Thirteen spacecraft in Draco-compressed glTF over ten planetary maps, nine narrated devices, eight talking machines on an artifact map, a launch-to-separation narrative, a fifteen-page flip-book comic and a five-question mission check, all on the same offline-first footing: no CDN, no build step, self-hosted fonts. The front page gained a fourth teaser panel, the masthead and footer a link, and the Arabic dictionary the strings for both. `space/README.md` documents the app itself.
+**v5.0 opens the Space Wing.** A fourth nav entry, `Space ✳`, leaves this document for `space/` — the mission viewer and the Space Memory archive delivered as one app, untouched apart from the three path changes subfolder hosting needs (see below). Thirteen spacecraft in Draco-compressed glTF over ten planetary maps, nine narrated devices, eight talking machines on an artifact map, a launch-to-separation narrative, a fifteen-page flip-book comic and a five-question mission check, all on the same offline-first footing: no CDN, no build step, self-hosted fonts. The front page gained a fourth teaser panel, the masthead and footer a link, and the Arabic dictionary the strings for both. `space/README.md` documents the app itself.
 
 **v3.2 adds an Arabic toggle in the top masthead.** It switches the whole interface to RTL, persists the choice in `localStorage`, and translates the UI chrome, all 50 model titles, slider labels, part vocabulary, story headings, quiz prompts, 3D canvas callouts, page titles and the search snippet. Arabic uses the operating system's Arabic font stack — no external font or CDN. Long-form lecture prose and part descriptions deliberately remain the original English source text; Arabic story narration speaks a short Arabic caption instead.
 
@@ -46,11 +89,11 @@ It is a static ES-module site: no build step, no npm install, no server-side cod
 ## The Space Wing
 
 `space/` is a second, self-contained document — not a view inside this router. It is the
-SOLVIX mission viewer and the Space Memory archive, merged:
+mission viewer and the Space Memory archive, merged:
 
 | Hash (inside `space/`) | Page |
 | --- | --- |
-| `#home` | SOLVIX hero — ship, Earth, astronaut |
+| `#home` | Hero — ship, Earth, astronaut |
 | `#memory` | Space Memory hub — story, archive, quiz, comic doors |
 | `#journey` | Launch → hardware separation narrative |
 | `#memory-worlds` | Artifact map — 8 talking machines, discovery counter |
@@ -58,6 +101,9 @@ SOLVIX mission viewer and the Space Memory archive, merged:
 | `#game` | Jigsaw (easy) + spacecraft builder expedition (hard) |
 | `#quiz` | 5-question mission check |
 | `#comic` | Marv's comic — flip-book reader, 15 pages |
+| `#atlas` | **Sky Atlas** — fifteen drawn plates, and the 28 chapters behind them (v6.3, v6.4) |
+| `#falak` | **الفلك الشرعي** — eight plates, prayer times and qibla computed in the browser (v6.4) |
+| `#timeline` | **Deep Time** — a 3D timeline of the universe, 15 stations, six plates (v6.8) |
 | `#mission`, `#devices/<id>` | 3D mission dossier (9 vehicles) |
 
 It stays a separate document for a reason: it carries its own engine, its own router, its own
@@ -74,7 +120,7 @@ view gains a fourth teaser panel with a poster from `space/assets/spaceship.webp
 1. `space/js/detail-viewer.js` and `space/js/globe-viewer.js` fetched models, textures and the
    Draco decoder from root-absolute URLs (`/models/…`, `/textures/…`, `/draco/`), which 404 from
    `/space/`. They are now relative, resolving against `<base href="./">`.
-2. SOLVIX's router pushed root-absolute page URLs (`/`, `/worlds`, `/game`, `/devices/<id>`).
+2. The original router pushed root-absolute page URLs (`/`, `/worlds`, `/game`, `/devices/<id>`).
    Under `/space/` those escape the app, 404 on reload, and `/` would land on *this* index. A
    small shim at the top of `space/index.html` maps each push onto the hash routes the router
    already parses (`#home`, `#worlds`, `#game`, `#mission`, `#devices/<id>`), so the address bar
@@ -120,9 +166,9 @@ js/
     explosions.js         74 curated per-model disassembly plans (306 ordered steps)
 assets/fonts/              DM Sans + Space Grotesk (woff2)
 vendor/three.bundle.js     Three.js + OrbitControls
-space/                     the Space Wing: SOLVIX + Space Memory, its own document
+space/                     the Space Wing: engine + archive, its own document
   index.html               the whole wing (579 KB, styles and router inline)
-  js/                      SOLVIX engine (explore, viewer, globe, detail-viewer, dual-craft)
+  js/                      the engine (explore, viewer, globe, detail-viewer, dual-craft)
                            + Space Memory runtime (sm-v2, sm-journey, sm-worlds-data, sm-comic)
   models/                  13 glTF spacecraft        textures/  10 planetary maps
   draco/                   3 mesh decoders           assets/missions/  43 mission photos
@@ -182,7 +228,7 @@ The site is the root folder; everything about the project is under `docs/`.
 | Path | What it is |
 | --- | --- |
 | `index.html`, `css/`, `js/`, `assets/`, `vendor/` | The site. Static ES modules, local Three.js and fonts, no build. |
-| `space/` | The Space Wing — SOLVIX + Space Memory as its own document, served at `/space/`. |
+| `space/` | The Space Wing — the mission viewer and the archive as its own document, served at `/space/`. |
 | `README.md` | This file — what the site is and how to use it. |
 | `CHANGELOG.md` | Dated log of every upgrade pass, newest first. |
 | `docs/guidebooks/` | Source reading the lectures were written from. |

@@ -1,14 +1,14 @@
-# SOLVIX + Space Memory — Merged
+# Space Wing — a mission viewer and a memory archive, one document
 
 > **In this repository** this is the Space Wing of *Everyday Engineering*: served at
-> `/space/` and linked from the site's masthead. Three changes were made for that home,
+> `/space/` and linked from the site's masthead. Seven changes were made for that home,
 > nothing else:
 >
 > 1. `js/detail-viewer.js` and `js/globe-viewer.js` loaded models, textures and the Draco
 >    decoder from root-absolute URLs (`/models/`, `/textures/`, `/draco/`), which 404 from a
 >    subfolder. They are now relative (`models/`, `textures/`, `draco/`), resolving against
 >    `<base href="./">`.
-> 2. SOLVIX's router pushed root-absolute page URLs (`/`, `/worlds`, `/game`,
+> 2. The original router pushed root-absolute page URLs (`/`, `/worlds`, `/game`,
 >    `/devices/<id>`). A small shim at the top of `<head>` maps those pushes onto the hash
 >    routes the router already understands (`#home`, `#worlds`, `#game`, `#mission`,
 >    `#devices/<id>`), so the URL stays inside `/space/` and survives a reload.
@@ -25,8 +25,8 @@
 > Everything else is the delivered app, unmodified. The run/deploy notes below still apply —
 > only the folder name differs (`space/` here, `merged/` in the delivery).
 
-One seamless single-page app built around SOLVIX's three.js engine, with every part of
-Space Memory rebuilt inside it. Nothing was deleted from either original.
+One seamless single-page app built around the wing's own three.js engine, with every part of
+the Space Memory archive rebuilt inside it. Nothing was deleted from either original.
 
 ## Run it
 
@@ -45,17 +45,20 @@ of `merged/`, not the folder itself. `<base href="./">` means it also works from
 
 | Hash | Page | Origin |
 |---|---|---|
-| `#home` (or `/`) | SOLVIX hero — ship, Earth, astronaut | SOLVIX |
-| `#memory` | **Space Memory** hub — story, archive, quiz, comic doors | Space Memory |
-| `#journey` | Launch → hardware separation narrative | Space Memory |
-| `#memory-worlds` | Artifact map — 8 talking machines, discovery counter | Space Memory |
-| `#worlds` | Explore by Worlds: six globes with live mission pins | SOLVIX |
-| `#game` | Jigsaw (easy) + spacecraft builder expedition (hard) | SOLVIX |
-| `#quiz` | 5-question mission check + AI help | Space Memory |
-| `#comic` | Marv's comic — flip-book reader, 15 pages | Space Memory |
-| `#mission` / `#devices/<id>` | 3D mission dossier (9 vehicles) | SOLVIX |
+| `#home` (or `/`) | Hero — ship, Earth, astronaut | Engine |
+| `#memory` | **Space Memory** hub — story, archive, quiz, comic doors | Archive |
+| `#journey` | Launch → hardware separation narrative | Archive |
+| `#memory-worlds` | Artifact map — 8 talking machines, discovery counter | Archive |
+| `#worlds` | Explore by Worlds: six globes with live mission pins | Engine |
+| `#game` | Jigsaw (easy) + spacecraft builder expedition (hard) | Engine |
+| `#quiz` | 5-question mission check + AI help | Archive |
+| `#comic` | Marv's comic — flip-book reader, 15 pages | Archive |
+| `#atlas` | **Sky Atlas** — fifteen drawn plates, 28 chapters (v6.3, v6.4) | Archive |
+| `#falak` | **الفلك الشرعي** — eight plates, computed prayer times and qibla (v6.4) | Archive |
+| `#timeline` | **Deep Time** — a 3D timeline of the universe, 15 stations, six plates (v6.8) | Archive |
+| `#mission` / `#devices/<id>` | 3D mission dossier (9 vehicles) | Engine |
 
-The merged nav lists all eight, in story order.
+The merged nav lists every page, in story order — the wing strip now reads `Atlas · Falak · Deep Time · Explore`.
 
 ## Worlds (v5.5)
 
@@ -92,7 +95,7 @@ Three pieces make that work:
   the JPEG in `textures/worlds/` and, where there is one, a normal map of the real terrain. A
   world shows a flat tint only for the frame before its photograph decodes. Because the new
   spheres are children of the same spinner, the globe's turn, its drag and the pin projection
-  carry them with no further changes. The module announces itself with `solvix:planets-ready`,
+  carry them with no further changes. The module announces itself with `wing:planets-ready`,
   and `js/explore.js` hands the worlds to **the globe already on the page** (`installWorlds()`)
   — it never builds a second one, because two WebGL contexts in a row is how a phone loses the
   first.
@@ -133,6 +136,157 @@ F., Elgner, S., Schroeder, S.E., Jaumann, R., Raymond, C.A., Russell, C.T., *Daw
 Vesta Global Mosaics V1.0*, NASA PDS, 2015. Occator's bright salt in `ceres.jpg` sits at 19.8°N,
 120.7°W, exactly where Dawn photographed it.
 
+## Sky Atlas (v6.3, extended v6.4)
+
+The page that answers "what am I actually looking at?". **Fifteen** plates, each a small canvas
+drawn in code — no images, no CDN — behind one paragraph of prose that says why the plate matters.
+
+| Plate | What it draws | The chapter it comes from |
+|---|---|---|
+| 01 Orion | eight stars at their real relative magnitudes, the belt, the sword, the nebula | naming stars and constellations |
+| 02 Magnitude | nine objects from the Sun (−26.7) to the Hubble limit (31), bars in proportion | apparent vs. absolute magnitude |
+| 03 Dark adaptation | the 0–30 minute curve, the 10 and 20 minute marks, the white-light reset | observing with the naked eye |
+| 04 Glass | a 7° field against a 1° field, and the `7×50` decode | binoculars before telescopes |
+| 05 Distance | six stops from 8 light-minutes to 7,500 light-years, with a travelling photon | the light-year, and Eta Carinae |
+| 06 Lensing | one quasar, four bent roads, a dashed Einstein ring | gravity and the several images |
+| 07 The Moon | the eight phases, terminator computed from the phase angle | the Earth–Moon pair |
+| 08 H–R diagram | temperature against luminosity, the main sequence, seven named stars | the H–R chapter |
+| 09 Black hole | the shadow, the photon ring, the accretion disk in perspective | black holes |
+| 10 Comets and meteors | the radiant as perspective, a shower as the Earth crossing a debris stream | meteors and comets |
+| 11 The Sun | the core's fusion rate, the photon's 100,000-year walk out, the surface we actually see | the Sun's energy and fate |
+| 12 The planets | every planet and the Sun on one axis, because a diagram that is not to scale is a lie | comparative planetology |
+| 13 Galaxies | Hubble's three shapes and the hundred billion stars in each | galaxies and cosmology |
+| 14 The life of a star | mass against ending, on one track: dwarf, neutron star, black hole | star birth and death |
+| 15 Exoplanets | the transit dip: you never see the planet, you watch the star blink | exoplanets |
+
+Rules the plates keep: no Arabic inside a canvas (canvas cannot shape it — the Arabic names for
+the Orion stars live in the HTML chips and light the matching star in the plate), no
+`letter-spacing` (it does not exist in canvas, so tracking is applied letter by letter), the
+page palette is read from CSS on mount, and under `prefers-reduced-motion` the animation loop
+never starts — every plate draws one still frame. `#atlas` redraws on `hashchange` and on
+resize, and exposes `window.__WING_ATLAS_REDRAW__()` for tests.
+
+Adding a plate: one `<figure class="atlas-plate">` with a `canvas[data-plate="name"]` and an
+`aria-label`, one entry in the `PLATES` map in `js/atlas.js`, one function that draws into the
+box it is handed (width, height and time). The grid is two-up above 820px and one-up below;
+`.is-wide` spans both columns, for the three plates that need the width (`lightyear`, `lens`,
+`planets`).
+
+## الفلك الشرعي — the falak page (v6.4)
+
+`#falak` sits between the atlas and Explore because it is the same sky, asked a different
+question: not *what is that* but *when is it*. It is built from four Arabic courses — خانجي's
+eight lectures in *الفلك الشرعي*, الطائي's thirty-four in general astronomy (lecture 27 is the
+science of calendars), and شيخ العمود's four on the sky — and it explains rather than lists.
+
+**Nothing on the page is a stored number.** `js/falak.js` implements the chain — Julian day →
+declination and equation of time → hour angle → altitude → the angle the sun has to reach — and
+every plate draws what the formulas produce. Change the city and the maths moves; there is no
+row of times to load. The conventions are printed, not hidden, because the authorities differ:
+Umm al-Qura 18.5° / 90 min (120 in Ramadan), MWL 18/17, Egyptian 19.5/17.5, Karachi 18/18,
+ISNA 15/15, and Asr at 1× or 2× shadow. The page computes both Asr columns.
+
+That power comes with a duty, and the page states it three times — in the readout, under the
+table and in the footer: **these are computed numbers, not a calendar and not a ruling.** Follow
+your local authority.
+
+| Plate | `data-falak` | What it draws |
+|---|---|---|
+| 01 خط الزوال | `meridian` | the noon altitude, the meridian, the shadow at 11:00 / 12:00 / 13:00 |
+| 02 أوقات الصلاة | `prayers` | the whole day on one horizon line: six marks, the −18° band, the Asr shadow triangle |
+| 03 الشفق | `twilight` | a cross-section of the sky and the −6 / −12 / −18° depths the schools read differently |
+| 04 القبلة | `qibla` | an azimuthal map on the Kaaba, 4 000 and 8 000 km rings, six cities by true bearing |
+| 05 الاستهلال | `hilal` | elongation against altitude: Danjon, the ICOP minima, naked eye vs binoculars |
+| 06 الشهر | `month` | 354 daily ticks in a ring, twelve boundaries, the 11-day annual drift |
+| 07 منازل القمر | `mansions` | the ecliptic cut into 28 houses of 12°51′, the moon one a night |
+| 08 ميل الشمس | `season` | the sun's declination over the year, and the prayer times riding it |
+
+The table above the plates is live: six city buttons (`aria-pressed`), a seven-row table with
+both Asr columns, and a readout of qibla bearing, distance to the Kaaba, declination and the
+current sun altitude. `window.WingFalak` exposes `cities`, `times`, `qibla`, `distance`, `sun`,
+`clock` and `setCity()` for the test suite.
+
+Verified against published values rather than asserted: Makkah 21 June 2024 gives `05:39 12:25
+19:06` against Umm al-Qura's `05:40 12:25 19:06`, and the qibla bearings were re-implemented
+independently in Python and agree to 0.01°. The suite asserts the Makkah five, all six bearings,
+the Jeddah–Kaaba distance, the ordering of the six times in every city, and the sunrise/sunset
+symmetry about noon.
+
+The plate height rule matters here: `prayers` uses `.atlas-canvas-xltall` (320 px desktop, 300
+mobile) because six labelled marks on an arc do not fit in 240 px. `render.mjs` reads the real
+height from the modifier class — it used to hard-code 640×250 and squashed every tall plate.
+
+## Deep Time — the 3D timeline (v6.5, deepened through v6.10)
+
+`#timeline` is the wing's only 3D page. Fifteen stations from the Planck time to now, in a corridor
+that recedes in perspective; drag to orbit, scroll to fly, click a ring, or use the scrubber and the
+fifteen buttons. The panel below carries the date, the Arabic name, a paragraph, the temperature
+then, one fact, and — the rule borrowed from `Nayruuu/my-universe`, tightened in v6.6 — **how the
+date is known**, in one of four words with a legend under the panel: *measured · calculated ·
+simulated · illustrative*.
+
+**Colour is data.** Every station carries a numeric `tempK` (10³² K at the Planck epoch → 2.7255 K
+today) and every ring is tinted from it through a warped log ramp — white at the furnace, ember red at
+recombination's 3,000 K, cold blue for everything since. The key is printed on the plate, and the
+upper-right corner counts the age at the playhead continuously (`timeAt`, interpolated in log time)
+instead of snapping between stations.
+
+**Plate 07 is a simulation, not a picture of one.** A two-dimensional Zel'dovich approximation,
+computed at mount: `380 × 146 = 55,480` particles in a 240 Mpc box, displaced by the gradient of a seed
+`424242` sum of 32 plane waves (wavelengths 12–102 cells), moved along straight lines by one growth
+factor. The particle positions *are* the physics — the plate scatters them additively, so a bright node
+is a place where particles actually piled up. Growth, redshift, δ rms, peak overdensity and void
+fraction are measured from a 95 × 60 bilinear-splat density grid built in the same pass; the field is
+scaled to 3.4 cells of rms displacement so the first caustic lands at growth ≈ 1, and past it the plate
+says in orange that the model has nothing more to say. Slider `#timeline-growth` (0.02–1.6, default
+today), `[data-web=play]` sweeps it over 11 s, `[data-web=reset]` returns to the start; reduced motion
+disables the sweep. `WingTimeline.web` exposes `build · growth · setGrowth · stats · field · sim` so the
+harness can assert mass conservation (the painted field sums to 55,480), determinism, containment and
+monotonicity.
+
+**It is not one ruler, and the page says so.** A linear timeline makes the first 99.99 % invisible;
+a single log axis puts ten of the fifteen stations inside its last 4 %. So there are seven plates:
+the corridor (three labelled segments, each with its own scale), the **true ruler** (60.6 decades to
+scale, with the bracket over the crowded 4 % and a linear bar underneath where five stations vanish
+inside 4 px), the **cosmic calendar** (13.8 Gyr as one year, one second = 437 years, everything
+anyone ever wrote in the last thirty seconds of 31 December), and — added in v6.6 — **the light path**:
+one integration over ΛCDM gives, for four emitters, where the light set out, how long it has been
+travelling and where the source is now (the CMB: out from 41 Mly, 13.79 Gyr of travel, 45.2 Gly away,
+receding at 3.1 c), plus Andromeda as the control that is not receding at all. Then **spacetime, three
+ways** (the same light cone in proper distance, comoving distance and conformal time — the teardrop, the
+standing galaxies, and the 45° line), **the axis itself** (all fifteen stations in four evidence lanes,
+zoomable), and **the web, simulated** (plate 07, below).
+
+The 3D is a **look-at camera into a 2D canvas**, not WebGL: the same frame can be rendered and
+inspected outside a browser through `.tmp/shot/render.mjs`, which is how every plate was checked.
+No new dependency, and it degrades to a still image rather than a black rectangle.
+
+```
+space/js/timeline.js
+  STATIONS      15 × { id, name, ar, date, short, t (seconds), u (corridor), seg,
+                       known, z, tempK, temp, text, fact }
+  logPos(t)     the honest axis: (log10 t + 43) / 60.64      → plate 02
+  calendarDay(t)  t / 13.8 Gyr × 365                          → plate 03
+  fraction(t)   share of cosmic time elapsed                  → the panel
+  heat(k)       log K → RGB on a warped ramp                  → the rings
+  timeAt(u)     log-time interpolation between stations       → the live readout
+  comovingGly(z), ageAtZ(z)  the ΛCDM integrals               → plate 04
+  COSMO        3,001-row table of t(a), η(a), χ(a), horizons   → plate 05
+  axis         {lo, hi} window in log₁₀ s, plus the tick step  → plate 06
+  fly          where the camera has got to, while state.u jumps → plate 01
+  SPACETIME    { mode: 'proper' | 'comoving' | 'conformal' }
+  hashStation() #timeline/<station> is a shareable address
+  window.WingTimeline { stations, segments, state, select, scrub, play, logPos,
+                        calendarDay, fraction, nearest, T_NOW, LOG_MIN, LOG_MAX,
+                        light, comovingGly, ageAtZ, heat, heatU, timeAt, ageText }
+```
+
+`#timeline/stars` opens the page at the first stars; selecting a station writes the address back with
+`history.replaceState`, so a reader can share a moment without stacking up history entries.
+
+`render.mjs` pins `window.__TIMELINE_STATE__` (camera `u`, `yaw`, `pitch`, selection) so a frame is
+reproducible; `.tmp/shot/timelinecheck.mjs` mounts the real page in `jsdom` and clicks it.
+
 ## Site chrome (v5.3)
 
 Everything in this section is injected at the end of `<body>`, in one `<style>` and one
@@ -151,7 +305,7 @@ Everything in this section is injected at the end of `<body>`, in one `<style>` 
   `../#/lab`). It is hidden above 860px, where the strip and the ← chip already do that job.
 - **Current page.** The active tab is marked visually by a sliding highlight and, now, for
   assistive tech too: `aria-current="page"` is mirrored from the routers' own `.on` class by a
-  `MutationObserver`, because three separate routers (SOLVIX's, Space Memory's, and bare
+  `MutationObserver`, because three separate routers (the engine's, Space Memory's, and bare
   `pushState` calls) all signal "the page changed" by toggling that class and nothing else.
 - **Titles.** `Space Memory — Space Wing · Everyday Engineering`, `Quiz — …`,
   `Spacecraft — Space Wing · Everyday Engineering` for `#devices/<id>`, and
@@ -163,17 +317,17 @@ Everything in this section is injected at the end of `<body>`, in one `<style>` 
 
 Kept **everything**; changed only what a single document required:
 
-- **Routing** — both apps had their own navigators. SOLVIX's hash/path router is now the
+- **Routing** — both apps had their own navigators. The engine's hash/path router is now the
   only one; the five Space Memory pages are `<section class="page">` blocks it can show.
-  Space Memory's page transitions became SOLVIX's camera-fly transition.
+  Space Memory's page transitions became the engine's camera-fly transition.
 - **Chrome** — one header. Space Memory's per-page header, mobile menu and progress bar
-  were dropped (SOLVIX's header replaces them); its discovery counter lives on the
+  were dropped (the engine's header replaces them); its discovery counter lives on the
   Memory and Artifacts pages, and its AI assistant is now a floating button on every page.
 - **Namespace** — only three class names actually collided (`stage`, `tag`, `soon`); those
   Space Memory copies are prefixed `sm-`. Its `space-canvas` became `sm-canvas`.
 - **Assets** — Google Fonts (26 faces) and Font Awesome are self-hosted, and Tailwind is
   precompiled, so the site has **no external dependencies** and works offline.
-  Tailwind's preflight is wrapped in `@layer base{}` so it cannot restyle SOLVIX's markup.
+  Tailwind's preflight is wrapped in `@layer base{}` so it cannot restyle the engine's markup.
 - **Paths** — `<base href="/">` → `./`; `/models/`, `/draco/`, `/textures/` in the two
   bundled viewer files are now relative. Keep `models/ draco/ textures/` beside `index.html`.
 
@@ -182,8 +336,8 @@ Nothing from either site's content, copy, audio, models or images was removed.
 ## Contents
 
 ```
-index.html          the whole app (SOLVIX + Space Memory, one document)
-js/                SOLVIX engine (explore, viewer, globe, globe-viewer, detail-viewer,
+index.html          the whole app (engine + archive, one document)
+js/                the engine (explore, viewer, globe, globe-viewer, detail-viewer,
                    dual-craft) + Space Memory runtime (sm-v2, sm-journey, sm-worlds-data, sm-comic)
 models/            13 glTF spacecraft          textures/  planetary maps and DEMs
                                                textures/worlds/  the six globe maps + relief
@@ -193,18 +347,10 @@ css/               fonts.css, tailwind.css, fa.css
 fonts/ webfonts/   26 + 8 self-hosted font files
 ```
 
-## Backups
-
-The untouched originals are preserved in:
-
-- `../backups/Space-Memory-original/`
-- `../backups/solvix-original/`
-- `../backups-original-sites.zip` (both, archived)
-
 ## Known pre-existing behavior (not introduced by the merge)
 
 - Loading `/devices/<id>` **directly** shows a blank page — this happens on the original
-  SOLVIX deployment too, because `<base href>` plus a subpath stops the module scripts.
+  deployment too, because `<base href>` plus a subpath stops the module scripts.
   Navigating there from the app (globe pin or nav) works correctly. `#mission` also works.
 - `assets/mascot/mascot-*.png` (used by the hard game's craft preview) and
   `assets/audio/manifest.json` (mission voice-over) were never deployed on the original

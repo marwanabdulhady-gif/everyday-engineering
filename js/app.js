@@ -249,15 +249,15 @@ function renderIndex() {
       <div class="section-head reveal">
         <h2>And now, past the atmosphere</h2>
         <div class="rule"></div>
-        <p>A fourth wing, built as its own document: SOLVIX's mission viewer and Space Memory's archive in one app. Thirteen spacecraft in Draco-compressed glTF, ten planetary maps, nine narrated artifacts, a fifteen-page comic and a five-question mission check.</p>
+        <p>A fourth wing, built as its own document: the mission viewer and Space Memory's archive in one app. Thirteen spacecraft in Draco-compressed glTF, ten planetary maps, nine narrated artifacts, a fifteen-page comic and a five-question mission check.</p>
       </div>
       <div class="heritage-strip reveal">
         <div class="space-art">
-          <img src="space/assets/spaceship.webp" alt="SOLVIX spacecraft against a star field" loading="lazy" width="1024" height="342" decoding="async">
+          <img src="space/assets/spaceship.webp" alt="A spacecraft against a star field" loading="lazy" width="1024" height="342" decoding="async">
           <span class="live-tag">✳ 13 spacecraft · glTF · Draco</span>
         </div>
         <div class="heritage-strip-copy">
-          <div class="eyebrow">The Space Wing · SOLVIX + Space Memory</div>
+          <div class="eyebrow">The Space Wing · mission viewer + Space Memory</div>
           <h3>Apollo, Voyager, Curiosity — and the comic that tells their story.</h3>
           <p>Open a mission dossier and orbit the real model: lunar module, rovers, landers, probes and two asteroids, over the Moon and Mars. Space Memory adds the human archive — eight talking machines on an artifact map, the launch-to-separation narrative, and a flip-book comic.</p>
           <p style="margin-top:20px"><a class="btn" href="space/">Open the Space Wing →</a></p>

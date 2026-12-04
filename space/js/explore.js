@@ -484,7 +484,7 @@
       globe = null;
     }
 
-    var Ctor = window.SolvixGlobe;
+    var Ctor = window.WingGlobe;
     if (Ctor) {
       try {
         globe = new Ctor(canvas, { world: activeWorld, onFrame: placePoints });
@@ -828,7 +828,7 @@
     // A card about the world we are leaving would be a lie on the new one.
     if (moving) closeCard();
     // A world change is a small journey: one whoosh and a shift in the pad.
-    if (moving && window.SolvixAudio) window.SolvixAudio.env(world);
+    if (moving && window.WingAudio) window.WingAudio.env(world);
 
     if (!moving || !stage || calm) { paint(); return; }
 
@@ -875,9 +875,9 @@
       });
     }
     // The 3D globe arrives with its module: swap it in over the drawn one.
-    window.addEventListener('solvix:globe-ready', createGlobe);
+    window.addEventListener('wing:globe-ready', createGlobe);
     // Three more worlds arrive after that: they join the globe in place.
-    window.addEventListener('solvix:planets-ready', upgradeGlobe);
+    window.addEventListener('wing:planets-ready', upgradeGlobe);
     // Label sizes change with the viewport, so measure them again.
     window.addEventListener('resize', function () {
       pointButtons.forEach(function (e) { e.w = 0; e.h = 0; });
@@ -890,7 +890,7 @@
      page: building a second one means two WebGL contexts in a row, which is
      how a phone loses the first and how the whole page stops globe-making. */
   function upgradeGlobe() {
-    var Ctor = window.SolvixGlobe;
+    var Ctor = window.WingGlobe;
     if (globe && Ctor && globe instanceof Ctor) {
       try {
         if (globe.installWorlds) globe.installWorlds();
@@ -1117,7 +1117,7 @@
   function transfer(from, to, done) {
     var overlay = document.getElementById('transfer');
     if (!overlay) { if (done) done(); return; }
-    if (window.SolvixAudio) window.SolvixAudio.hop();
+    if (window.WingAudio) window.WingAudio.hop();
 
     var stageEl = document.getElementById('tp-stage');
     var canvas = document.getElementById('tp-planet');
@@ -1381,7 +1381,7 @@
     loadMap(destWorld, start);
   }
 
-  window.SolvixExplore = {
+  window.WingExplore = {
     vehicles: VEHICLES,
     flybys: FLYBYS,
     /* The globe that is actually on the page, so js/planets-extra.js can give

@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <base href="./">
     <!-- Space Wing integration · Everyday Engineering, v5.0.
-         SOLVIX's router pushes root-absolute URLs ('/', '/worlds', '/game',
+         the wing's router pushes root-absolute URLs ('/', '/worlds', '/game',
          '/devices/<id>'). This app now lives in a subfolder (/space/), so those
          pushes would escape the app and 404 on reload — and '/' would land on the
          Everyday Engineering index. Map every push onto a hash inside this
@@ -16,7 +16,7 @@
         var map = function (url) {
             if (typeof url !== 'string') return url;
             var u = url;
-            if (u === '/' || u === '/#home' || u === '/index.html' || u === '/solvix') return '#home';
+            if (u === '/' || u === '/#home' || u === '/index.html') return '#home';
             if (u === '/worlds') return '#worlds';
             if (u === '/game') return '#game';
             if (u === '/mission') return '#mission';
@@ -1641,7 +1641,26 @@
         .mis-stage { position: relative; z-index: 1; width: 100%; height: calc(100vh - 64px); height: calc(100svh - 64px); margin: 0; border: 0; border-radius: 0; overflow: hidden; background: radial-gradient(60% 70% at 50% 40%, rgba(21, 74, 108, .55), rgba(4, 14, 30, .92)); box-shadow: 0 30px 80px rgba(0, 0, 0, .45), inset 0 0 60px rgba(37, 182, 255, .08) }
         #machine-host { position: absolute; inset: 0 }
         .machine-canvas { display: block; width: 100%; height: 100%; pointer-events: none }
+        .machine-canvas:focus-visible { outline: 1px solid var(--orange); outline-offset: -4px }
         .machine-fallback { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; color: var(--cy2) }
+        /* v6.8 · the still that stands in when there is no WebGL */
+        .machine-poster {
+            position: absolute; inset: 0; display: grid; align-content: center; justify-items: center;
+            gap: 10px; padding: 32px 24px; text-align: center;
+            background: radial-gradient(58% 62% at 50% 42%, rgba(21, 74, 108, .55), rgba(4, 14, 30, .35) 70%, transparent);
+        }
+        .machine-poster-k {
+            margin: 0; font-family: var(--font-mono); font-size: 10px; letter-spacing: .22em;
+            text-transform: uppercase; color: var(--orange);
+        }
+        .machine-poster-name {
+            margin: 0; font-family: var(--font-display); font-size: clamp(22px, 4.4vw, 40px);
+            line-height: 1.1; color: var(--cream); max-width: 16ch;
+        }
+        .machine-poster-note {
+            margin: 0; max-width: 46ch; font-size: 13.5px; line-height: 1.6;
+            color: rgba(246, 245, 236, .62);
+        }
         /* The pair pages: a name pinned to each craft, drawn over the stage. */
         .craft-labels { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden }
         .craft-label {
@@ -2218,9 +2237,9 @@ button:hover .hs-ship svg{scale:1.12}
 
 /* ===== MERGED BRIDGE ===== */
 
-/* ============ MERGED SHELL · Space Memory pages inside SOLVIX ============ */
+/* ============ MERGED SHELL · Space Memory pages inside the wing ============ */
 body.sm-mode { --sm-ink: #e8f3ff; }
-/* the starfield sits behind the page like SOLVIX's own star canvas */
+/* the starfield sits behind the page like the wing's own star canvas */
 #sm-canvas {
     position: fixed; inset: 0; width: 100%; height: 100%;
     z-index: 1; pointer-events: none; display: block;
@@ -2228,11 +2247,11 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 .page.sm-page { z-index: 5; }
 .page.sm-page > .sm-scope { position: relative; z-index: 6; }
 
-/* shared page frame: same rhythm as SOLVIX's .wrap */
+/* shared page frame: same rhythm as the wing's .wrap */
 .sm-scope { min-height: 100vh; padding: clamp(92px, 11vh, 128px) 6vw 120px; }
 .sm-scope-inner { width: 100%; max-width: 1150px; margin: 0 auto; }
 
-/* SM typography inside the SOLVIX type system */
+/* SM typography inside the wing's type system */
 .sm-scope h2 {
     font-family: var(--font-display); font-weight: var(--fw-regular);
     font-size: var(--fs-display); line-height: 1.06;
@@ -2248,7 +2267,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 }
 .sm-scope .sm-eyebrow::before { content: ''; width: 26px; height: 1px; background: var(--cy); box-shadow: 0 0 12px var(--cy); }
 
-/* glass panels — same recipe as SOLVIX's panels, but for readable prose */
+/* glass panels — same recipe as the wing's panels, but for readable prose */
 .sm-glass {
     background: linear-gradient(160deg, rgba(6, 24, 56, .72), rgba(3, 12, 30, .62));
     border: 1px solid rgba(37, 182, 255, .28);
@@ -2269,7 +2288,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 .sm-hero .sm-lead { font-size: clamp(16px, 1.5vw, 20px); max-width: 34em; }
 .sm-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
-/* buttons in SM pages reuse SOLVIX's .cta shape */
+/* buttons in SM pages reuse the wing's .cta shape */
 .sm-btn {
     display: inline-flex; align-items: center; gap: 10px;
     padding: 14px 24px; border-radius: 999px; text-decoration: none;
@@ -2338,7 +2357,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 .sm-reader-controls button:hover:not(:disabled) { border-color: var(--cy); box-shadow: 0 0 18px rgba(37, 182, 255, .45); }
 .sm-reader-controls button:disabled { opacity: .3; cursor: default; }
 
-/* ---------- AI assistant (SOLVIX-skinned) ---------- */
+/* ---------- AI assistant (wing-skinned) ---------- */
 #sm-aiFab {
     position: fixed; z-index: 900; right: 22px; bottom: 22px;
     width: 58px; height: 58px; border-radius: 50%; border: 1px solid rgba(37, 182, 255, .5);
@@ -2460,7 +2479,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
              so the nav disagreed with the chain at the foot of every chapter.
              The two .ee-menu-group spans are the phone panel's group headings;
              they are display:none on the strip. -->
-        <nav id="nav" aria-label="Space Wing"><a href="#home">Home</a><span class="ee-menu-group">Space Memory</span><a href="#memory">Memory</a><a href="#journey">Journey</a><a href="#memory-worlds">Artifacts</a><a href="#quiz">Quiz</a><a href="#comic">Comic</a><span class="ee-menu-group ee-menu-group-tools">The Wing</span><a href="#worlds">Explore</a><a href="#game">Games</a></nav>
+        <nav id="nav" aria-label="Space Wing"><a href="#home">Home</a><span class="ee-menu-group">Space Memory</span><a href="#memory">Memory</a><a href="#journey">Journey</a><a href="#memory-worlds">Artifacts</a><a href="#quiz">Quiz</a><a href="#comic">Comic</a><span class="ee-menu-group ee-menu-group-tools">The Wing</span><a href="#atlas">Atlas</a><a href="#falak">Falak</a><a href="#timeline">Deep Time</a><a href="#worlds">Explore</a><a href="#game">Games</a></nav>
         <a class="ee-main-link" href="../">Main site <span aria-hidden="true">&rarr;</span></a>
         <div class="snd" id="snd">
             <button type="button" class="snd-btn" id="snd-btn" aria-label="Audio settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="snd-panel">
@@ -2528,7 +2547,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             <div class="copy">
                 
                 <div class="brand">
-                    <h1>SOLVIX</h1>
+                    <h1>Space Wing</h1>
                 </div>
                 <div class="words">
                     <span>EXPLORE</span><span aria-hidden="true"><i>•</i></span><span>LEARN</span><span aria-hidden="true"><i>•</i></span><span>DISCOVER</span>
@@ -2978,7 +2997,606 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         </div>
     </section>
 
-    <section id="worlds" class="page" aria-labelledby="worlds-title">
+    <!-- ============================================================
+         SKY ATLAS · v6.3
+         Nine plates drawn from the twenty-eight chapters of
+         Astronomy For Dummies (Maran & Fienberg) that the Ketab
+         Podcast read in full. Everything is drawn on a canvas from
+         the plate's own numbers — no images, no libraries — so the
+         page weighs nothing and stays sharp at any width.
+         ============================================================ -->
+    <section id="atlas" class="page sm-page" aria-labelledby="atlas-title">
+        <div class="sm-scope">
+            <div class="sm-scope-inner" style="max-width:1120px">
+                <div style="text-align:center;margin-bottom:26px">
+                    <span class="sm-eyebrow">The Wing · Sky Atlas</span>
+                </div>
+
+                <header class="atlas-head">
+                    <h1 class="sm-page-title" id="atlas-title">The Sky, One Plate at a Time</h1>
+                    <p class="atlas-lede">Fifteen small drawings of the things a beginner is actually told to look at — the names we already had for the stars, what a magnitude is, how long your eyes take to open, why the light you see is old, and what happens at the edge of a black hole.</p>
+                    <p class="atlas-source">Drawn from <em>Astronomy For Dummies</em> by Stephen P. Maran &amp; Richard Tresch Fienberg, as read chapter by chapter in <a href="https://youtu.be/Pg4UUHoe-WU" target="_blank" rel="noopener">the Ketab Podcast series</a> — 28 chapters, 10h 41m.</p>
+                </header>
+
+                <div class="atlas-grid">
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas"><canvas data-plate="orion" role="img" aria-label="The constellation Orion drawn as a plate: seven bright stars joined by hairlines, the belt across the middle, and the Orion Nebula glowing below it."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">01 · Naming the sky</p>
+                            <h2 class="atlas-h2">Orion, and the names we already had</h2>
+                            <p class="atlas-text">The book starts where the sky does: with patterns and the words for them. Point at a star to see the Arabic name it has carried for a thousand years — most of the bright ones are Arabic, because most of the bright ones were named here first.</p>
+                            <ul class="atlas-stars">
+                                <li><button type="button" data-star="0">Betelgeuse <span>منكب الجوزاء</span></button></li>
+                                <li><button type="button" data-star="7">Rigel <span>رجل الجبار</span></button></li>
+                                <li><button type="button" data-star="4">Alnilam <span>المنطقة</span></button></li>
+                                <li><button type="button" data-star="2">Bellatrix <span>الناجذ</span></button></li>
+                            </ul>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas"><canvas data-plate="magnitude" role="img" aria-label="A magnitude ladder running from the Sun at minus 26.7, through Sirius at minus 1.5, to the naked-eye limit of 6 and the Hubble limit of 31."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">02 · Brightness</p>
+                            <h2 class="atlas-h2">A smaller number is a brighter thing</h2>
+                            <p class="atlas-text">Magnitudes run backwards, and five steps mean a factor of a hundred. The number that matters most for a beginner is <b>6</b>: that is the faintest star a good sky will hand you with no equipment at all.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas"><canvas data-plate="dark" role="img" aria-label="A dark-adaptation curve rising over thirty minutes, with a kink at ten minutes where the rods take over, full adaptation at twenty, and a white light dropping it back to zero."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">03 · Your own eyes</p>
+                            <h2 class="atlas-h2">Twenty minutes, then the sky doubles</h2>
+                            <p class="atlas-text">Dark adaptation is chemistry, not patience: the retina builds the proteins that see faint light, and it takes about twenty minutes. One white phone screen undoes all of it — which is why every observer carries a red torch.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas"><canvas data-plate="glass" role="img" aria-label="Two circles over a star field: a wide seven-degree circle for 7 by 50 binoculars and a small one-degree circle for a starter telescope."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">04 · First glass</p>
+                            <h2 class="atlas-h2">7 × 50, and why not more</h2>
+                            <p class="atlas-text">Seven times magnification, fifty millimetres of front lens. The book's advice is to start here rather than with a telescope: the field is wide, so you can find things, and the glass is light, so your hands do not shake.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate is-wide">
+                        <div class="atlas-canvas atlas-canvas-tall"><canvas data-plate="lightyear" role="img" aria-label="A ruler of distances in light-years from the Sun and Proxima Centauri to the Orion Nebula and Eta Carinae at seven thousand five hundred light-years."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">05 · Distance</p>
+                            <h2 class="atlas-h2">The light you see tonight left long ago</h2>
+                            <p class="atlas-text">A light-year is a ruler, not a clock: about 9.5 trillion kilometres. Because light takes time to cross it, everything you look at is a photograph of the past. Eta Carinae is 7,500 light-years away — if it has already exploded, the news is still in transit, and the sky will not tell us for another two and a half thousand years.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate is-wide">
+                        <div class="atlas-canvas atlas-canvas-tall"><canvas data-plate="lens" role="img" aria-label="A single quasar on the left, its light bent around a galaxy cluster into four separate paths and a dashed Einstein ring on the right."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">06 · Gravity</p>
+                            <h2 class="atlas-h2">When gravity bends the light</h2>
+                            <p class="atlas-text">Light travels straight; space does not have to. A cluster heavy enough curves the space around it, and the light of one object behind it arrives by several roads at once. One quasar, four images — the sky's only optical illusion that is not an illusion.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas"><canvas data-plate="moon" role="img" aria-label="Eight drawings of the Moon in its phases, from new to full and back, each labelled."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">07 · The Moon</p>
+                            <h2 class="atlas-h2">Eight faces, one orbit</h2>
+                            <p class="atlas-text">The Moon does not change shape; we change our angle on the lit half. 29.5 days from new to new, and the same eight names every month — the first thing worth pointing binoculars at.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas"><canvas data-plate="hr" role="img" aria-label="A Hertzsprung-Russell diagram with temperature running from hot on the left to cool on the right, a diagonal main sequence band, and the Sun, Sirius, Betelgeuse and Proxima marked."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">08 · The stars</p>
+                            <h2 class="atlas-h2">Where the stars live</h2>
+                            <p class="atlas-text">Plot temperature against brightness and the sky sorts itself out: almost every star lands on one diagonal, and that line is where stars spend ninety percent of their lives. Our Sun is on it, unremarkably, in the middle.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas"><canvas data-plate="hole" role="img" aria-label="A black hole drawn from the side: a glowing accretion disk in orange ellipses, a black shadow at the centre and a thin photon ring around it."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">09 · The edge</p>
+                            <h2 class="atlas-h2">The edge of a black hole</h2>
+                            <p class="atlas-text">The black disc is the shadow; the thin bright line around it is light that orbited before escaping. Everything inside the event horizon is on a one-way trip — which is the whole reason these objects are worth a chapter.</p>
+                        </figcaption>
+                    </figure>
+                </div>
+
+                <section class="atlas-more" aria-labelledby="atlas-more-title">
+                    <div class="atlas-index-head">
+                        <h2 class="atlas-h2" id="atlas-more-title">Six more plates, from the back of the book</h2>
+                        <p class="atlas-text">The first nine are what a beginner is told to look at. These six are the rest of the book — what falls, what burns, what is the same shape as us and what is not.</p>
+                    </div>
+
+                    <div class="atlas-grid">
+                        <figure class="atlas-plate">
+                            <div class="atlas-canvas"><canvas data-plate="radiant" role="img" aria-label="A meteor shower drawn as fourteen parallel streaks converging on one point in Perseus, with the comet and its dust trail beside it."></canvas></div>
+                            <figcaption>
+                                <p class="atlas-n">10 · Comets and meteors</p>
+                                <h2 class="atlas-h2">A shower is the Earth walking into a comet</h2>
+                                <p class="atlas-text">The Perseids arrive every August because that is the week the Earth crosses the dust trail of comet Swift–Tuttle. The grains are parallel in space and hit the atmosphere together; they only <b>look</b> like they come from one point because we are inside the stream, looking down its length. Fifty to a hundred an hour, at the peak, with no equipment at all.</p>
+                            </figcaption>
+                        </figure>
+
+                        <figure class="atlas-plate">
+                            <div class="atlas-canvas"><canvas data-plate="sun" role="img" aria-label="The Sun cut open: a hot core, radiative and convective zones, a photosphere at 5,800 kelvin, and a corona at one to two million kelvin, with a pair of sunspots."></canvas></div>
+                            <figcaption>
+                                <p class="atlas-n">11 · The Sun</p>
+                                <h2 class="atlas-h2">We only ever see the skin</h2>
+                                <p class="atlas-text">Every second the core fuses six hundred million tonnes of hydrogen. The light made there spends <b>a hundred thousand years</b> climbing out through the radiative zone, then eight minutes crossing to us. And the outermost layer, the corona, is two hundred times hotter than the surface under it — a problem nobody has finished solving.</p>
+                            </figcaption>
+                        </figure>
+
+                        <figure class="atlas-plate is-wide">
+                            <div class="atlas-canvas atlas-canvas-tall"><canvas data-plate="planets" role="img" aria-label="The nine bodies of the Solar System drawn at one scale: Mercury and Pluto as dots, Earth in orange, and Jupiter eleven times Earth's width."></canvas></div>
+                            <figcaption>
+                                <p class="atlas-n">12 · The planets</p>
+                                <h2 class="atlas-h2">One scale, or it is a lie</h2>
+                                <p class="atlas-text">Every textbook diagram you have seen is false about size, because a true one leaves Mercury as a speck. Jupiter is eleven Earths across and 318 Earths in mass; Pluto is smaller than our own Moon; Ganymede, a moon of Jupiter, is bigger than Mercury. Draw them to one scale and the Solar System stops looking like a family portrait and starts looking like a star with some debris.</p>
+                            </figcaption>
+                        </figure>
+
+                        <figure class="atlas-plate">
+                            <div class="atlas-canvas"><canvas data-plate="galaxies" role="img" aria-label="Three galaxy shapes side by side: a spiral with arms winding outward, an elliptical ball of old stars, and an irregular scatter."></canvas></div>
+                            <figcaption>
+                                <p class="atlas-n">13 · Galaxies</p>
+                                <h2 class="atlas-h2">Three shapes, and a hundred billion stars in each</h2>
+                                <p class="atlas-text">Hubble sorted them by how they look, then spent his life finding out that the look is a <b>history</b>: spirals still have gas and still make stars, ellipticals spent theirs long ago, and irregulars have been pulled apart by something bigger. Ours is a spiral with a bar, and it is one of two trillion.</p>
+                            </figcaption>
+                        </figure>
+
+                        <figure class="atlas-plate">
+                            <div class="atlas-canvas"><canvas data-plate="starlife" role="img" aria-label="Two paths from a nebula: a low-mass star becomes a red giant then a white dwarf; a massive star ends in a supernova, leaving a neutron star or a black hole."></canvas></div>
+                            <figcaption>
+                                <p class="atlas-n">14 · The life of a star</p>
+                                <h2 class="atlas-h2">Mass decides the ending</h2>
+                                <p class="atlas-text">A star is a fight between gravity and fusion, and its mass decides who wins and when. Below about eight Suns it ends as a <b>white dwarf</b> — a cooling ember the size of a planet. Above that it goes supernova and leaves a neutron star, or, past three Suns of core, a black hole. The Sun will never explode; it is not heavy enough to be interesting.</p>
+                            </figcaption>
+                        </figure>
+
+                        <figure class="atlas-plate">
+                            <div class="atlas-canvas"><canvas data-plate="transit" role="img" aria-label="A brightness curve with two dips, a deep one for a Jupiter-sized planet and a shallow one for an Earth-sized planet, with a small planet crossing a star."></canvas></div>
+                            <figcaption>
+                                <p class="atlas-n">15 · Exoplanets</p>
+                                <h2 class="atlas-h2">The planet blinks</h2>
+                                <p class="atlas-text">You cannot see a planet against its star, so you watch the star instead. A Jupiter crossing the disc takes <b>one percent</b> of the light for a few hours; an Earth takes <b>one hundredth of one percent</b>, which is why the first small worlds had to wait for telescopes built to measure noise. Over five thousand have been found this way.</p>
+                            </figcaption>
+                        </figure>
+                    </div>
+                </section>
+
+                <section class="atlas-index" aria-labelledby="atlas-index-title">
+                    <div class="atlas-index-head">
+                        <h2 class="atlas-h2" id="atlas-index-title">The twenty-eight chapters behind the plates</h2>
+                        <p class="atlas-text">The whole of the source read, in order, with the timestamp it starts at. Every one of the fifteen plates above comes from one of these.</p>
+                    </div>
+                    <ol class="atlas-chapters" dir="rtl" lang="ar">
+                        <li><b>00:00:00</b> مقدمة في تسمية النجوم والكوكبات</li>
+                        <li><b>00:25:40</b> تسمية النجوم وفوضى الحركة في الفضاء</li>
+                        <li><b>00:46:10</b> الانضمام لمجتمع الفلك وزيارة المراصد والقباب</li>
+                        <li><b>01:10:34</b> من القباب السماوية إلى فنادق التلسكوبات</li>
+                        <li><b>01:28:52</b> أدوات مذهلة لمراقبة السماء وفك رموز المناظير</li>
+                        <li><b>01:47:30</b> اختيار المنظار المناسب وتخطيط خطواتك الأولى</li>
+                        <li><b>02:09:55</b> النيازك والمذنبات: كرات ثلجية أم ترابية؟</li>
+                        <li><b>02:34:10</b> قصة الذيول والأطباق الطائرة: هل هناك فضائيون؟</li>
+                        <li><b>02:56:02</b> الأرض وقمرها: الثنائي المتطابق وتقدير عمر كوكبنا</li>
+                        <li><b>03:18:29</b> فهم القمر ونظرية الاصطدام العظيم لنشأته</li>
+                        <li><b>03:40:19</b> جيران الأرض الكونيون وعلم الكواكب المقارن</li>
+                        <li><b>03:57:04</b> رصد الكواكب الصخرية والتفوق على كوبرنيكوس</li>
+                        <li><b>04:19:31</b> حزام الكويكبات والأجرام القريبة من الأرض</li>
+                        <li><b>04:46:51</b> الكرات الغازية العملاقة: المشتري وزحل وأقمارهما</li>
+                        <li><b>05:10:31</b> أورانوس ونبتون وبلوتو والبحث عن الكوكب التاسع</li>
+                        <li><b>05:30:18</b> الشمس نجم الأرض وتقنيات الرصد الآمنة</li>
+                        <li><b>05:54:05</b> رصد الشمس بالإسقاط وجولة في المراصد الشمسية</li>
+                        <li><b>06:19:11</b> رحلة إلى النجوم وفهم مخطط هرتزبرونغ-راسل</li>
+                        <li><b>06:42:26</b> الأقزام البنية وكيف تساعد العلماء بمراقبة النجوم</li>
+                        <li><b>07:07:42</b> المجرات: مجرة درب التبانة وما وراءها</li>
+                        <li><b>07:29:26</b> بقايا المستعرات العظمى والعناقيد المجرية الهائلة</li>
+                        <li><b>07:53:59</b> السقوط في الثقوب السوداء وابتلاع النجوم</li>
+                        <li><b>08:17:24</b> أيهما جاء أولاً: الثقب الأسود أم المجرة؟</li>
+                        <li><b>08:40:26</b> كواكب الشموس الأخرى: هل نحن وحدنا؟</li>
+                        <li><b>09:04:20</b> علم الأحياء الفلكي والبحث عن حياة خارج الأرض</li>
+                        <li><b>09:22:34</b> التعمق في المادة المظلمة والمادة المضادة</li>
+                        <li><b>09:46:26</b> الانفجار العظيم وتطور الكون ومصيره</li>
+                        <li><b>10:12:01</b> حقائق غريبة عن الفضاء وموت الانفجار العظيم</li>
+                    </ol>
+                </section>
+
+                <div class="sm-actions sm-actions-end">
+                    <a class="sm-btn ghost" href="#comic">← Comic</a>
+                    <a class="sm-btn" href="#falak">Falak →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+        <section id="falak" class="page sm-page" aria-labelledby="falak-title">
+        <div class="sm-scope">
+            <div class="sm-scope-inner" style="max-width:1120px">
+                <div style="text-align:center;margin-bottom:26px">
+                    <span class="sm-eyebrow">The Wing · <span dir="rtl" lang="ar">الفلك الشرعي</span></span>
+                </div>
+
+                <header class="atlas-head">
+                    <h1 class="sm-page-title" id="falak-title"><span dir="rtl" lang="ar">الفلك الشرعي</span> · the sky as a timekeeper</h1>
+                    <p class="atlas-lede">The Sky Atlas drew the sky as something to look at. This page draws it as something to live by: five daily times, one direction, a month that opens with a crescent, and a year that turns on the sun's declination. Nothing here issues a ruling — it shows the geometry the rulings rest on, and where the schools measure differently.</p>
+                    <p class="atlas-source">Built from <b>دورة في الفلك الشرعي</b> (د. جلال الدين خانجي, معهد الإمام الأعظم أبي حنيفة — 8 lectures, 9h 21m), <b>محاضرات في علم الفلك</b> (ا.د. محمد باسل الطائي — 34 lectures, incl. celestial coordinates and <span dir="rtl" lang="ar">علم الفلك وتحقيق التواريخ</span>), and <b>علم الفلك والسياحة السماوية</b> (م. عصام جودة, شيخ العمود — 4 lectures). The solar equations are Meeus's, the same ones every prayer-time library uses.</p>
+                </header>
+
+                <section class="falak-panel" aria-labelledby="falak-panel-title">
+                    <div class="falak-panel-head">
+                        <h2 class="atlas-h2" id="falak-panel-title">Pick a city — every number below is computed here, not copied</h2>
+                        <p class="atlas-text">The five times come out of three inputs: where you are, which day it is, and which angle your school reads the twilight at. Change the city and watch the answers move — <b>Makkah</b> and <b>Jeddah</b> are 66 km apart and 0.2° apart in qibla; <b>Jakarta</b> faces west-north-west, <b>Istanbul</b> north-west.</p>
+                    </div>
+
+                    <div class="falak-cities" role="group" aria-label="Choose a city">
+                        <button type="button" data-city="makkah" aria-pressed="true" class="is-on"><span dir="rtl" lang="ar">مكة المكرمة</span> · Makkah</button>
+                        <button type="button" data-city="jeddah" aria-pressed="false"><span dir="rtl" lang="ar">جدة</span> · Jeddah</button>
+                        <button type="button" data-city="riyadh" aria-pressed="false"><span dir="rtl" lang="ar">الرياض</span> · Riyadh</button>
+                        <button type="button" data-city="cairo" aria-pressed="false"><span dir="rtl" lang="ar">القاهرة</span> · Cairo</button>
+                        <button type="button" data-city="istanbul" aria-pressed="false"><span dir="rtl" lang="ar">إسطنبول</span> · Istanbul</button>
+                        <button type="button" data-city="jakarta" aria-pressed="false"><span dir="rtl" lang="ar">جاكرتا</span> · Jakarta</button>
+                    </div>
+
+                    <div class="falak-figures">
+                        <table class="falak-table">
+                            <caption>Today in <span id="falak-city">Makkah</span> · local clock</caption>
+                            <tbody id="falak-times">
+                                <tr><th scope="row">FAJR</th><td>—</td></tr>
+                                <tr><th scope="row">SUNRISE</th><td>—</td></tr>
+                                <tr><th scope="row">ZUHR</th><td>—</td></tr>
+                                <tr><th scope="row">ASR</th><td>—</td></tr>
+                                <tr><th scope="row">MAGHRIB</th><td>—</td></tr>
+                                <tr><th scope="row">ISHA</th><td>—</td></tr>
+                                <tr><th scope="row">ASR · HANAFI</th><td>—</td></tr>
+                            </tbody>
+                        </table>
+                        <dl class="falak-readout">
+                            <div><dt>Qibla bearing</dt><dd id="falak-bearing">—</dd></div>
+                            <div><dt>Distance to the Kaaba</dt><dd id="falak-distance">—</dd></div>
+                            <div><dt>Sun's declination today</dt><dd id="falak-dec">—</dd></div>
+                            <div><dt>Fajr / Isha angle used</dt><dd>18.5° · 90 min</dd></div>
+                        </dl>
+                    </div>
+
+                    <p class="falak-note"><b>Read this before you rely on a number.</b> These are computed with the standard solar equations and each city's convention (Umm al-Qura for the Gulf, the Egyptian survey for Cairo, the Muslim World League for Istanbul, Kemenag's 20°/18° for Jakarta), on each city's <b>standard</b> clock offset — daylight saving, where a country keeps it, moves everything by an hour. A real calendar also allows for elevation, refraction at the horizon and a minute or two of precaution. This page is an instrument for understanding, not a calendar: follow your local authority.</p>
+                </section>
+
+                <div class="atlas-grid">
+
+                    <figure class="atlas-plate is-wide">
+                        <div class="atlas-canvas"><canvas data-falak="meridian" role="img" aria-label="The sun's path across the sky from sunrise to sunset, with the meridian marked at the highest point, where Zuhr begins, and the shortest shadow of the day noted."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">01 · <span dir="rtl" lang="ar">خط الزوال</span> · the meridian</p>
+                            <h2 class="atlas-h2">One instant measures the whole day</h2>
+                            <p class="atlas-text">Every time in the five is counted from the moment the sun crosses the <b>meridian</b> — the great circle that runs from the north point of your horizon, over your head, to the south point. That crossing is <span dir="rtl" lang="ar">الزوال</span>, and it is why Zuhr begins at solar noon and not when the clock says twelve. The two differ by up to <b>sixteen minutes</b>, because the Earth's orbit is an ellipse and its axis is tilted; the difference is called the equation of time. At that instant the shadow is the shortest the day will make — <span dir="rtl" lang="ar">ظل الزوال</span> — and that is the length every school subtracts when it measures the shadows for Asr.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate is-wide">
+                        <div class="atlas-canvas atlas-canvas-xltall"><canvas data-falak="prayers" role="img" aria-label="The sun's altitude through one day with the five prayer times marked as angles: Fajr at minus 18.5 degrees, sunrise at the horizon, Zuhr at the transit, Asr at shadow equals length, Maghrib at sunset and Isha ninety minutes later."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">02 · <span dir="rtl" lang="ar">أوقات الصلاة</span> · the five times</p>
+                            <h2 class="atlas-h2">Four kinds of answer</h2>
+                            <p class="atlas-text">Every prayer time is one of four things: an <b>angle below the horizon</b> (Fajr, Isha), <b>the horizon itself</b> (sunrise ends Fajr, sunset begins Maghrib), <b>the transit</b> (Zuhr), or a <b>ratio of shadow to object</b> (Asr — one length, the majority position, or two, the Hanafi one). Nothing else enters, which is why a calculator can produce all five from your latitude and the sun's declination. The schools agree on the shape of the day and differ only on the two angles and the shadow ratio — a difference of minutes at noon and of an hour at the edges.</p>
+                            <table class="falak-methods">
+                                <caption>Where the angles come from</caption>
+                                <thead><tr><th scope="col">Convention</th><th scope="col">Fajr</th><th scope="col">Isha</th></tr></thead>
+                                <tbody>
+                                    <tr><th scope="row">Umm al-Qura · Makkah</th><td>18.5°</td><td>90 min after Maghrib</td></tr>
+                                    <tr><th scope="row">Muslim World League</th><td>18°</td><td>17°</td></tr>
+                                    <tr><th scope="row">Egyptian General Authority</th><td>19.5°</td><td>17.5°</td></tr>
+                                    <tr><th scope="row">Karachi</th><td>18°</td><td>18°</td></tr>
+                                    <tr><th scope="row">ISNA · North America</th><td>15°</td><td>15°</td></tr>
+                                    <tr><th scope="row">Tehran</th><td>17.7°</td><td>14°</td></tr>
+                                    <tr><th scope="row">Jaʿfari</th><td>16°</td><td>14°</td></tr>
+                                </tbody>
+                            </table>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas atlas-canvas-tall"><canvas data-falak="twilight" role="img" aria-label="The sun below the horizon at six, twelve and eighteen degrees, the bands of twilight, and the two dawns: the true dawn that spreads along the horizon and the false dawn that stands up as a column."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">03 · <span dir="rtl" lang="ar">الشفق</span> · the two twilights</p>
+                            <h2 class="atlas-h2">The light that is not the sun</h2>
+                            <p class="atlas-text">The sign for Isha is <span dir="rtl" lang="ar">الشفق</span> — the afterglow — and the schools disagree about <b>which</b> afterglow ends it: the red (Shafiʿi, Maliki, Hanbali) or the white (Hanafi). The red fades first, so the same sunset gives two Isha times, an hour apart at some latitudes, with no astronomy in dispute. Fajr has the mirror problem: it begins with <span dir="rtl" lang="ar">الفجر الصادق</span>, the true dawn that <b>spreads</b> across the horizon, not with <span dir="rtl" lang="ar">الفجر الكاذب</span>, the false dawn that stands <b>up</b> as a column — sunlight scattered off dust in the plane of the solar system, the zodiacal light. The angles 18°, 17°, 15° are attempts to put that spreading light into a number, and none of them is the sky itself.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas atlas-canvas-tall"><canvas data-falak="qibla" role="img" aria-label="An azimuthal map centred on the Kaaba with distance rings, and rays to six cities at their true distance and bearing, with the qibla bearing printed for the chosen city."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">04 · <span dir="rtl" lang="ar">القبلة</span> · the direction</p>
+                            <h2 class="atlas-h2">A bearing, not a compass point</h2>
+                            <p class="atlas-text">The qibla is the <b>initial bearing of the great circle</b> from where you stand to 21.4225°N 39.8262°E — the shortest path on a sphere. It is not "south-east": Jakarta faces 295°, Istanbul 152°, Cairo 136°, Riyadh 244°, and Jeddah — 66 km from the Kaaba — 96°. A straight line drawn on a flat map is not that line; over a few thousand kilometres it leaves the great circle by hundreds of kilometres. Two cities an hour apart in longitude do not face the same way, and the further you are from Makkah, the faster the bearing swings.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas atlas-canvas-tall"><canvas data-falak="hilal" role="img" aria-label="A chart of crescent visibility: elongation across, arc of vision up, with a naked-eye zone, a binocular zone, an impossible zone, and the Danjon limit marked at seven degrees."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">05 · <span dir="rtl" lang="ar">الاستهلال</span> · the crescent</p>
+                            <h2 class="atlas-h2">When the moon can actually be seen</h2>
+                            <p class="atlas-text">A month opens with a sighting, and a sighting is a physics problem with four numbers: <b>elongation</b> (how far the moon has moved from the sun), <b>arc of vision</b> (how high it stands at sunset), the <b>lag</b> (how long it outlasts the sun), and the <b>illumination</b> (how thick the lit sliver is). Below about <b>7°</b> of elongation nobody has ever seen it — the Danjon limit — because the crescent's light cannot climb out of the afterglow. Above about 10.5° of elongation and 5° of altitude, Odeh's criterion says the naked eye should manage; between the two, binoculars and then a telescope. That is why two neighbouring countries can begin the month a day apart: the moon sets at a different time over each. What calculation <b>is</b> agreed on is the negative — if the moon sets before the sun, or the conjunction falls after sunset, no sighting is possible and a claim to have made one is an error of observation.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas atlas-canvas-tall"><canvas data-falak="month" role="img" aria-label="A ring of 354 days with the twelve lunar months divided into 29 and 30 day arcs, showing a year that is eleven days shorter than the solar year."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">06 · <span dir="rtl" lang="ar">الشهر</span> · the month</p>
+                            <h2 class="atlas-h2">29 or 30, and never 31</h2>
+                            <p class="atlas-text">The moon comes back to the same phase in <b>29.53 days</b>, so a month is 29 or 30 days, and twelve of them make <b>354.37</b>. The year is therefore eleven days shorter than the solar one, which is why Ramadan moves eleven days earlier every year and returns to the same season after about <b>33</b>. That drift is not a flaw to be corrected; it is the calendar doing what a lunar calendar does — which is why the fast arrives in winter and in summer, and why the same date is cold in one lifetime and hot in another.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate">
+                        <div class="atlas-canvas atlas-canvas-tall"><canvas data-falak="mansions" role="img" aria-label="A wheel of twenty-eight divisions of the ecliptic, one for each lunar mansion, with a half-lit moon moving from house to house."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">07 · <span dir="rtl" lang="ar">منازل القمر</span> · the houses</p>
+                            <h2 class="atlas-h2">Twenty-eight houses, one a night</h2>
+                            <p class="atlas-text">The moon moves about 13° a night, so the old astronomers cut the ecliptic into <b>28 houses</b> of 12°51′ each and gave each one a name — <span dir="rtl" lang="ar">الشرطان، الثريا، الدبران، الهقعة</span>… In the pre-Islamic calendar the <span dir="rtl" lang="ar">أنواء</span> were rain-stars: the dawn setting of one meant a season had turned. The Prophet rejected the claim that the stars bring rain, but the <b>calendar</b> stayed, and the houses stayed with it — a way of naming where the moon is without an instrument.</p>
+                        </figcaption>
+                    </figure>
+
+                    <figure class="atlas-plate is-wide">
+                        <div class="atlas-canvas atlas-canvas-tall"><canvas data-falak="season" role="img" aria-label="The sun's declination across the year, swinging between plus and minus 23.44 degrees, with the two equinoxes, the two solstices and today's position marked."></canvas></div>
+                        <figcaption>
+                            <p class="atlas-n">08 · <span dir="rtl" lang="ar">ميل الشمس</span> · the turning year</p>
+                            <h2 class="atlas-h2">The year turns, and the times turn with it</h2>
+                            <p class="atlas-text">The sun's declination swings between <b>+23.44°</b> at the June solstice and <b>−23.44°</b> in December. That single number sets the seasons, the length of the day and the shape of every prayer time: in summer Fajr comes early and Isha late, in winter the other way round. Above about <b>48° latitude</b> in summer the sun never reaches 18° below the horizon and there is no true night at all — the problem behind the fiqh answers of <span dir="rtl" lang="ar">تقدير</span> (estimating from the nearest normal day) and <span dir="rtl" lang="ar">أقرب الأيام</span>. The rule underneath is simple: the sky is a clock with a wobble, and the law reads the wobble, not the clock.</p>
+                        </figcaption>
+                    </figure>
+                </div>
+
+                <section class="atlas-index" aria-labelledby="falak-terms-title">
+                    <div class="atlas-index-head">
+                        <h2 class="atlas-h2" id="falak-terms-title">The vocabulary, in one place</h2>
+                        <p class="atlas-text">Every plate above uses these words. They are older than the numbers, and the numbers are only a way of measuring them.</p>
+                    </div>
+                    <dl class="falak-terms">
+                        <div><dt dir="rtl" lang="ar">الزوال</dt><dd><b>Transit.</b> The sun's crossing of the meridian; the instant Zuhr begins and the shadow is shortest.</dd></div>
+                        <div><dt dir="rtl" lang="ar">ظل الزوال</dt><dd><b>The noon shadow.</b> The length every school subtracts when it measures shadows for Asr.</dd></div>
+                        <div><dt dir="rtl" lang="ar">الفجر الصادق</dt><dd><b>True dawn.</b> The light that spreads along the horizon; the start of Fajr.</dd></div>
+                        <div><dt dir="rtl" lang="ar">الفجر الكاذب</dt><dd><b>False dawn.</b> The column of light before true dawn — the zodiacal light; it does not start Fajr.</dd></div>
+                        <div><dt dir="rtl" lang="ar">الشفق الأحمر / الأبيض</dt><dd><b>The red and the white afterglow.</b> Which one ends Isha is the difference between the majority and the Hanafis.</dd></div>
+                        <div><dt dir="rtl" lang="ar">الاستطالة</dt><dd><b>Elongation.</b> The angular distance between sun and moon; under ~7° the crescent cannot be seen.</dd></div>
+                        <div><dt dir="rtl" lang="ar">المكث</dt><dd><b>Lag.</b> How long the moon stays above the horizon after the sun sets.</dd></div>
+                        <div><dt dir="rtl" lang="ar">الاقتران</dt><dd><b>Conjunction.</b> Sun and moon at the same longitude — the astronomical new moon, which is not the same as the first visible crescent.</dd></div>
+                        <div><dt dir="rtl" lang="ar">الاستهلال</dt><dd><b>Sighting the crescent.</b> The act that begins the month in the sighting-based reckoning.</dd></div>
+                        <div><dt dir="rtl" lang="ar">اختلاف المطالع</dt><dd><b>Differing horizons.</b> The reason one sighting may or may not bind another country.</dd></div>
+                        <div><dt dir="rtl" lang="ar">منازل القمر</dt><dd><b>Lunar mansions.</b> The 28 divisions of the ecliptic, one per night of the moon's circuit.</dd></div>
+                        <div><dt dir="rtl" lang="ar">الأنواء</dt><dd><b>Rain-stars.</b> The pre-Islamic star calendar of seasons; the astronomy stayed, the attribution did not.</dd></div>
+                        <div><dt dir="rtl" lang="ar">الميل</dt><dd><b>Declination.</b> The sun's height above the celestial equator, ±23.44°; the engine of the seasons.</dd></div>
+                        <div><dt dir="rtl" lang="ar">التقدير</dt><dd><b>Estimation.</b> The fiqh answer where a sign cannot be observed — e.g. no true night at high latitude.</dd></div>
+                    </dl>
+                </section>
+
+                <section class="atlas-index" aria-labelledby="falak-src-title">
+                    <div class="atlas-index-head">
+                        <h2 class="atlas-h2" id="falak-src-title">Where this came from</h2>
+                        <p class="atlas-text">Three Arabic courses, and the papers behind the numbers. The courses were followed topic by topic, not transcribed; the equations are the published ones.</p>
+                    </div>
+                    <ul class="falak-sources">
+                        <li><a href="https://youtube.com/playlist?list=PLzH2JY5I8SIzh5_e4UKt6ypqH5VsGBZKL" target="_blank" rel="noopener">دورة في الفلك الشرعي — د. جلال الدين خانجي</a><span>8 lectures, 9h 21m · معهد الإمام الأعظم أبي حنيفة. Times, qibla, the crescent, the calendar.</span></li>
+                        <li><a href="https://youtube.com/playlist?list=PLnNjjZvOTY93ufx3w_tcktiC0VgR3NYUm" target="_blank" rel="noopener">محاضرات في علم الفلك — ا.د. محمد باسل الطائي</a><span>34 lectures · celestial coordinates, the zodiac, Kepler, Galileo, Newton, and <span dir="rtl" lang="ar">علم الفلك وتحقيق التواريخ</span>.</span></li>
+                        <li><a href="https://youtu.be/LZdsqB4A0Tw" target="_blank" rel="noopener">علم الفلك والسياحة السماوية — م. عصام جودة</a><span>4 lectures · the origin of the universe, star clusters, the Moon (<a href="https://youtu.be/AXPO29tcUXU" target="_blank" rel="noopener">م03</a>), and celestial phenomena (<a href="https://youtu.be/-xEO1Paa3_Y" target="_blank" rel="noopener">م04</a>).</span></li>
+                        <li><span class="falak-ref">A. Danjon, 1911 · B. Yallop, 1997 · M. Odeh, <i>Experimental Astronomy</i> 18, 2004</span><span>The Danjon limit, Yallop's q, and the four-threshold criterion used by ICOP.</span></li>
+                        <li><span class="falak-ref">J. Meeus, <i>Astronomical Algorithms</i>, ch. 22 &amp; 25</span><span>Solar position and the equation of time — the maths behind every time on this page.</span></li>
+                    </ul>
+                </section>
+
+                <div class="sm-actions sm-actions-end">
+                    <a class="sm-btn ghost" href="#atlas">← Sky Atlas</a>
+                    <a class="sm-btn" href="#timeline">Deep Time →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<section id="timeline" class="page sm-page" aria-labelledby="timeline-title">
+        <div class="sm-scope">
+            <div class="sm-scope-inner" style="max-width:1120px">
+                <div style="text-align:center;margin-bottom:26px">
+                    <span class="sm-eyebrow">The Wing · <span dir="rtl" lang="ar">الزمن السحيق</span></span>
+                </div>
+
+                <header class="atlas-head">
+                    <h1 class="sm-page-title" id="timeline-title"><span dir="rtl" lang="ar">الزمن السحيق</span> · the universe, in three dimensions</h1>
+                    <p class="atlas-lede">Thirteen point eight billion years, from the first ten-to-the-minus-forty-three seconds to the machine you are reading this on. The corridor is 3D: it recedes, it orbits under your hand, and it flies. It is also <b>not one ruler</b> — the page argues with itself about that, and shows you both scales rather than picking one and hoping.</p>
+                    <p class="atlas-source">Fifteen stations, each carrying how its date is known — <b>measured</b>, <b>calculated</b>, <b>simulated</b> or <b>illustrative</b>. The age of the universe is Planck 2018 (13.787 ± 0.020 Gyr); recombination, the dark ages, reionization and the first galaxies follow the standard ΛCDM staging, with JWST's early galaxies kept where the observations are. In Arabic, the same ground is covered by <b>نشأة وتطور الكون</b> (م. عصام جودة, شيخ العمود).</p>
+                </header>
+
+                <figure class="atlas-plate is-wide tl-hero">
+                    <div class="atlas-canvas timeline-canvas">
+                        <canvas data-time="corridor" role="img" tabindex="0" aria-label="A 3D corridor of cosmic time seen in perspective, which can be played as a cinematic tour with the space bar: fifteen glowing rings recede from the Big Bang at the near end to the present day far away, joined by two rails and a dust field. Each ring is tinted by the temperature of the universe at that moment, from white hot at the start to cold blue at the present, with a key in the lower-left corner and a running age readout in the upper right. The selected station is orange. Use the scrubber, the station buttons or the arrow keys to move; drag to orbit."></canvas>
+                    </div>
+                    <figcaption>
+                        <p class="atlas-n">01 · the corridor</p>
+                        <h2 class="atlas-h2">Fifteen rooms, three clocks</h2>
+                        <p class="atlas-text">Each ring is a station in time, and the camera is inside the corridor rather than looking at it. Drag to orbit, scroll to fly, click a ring to open it. The three brackets at the foot are the three segments: the corridor <b>changes scale twice</b>, because it has to — see plate 02, which is the same fifteen stations on one honest logarithmic ruler, and then on a linear one, where fourteen of them pile into the first two pixels. And the colour is not decoration: <b>it is the temperature of the universe at that ring</b> — white at 10³² K, ember red at recombination's 3,000 K, and cold blue for everything since, down to 2.7255 K today. The key sits in the lower-left corner, and the top-right corner counts the time at the playhead continuously instead of snapping between stations.</p>
+                    </figcaption>
+                </figure>
+
+                <div class="tl-controls">
+                    <div class="tl-scrub">
+                        <label for="timeline-scrub">Fly to a moment</label>
+                        <input id="timeline-scrub" type="range" min="0" max="1000" value="0" step="1"
+                               aria-label="Position in the corridor, from the Big Bang to now" aria-valuetext="Big Bang">
+                    </div>
+                    <button type="button" id="timeline-play" class="sm-btn ghost" aria-pressed="false">Play the thirteen billion years</button>
+                    <button type="button" data-cinema class="sm-btn ghost" aria-pressed="false">Cinema</button>
+                    <p class="tl-hint"><b>Space</b> plays the tour · <b>← →</b> step · <b>Home / End</b> jump · <b>F</b> or <i>Cinema</i> takes the plate full screen · drag to orbit · scroll to fly · every station has an address of its own, e.g. <code>#timeline/stars</code></p>
+                </div>
+
+                <div class="tl-stations" role="group" aria-label="Jump to a station">
+                    <button type="button" data-station="planck" aria-pressed="true" class="is-on">01 · Planck</button>
+                    <button type="button" data-station="inflation" aria-pressed="false">02 · Inflation</button>
+                    <button type="button" data-station="particles" aria-pressed="false">03 · Particles</button>
+                    <button type="button" data-station="nucleo" aria-pressed="false">04 · Nuclei</button>
+                    <button type="button" data-station="recomb" aria-pressed="false">05 · First light</button>
+                    <button type="button" data-station="dark" aria-pressed="false">06 · Dark ages</button>
+                    <button type="button" data-station="stars" aria-pressed="false">07 · First stars</button>
+                    <button type="button" data-station="galaxies" aria-pressed="false">08 · First galaxies</button>
+                    <button type="button" data-station="reion" aria-pressed="false">09 · Reionization</button>
+                    <button type="button" data-station="milkyway" aria-pressed="false">10 · Milky Way</button>
+                    <button type="button" data-station="solar" aria-pressed="false">11 · Sun and Earth</button>
+                    <button type="button" data-station="life" aria-pressed="false">12 · First life</button>
+                    <button type="button" data-station="oxygen" aria-pressed="false">13 · Oxygen</button>
+                    <button type="button" data-station="animals" aria-pressed="false">14 · Animals</button>
+                    <button type="button" data-station="now" aria-pressed="false">15 · Now</button>
+                </div>
+
+                <section class="tl-panel" aria-labelledby="tl-panel-title" aria-live="polite">
+                    <div class="tl-panel-main">
+                        <p class="tl-n"><span data-time-n>01 / 15</span> · <span data-time-known>inferred</span></p>
+                        <h2 class="atlas-h2" id="tl-panel-title"><span data-time-name>The Planck epoch</span> <span class="tl-ar" dir="rtl" lang="ar" data-time-ar>عصر بلانك</span></h2>
+                        <p class="atlas-text tl-date" data-time-date>10⁻⁴³ s</p>
+                        <p class="atlas-text" data-time-text></p>
+                    </div>
+                    <dl class="tl-facts">
+                        <div><dt>How this date is known</dt><dd data-time-known>inferred</dd></div>
+                        <div><dt>Temperature then</dt><dd data-time-temp>~10³² K</dd></div>
+                        <div><dt>Share of cosmic time elapsed</dt><dd data-time-frac>0.0000 %</dd></div>
+                        <div><dt>One thing to keep</dt><dd data-time-fact></dd></div>
+                    </dl>
+                </section>
+
+                <div class="tl-legend" role="note" aria-label="How the date of each station is known">
+                    <p class="tl-legend-head">Every station says how its date is known. Four words, borrowed from <a href="https://github.com/Nayruuu/my-universe" target="_blank" rel="noopener">my-universe</a>, and used strictly:</p>
+                    <ul>
+                        <li><b data-known="measured">measured</b><span>A number that came out of an instrument — a redshift, a meteorite, a particle collider.</span></li>
+                        <li><b data-known="calculated">calculated</b><span>Computed from measured things plus a model: ΛCDM, stellar models, a distance integral. The maths is solid; the model is the assumption.</span></li>
+                        <li><b data-known="simulated">simulated</b><span>Nobody has seen this. It is what the simulations say happens between the things we can see — the dark ages, the first stars.</span></li>
+                        <li><b data-known="illustrative">illustrative</b><span>The picture or the staging is drawn, not observed. Nothing on the timeline is this, except the corridor itself.</span></li>
+                    </ul>
+                </div>
+
+                <figure class="atlas-plate is-wide">
+                    <div class="atlas-canvas atlas-canvas-xltall">
+                        <canvas data-time="ruler" role="img" aria-label="A single logarithmic time axis covering 60.6 decades from ten to the minus forty-three seconds to thirteen point eight billion years, with the fifteen stations numbered where they truly fall: eleven of them bunched inside the last four per cent. An inset magnifies the final 4.6 decades, and beneath, a linear axis shows fourteen of the fifteen stations collapsed into the first two pixels."></canvas>
+                    </div>
+                    <figcaption>
+                        <p class="atlas-n">02 · the true ruler</p>
+                        <h2 class="atlas-h2">The corridor is lying, and here is the size of the lie</h2>
+                        <p class="atlas-text">One logarithmic axis, to scale, 60.6 decades long. Put the fifteen stations where they actually fall and the story disappears into a sliver at the right-hand end — so the inset magnifies that sliver, and the grey bar at the foot does the same thing on a <b>linear</b> axis, where fourteen stations pile into the first two pixels and only <i>now</i> survives. Plate 01 spreads them out on purpose. This plate is what that costs.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="atlas-plate is-wide">
+                    <div class="atlas-canvas atlas-canvas-xltall">
+                        <canvas data-time="calendar" role="img" aria-label="The cosmic calendar: thirteen point eight billion years compressed into one year, January to December, with the first nine stations inside January, a magnified January strip where the dark ages, the first stars, the first galaxies and reionization are days apart, a list of the mid-year stations from the Sun to animals, and a final bar where the last thirty seconds of 31 December hold the first farms, writing, Rome, the printing press and now."></canvas>
+                    </div>
+                    <figcaption>
+                        <p class="atlas-n">03 · the calendar</p>
+                        <h2 class="atlas-h2">One year, and the last thirty seconds</h2>
+                        <p class="atlas-text">Carl Sagan's calendar, computed rather than quoted: one year is 13.8 billion years, one day is 37.8 million, and <b>one second is 437 years</b>. The Big Bang is on 1 January at midnight and every cosmic station is over by the third week of January — that is what the magnified January strip is for, and even there the first five stations are one mark. The Sun is born on 1 September. Animals arrive on 17 December. Everything anyone has ever farmed, built or written happens in the last <b>thirty seconds</b> of 31 December: writing at 23:59:48, Rome at 23:59:55, the printing press at 23:59:58.7.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="atlas-plate is-wide">
+                    <div class="atlas-canvas atlas-canvas-light">
+                        <canvas data-time="light" role="img" aria-label="Four emitters and their light: the cosmic microwave background, GN-z11, the end of reionization and the gas that became the Sun. Each bar starts where the light set out, for the microwave background only 41 million light-years away, and ends where the source is today, 45.2 billion light-years away, with the present-day recession speed and the light travel time labelled. Andromeda sits at the same distance both times, because it is not receding."></canvas>
+                    </div>
+                    <figcaption>
+                        <p class="atlas-n">04 · the light path</p>
+                        <h2 class="atlas-h2">How far away is that light <i>now</i>?</h2>
+                        <p class="atlas-text">A distance printed next to a deep-field galaxy is almost never the distance the light travelled. The CMB set out when the matter that emitted it was <b>41 million light-years</b> from where we are now; the light has been travelling for 13.79 billion years; and that matter is today <b>45.2 billion light-years</b> away, receding at 3.1 times the speed of light. All three numbers come from one integration over Planck 2018's H₀, Ω<sub>m</sub> and Ω<sub>Λ</sub> — not from a table — and Andromeda is on the plate to show the exception: 2.54 million light-years then, 2.54 million now, because it is falling towards us.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="atlas-plate is-wide">
+                    <div class="atlas-canvas atlas-canvas-spacetime">
+                        <canvas data-time="spacetime" role="img" aria-label="A spacetime diagram of the universe in three coordinate systems, switched below. Our worldline is the orange vertical line at the left edge; our past light cone is the pale curve that carries every galaxy we can see; the particle horizon is how far light has come since the Big Bang; the event horizon bounds the light that can still reach us; the Hubble sphere marks where expansion carries things away at the speed of light. In proper distance galaxies move and the light cone is a teardrop; in comoving distance they stand still; in conformal time light travels at forty-five degrees and every horizon becomes a straight line."></canvas>
+                    </div>
+                    <div class="sp-controls" role="group" aria-label="Coordinate system">
+                        <button type="button" data-spacetime="proper" class="is-on" aria-pressed="true">Proper distance</button>
+                        <button type="button" data-spacetime="comoving" aria-pressed="false">Comoving</button>
+                        <button type="button" data-spacetime="conformal" aria-pressed="false">Conformal time</button>
+                    </div>
+                    <figcaption>
+                        <p class="atlas-n">05 · spacetime, three ways</p>
+                        <h2 class="atlas-h2">The same universe, three coordinate systems, one light cone</h2>
+                        <p class="atlas-text">This is the figure cosmologists actually use, computed here from two integrals over the scale factor — cosmic time and conformal time — so every curve follows from Planck 2018's numbers rather than being drawn by eye. <b>In proper distance</b> the light cone is a <i>teardrop</i>: early on, expansion carried light away from us faster than it could make headway, and the most distant galaxies we see now were once receding. <b>In comoving coordinates</b> the galaxies stand still and only the light moves. <b>In conformal time</b> light travels at exactly 45°, every horizon straightens into a line, and the whole causal structure of the universe — what could ever have influenced what — becomes a triangle. Press the three buttons: nothing on the diagram moves through space; only the coordinate system does.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="atlas-plate is-wide">
+                    <div class="atlas-canvas atlas-canvas-axis">
+                        <canvas data-time="axis" tabindex="0" role="img" aria-label="The same fifteen stations on one logarithmic axis of sixty point six decades, arranged in four parallel lanes by how each date is known: nine measured, four calculated, two simulated, and one empty lane for illustrative. A strip across the top shows the whole extent with the part you are looking at marked in orange. Wheel or the plus and minus buttons change the window, dragging pans it, double-clicking restores the whole axis, and clicking a station takes the corridor above to it."></canvas>
+                    </div>
+                    <div class="sp-controls tl-axis-controls" role="group" aria-label="Zoom the time axis">
+                        <button type="button" data-axis="out" aria-label="Zoom out one step">&#8722;</button>
+                        <button type="button" data-axis="in" aria-label="Zoom in one step">+</button>
+                        <button type="button" data-axis="reset">The whole axis</button>
+                        <span class="tl-axis-hint">wheel to zoom · drag to travel · double-click to reset</span>
+                    </div>
+                    <figcaption>
+                        <p class="atlas-n">06 &middot; the axis itself</p>
+                        <h2 class="atlas-h2">The same fifteen stations, and the window you choose</h2>
+                        <p class="atlas-text">Plates 02 and 03 admit that the corridor has three scales; this one hands the scale over. Everything sits on the single honest logarithmic axis, in four lanes according to <b>how each date is known</b> &mdash; nine measured, four calculated, two simulated, and one lane left empty for <i>illustrative</i>, because nothing here is invented. Zoom, and the reason the page exists becomes visible: the Planck epoch, inflation, the particle soup and the first nuclei are four marks inside the width of a letter on the full axis, and they separate only when you open the decade they are in. The orange band at the top is always the whole 60.6 decades, with the part you are looking at lit.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="atlas-plate is-wide">
+                    <div class="atlas-canvas atlas-canvas-web">
+                        <canvas data-time="web" tabindex="0" role="img" aria-label="A two-dimensional simulation of the growth of the cosmic web: 55,480 particles start on an even grid and each one moves in a straight line along the gradient of a seeded random field, scaled by a growth factor. Voids empty, sheets form, then filaments, then bright nodes where the filaments meet. The slider below runs the growth from almost uniform to past the first fold, where two streams cross and the approximation stops being valid."></canvas>
+                    </div>
+                    <div class="sp-controls tl-web-controls" role="group" aria-label="Run the simulation">
+                        <label for="timeline-growth">Growth</label>
+                        <input id="timeline-growth" type="range" min="2" max="160" value="100" step="1"
+                               aria-label="Growth factor of the displacement field, from almost uniform to past the first fold">
+                        <button type="button" data-web="play" aria-pressed="false">Run it</button>
+                        <button type="button" data-web="reset">Start of the run</button>
+                    </div>
+                    <figcaption>
+                        <p class="atlas-n">07 &middot; the web, simulated</p>
+                        <h2 class="atlas-h2">Fifty-five thousand particles, and no gravity at all</h2>
+                        <p class="atlas-text">This is not a photograph of the cosmic web or a still from someone else's render: it is a <b>two-dimensional Zel&rsquo;dovich approximation</b>, computed here. Particles begin on a nearly regular grid; a seeded random field gives each one a direction, and a single growth factor scales how far it has travelled along that line. Nothing pulls on anything. Yet voids empty, sheets form, the sheets break into filaments, and the filaments meet at nodes — which is why the approximation is still used to make the initial conditions of real cosmological simulations. It is exact <b>only until the first caustic</b>: push the growth past the fold and two streams cross, where real gravity takes over and this model has nothing more to say. The run is seeded, so it is the same web every visit: <b>55,480 particles on a 380 &times; 146 grid in a 240 Mpc box</b>, one cell 0.63 Mpc, with the growth factor's redshift shown beside it. The slider starts at today and runs back to a nearly uniform field; the buttons run it forward on their own.</p>
+                    </figcaption>
+                </figure>
+
+                <details class="tl-table-wrap">
+                    <summary>The same fifteen stations as a table — for screens that cannot draw the corridor</summary>
+                    <div data-time-table><noscript><p class="atlas-text">Open this page with JavaScript to load the table.</p></noscript></div>
+                </details>
+
+                <section class="falak-panel" aria-labelledby="tl-sources-title">
+                    <div class="falak-panel-head">
+                        <h2 class="atlas-h2" id="tl-sources-title">What this page was built from</h2>
+                        <p class="atlas-text">The project brief for this page was <i>search for similar work first</i>, so the list is the search: the visualisations that solved a piece of this problem, and what was taken from each. The plan and the rejected ideas are in <code>docs/plans/TIMELINE-PLAN.md</code>.</p>
+                    </div>
+                    <ul class="falak-sources">
+                        <li><a href="https://github.com/anshvermadev/Cosmic-Particle-Timeline" target="_blank" rel="noopener">ORIGIN — Cosmic Particle Timeline</a><span>13.8 Gyr in 26,000 particles, 39 scenes, keyboard jumps. Taken: the playhead, the keyboard grammar, respect for reduced motion. Not taken: the audio and the particle count.</span></li>
+                        <li><a href="https://github.com/russellambriz/early-universe" target="_blank" rel="noopener">early-universe — the first second</a><span>Planck → inflation → electroweak → quark, with temperatures and an honest note that the earliest physics is speculative. Taken: the epoch table and that caveat.</span></li>
+                        <li><a href="https://github.com/Nayruuu/my-universe" target="_blank" rel="noopener">my-universe — a 3D map with a timeline</a><span>Separates measured, calculated, simulated and illustrative data. Taken: every station on this page says how its date is known.</span></li>
+                        <li><a href="https://github.com/astrotomato/cosmic-truths" target="_blank" rel="noopener">cosmic-truths — part 4, the cosmic timeline</a><span>A single-file three.js timeline whose camera radius is keyframed per epoch and where <b>nothing is ever hidden</b>: the early content stays on screen instead of being deleted. Taken: the camera dolly per station, and the rule that a station never disappears. Not taken: the tool's WebGL dependency.</span></li>
+                        <li><a href="https://github.com/pandakingpunc/cosmic-web-atlas" target="_blank" rel="noopener">cosmic-web-atlas — look back in time</a><span>Draws the sphere the light set out from as well as the distance to it today, and labels the invented filler as estimated. Taken: plate 04, and the habit of printing both distances — 41 Mly when it left, 45.2 Gly now.</span></li>
+                        <li><a href="https://github.com/yufengwolf/size-of-space" target="_blank" rel="noopener">size-of-space — 24 orders of magnitude</a><span>79 objects, GLSL, shareable <code>#compare=a,b</code> links. Taken: a station is addressable, so <code>#timeline/stars</code> opens at the first stars.</span></li>
+                        <li><a href="https://github.com/UTKARSH-ai-design/UNIVERSE-Xplorer" target="_blank" rel="noopener">UNIVERSE-Xplorer</a><span>A single-file three.js scale tour that discloses its compression. Taken: disclose, do not hide.</span></li>
+                        <li><a href="https://oberbrunner.com/blog/deep-timeline" target="_blank" rel="noopener">Deep Timeline — a log-scaled timeline of the universe</a><span>The closest ancestor: each segment ten times the length of the last, from a 40-foot paper tape in a 1970s classroom. Taken: the log axis, and the decision to also show what it hides.</span></li>
+                        <li><a href="https://news.berkeley.edu/2012/03/14/chronozoom-a-deep-dive-into-the-history-of-everything/" target="_blank" rel="noopener">ChronoZoom (Walter Alvarez, UC Berkeley)</a><span>Zoom from 13.8 Gyr to a single document. Taken: semantic zoom — the amount of time per metre is allowed to change, provided it is labelled.</span></li>
+                        <li><a href="https://www.youtube.com/results?search_query=melodysheep+timelapse+of+the+entire+universe" target="_blank" rel="noopener">melodysheep — <i>Timelapse of the Entire Universe</i> / <i>Timelapse of the Future</i></a><span>13.8 Gyr at 22 million years a second, and in the Long Now interview, the source: Carl Sagan's cosmic calendar. Taken: the pace, the counter, the calendar.</span></li>
+                        <li><a href="https://youtu.be/LZdsqB4A0Tw" target="_blank" rel="noopener">نشأة وتطور الكون — م. عصام جودة (شيخ العمود)</a><span>The Arabic treatment of the same ground, already cited in the wing. Taken: the framing of the early universe for an Arabic-reading audience.</span></li>
+                        <li><span class="falak-ref">Planck Collaboration 2018 · ΛCDM staging · JWST GN-z11</span><span>13.787 ± 0.020 Gyr; recombination at 380,000 yr and z ≈ 1100; reionization complete by ~1 Gyr.</span></li>
+                    </ul>
+                </section>
+
+                <div class="sm-actions sm-actions-end">
+                    <a class="sm-btn ghost" href="#falak">← الفلك الشرعي</a>
+                    <a class="sm-btn" href="#worlds">Explore →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+        <section id="worlds" class="page" aria-labelledby="worlds-title">
         <div class="wrap">
             <p class="sm-eyebrow">The Wing · Explore</p>
             <h1 class="sm-page-title" id="worlds-title">Explore by Worlds</h1>
@@ -3407,7 +4025,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
     <script type="module" src="js/globe.js"></script>
     <script type="module" src="js/planets-extra.js"></script>
     <script src="js/dual-craft.js"></script>
-    <script type="module" src="js/viewer.js?v=5.6"></script>
+    <script type="module" src="js/viewer.js?v=6.10"></script>
     <script>
         const c = document.getElementById('st'), x = c.getContext('2d'); let W, H, S = [], SH = [];
         function rs() { W = c.width = innerWidth; H = c.height = innerHeight; S = Array.from({ length: Math.min(260, W * H / 6000 | 0) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.5 + .3, p: Math.random() * 6.28, v: Math.random() * .03 + .01, d: Math.random() * .15 + .03 })) }
@@ -3419,9 +4037,9 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             SH = SH.filter(t => t.l < 70); requestAnimationFrame(dr)
         }
         dr();
-        // Two fixed lines: the first types out, then the second, and SOLVIX
-        // lands as the last thing typed instead of popping in afterwards.
-        const TAG_LINES = ['A journey beyond the stars…', 'Discover the universe with ', 'SOLVIX'];
+        // Two fixed lines: the first types out, then the second, and the
+        // wing's own name lands as the last thing typed instead of popping in.
+        const TAG_LINES = ['A journey beyond the stars…', 'Discover the universe with ', 'Everyday Engineering'];
         const tagParts = [document.getElementById('tag-a'), document.getElementById('tag-b'), document.getElementById('tag-c')];
         let tm;
         let tw;
@@ -3491,18 +4109,19 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         })();
 
         /* ------------------------------------------------------------------ */
-        /* Solvix audio identity                                              */
+        /* the wing's audio identity                                          */
         /* Three short original cues, one for each part of the site: the calm  */
         /* space loop (home and worlds), the storytelling loop that sits under */
         /* the narration on the equipment pages, and a 16-bit chiptune for the */
         /* games. Every note is written here and played by a small sequencer,  */
         /* so nothing is downloaded and nothing belongs to anyone else.        */
         /* ------------------------------------------------------------------ */
-        const SolvixAudio = (() => {
+        const WingAudio = (() => {
             /* Sound is part of the visit: it is on every time the site opens, and
                only the visitor's own click in the header can silence it. */
             const prefs = { music: true, fx: true };
-            try { localStorage.removeItem('solvix.audio') } catch (e) { }
+            /* the old key is cleared on first run; sound preference starts over */
+            try { localStorage.removeItem('wing.audio'); localStorage.removeItem('wing.audio.legacy') } catch (e) { }
 
             sfx.on = prefs.fx;
 
@@ -4014,7 +4633,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 }
             };
         })();
-        window.SolvixAudio = SolvixAudio;
+        window.WingAudio = WingAudio;
         const AR = ["مرحباً أيها القمريون! هل تعرفون من أنا؟ أنا إيجل، المركبة القمرية لأبولو 11، وأول مركبة مأهولة هبطت على القمر! بدأت مغامرتي في 16 يوليو 1969 على متن صاروخ ساتورن الخامس العملاق، أحمل رائدين شجاعين: نيل أرمسترونغ وباز ألدرين. وبعد أربعة أيام، في 20 يوليو، هبطت في منطقة بحر الهدوء. وعندما لمسنا السطح قال أرمسترونغ: هيوستن، هنا قاعدة الهدوء. لقد هبط النسر.", "تخيلوا يا قمريون، لم أكن وحدي في هذه المغامرة! كان معنا ثلاثة رواد: نيل أرمسترونغ وباز ألدرين وميشيل كولينز، الذي بقي في المركبة القيادية يدور فوقنا. في 21 يوليو 1969 نزل أرمسترونغ إلى سطح القمر وقال: هذه خطوة صغيرة لإنسان، وقفزة عملاقة للبشرية. ولحقه ألدرين بعد 19 دقيقة ووصف السطح بأنه عزلة رائعة. كشفنا اللوحة التذكارية، ورفعنا العلم الأمريكي، وتحدثنا مع الرئيس نيكسون بالراديو، وصنعنا التاريخ!", "انظروا ماذا وجدت يا قمريون! القمر مليء بالكنوز الخفية. جمع رائداي 21.55 كيلوغراماً من الصخور والتربة وعينات الأنابيب لتعود إلى الأرض، وقطعا نحو 250 متراً حولي. وأحضرنا مختبراً علمياً أيضاً! حزمة إيزب درست الزلازل القمرية وتراكم الغبار والإشعاع. وبعد ساعة و41 دقيقة على السطح، عاد ألدرين إليّ أولاً ثم أرمسترونغ، وأغلقنا الباب بإحكام.", "تعرفوا على أجزائي! لكل جزء فيّ وظيفة خاصة يا قمريون! تعالوا نلقِ نظرة قريبة ونكتشف ماذا يفعل كل جزء. هل أنتم مستعدون للاستكشاف؟", "من أنا برأيكم يا قمريون؟ أنا إنتريبيد، المركبة القمرية لأبولو 12، وثاني مركبة مأهولة تهبط على القمر! انطلقت في 14 نوفمبر 1969 على متن صاروخ ساتورن الخامس العملاق، أحمل القائد بيت كونراد وآلان بين. وفي 19 نوفمبر هبطت في محيط العواصف، على بعد 180 متراً فقط من المسبار سيرفيور 3، في أول هبوط دقيق في تاريخ القمر!", "تخيلوا يا قمريون! استكشف رائداي القمر لمدة 7 ساعات و45 دقيقة في رحلتي مشي، بينما انتظر ريتشارد غوردون في المدار فوقنا. نزلا إلى فوهة سيرفيور لزيارة سيرفيور 3 وأعادا نحو 10 كيلوغرامات من أجزائه، إضافة إلى 34.35 كيلوغراماً من الصخور والتربة!", "تركت هدية خلفي يا قمريون! نصب رائداي محطة علمية تعمل بالطاقة النووية بستة أجهزة تستمع للزلازل القمرية وتقيس الرياح الشمسية. واستمرت في إرسال الاكتشافات إلى الأرض حتى 30 سبتمبر 1977، قرابة ثماني سنوات! وعندما ارتطمت مرحلة الصعود الخاصة بي بالقمر، سببت أول زلزال قمري اصطناعي مسجل.", "لكل جزء فيّ وظيفة خاصة يا قمريون! من مرحلة الهبوط الثمانية الأضلاع بأرجلها الأربع، إلى مقصورة الطاقم بنافذتيها المثلثتين ومحرك الهبوط بقوة 45 ألف نيوتن، ساعدتني كل قطعة على الهبوط بأمان. هل أنتم مستعدون للاستكشاف؟", "مرحباً يا قمريون! نحن مسابير سيرفيور، مسابير ناسا الآلية إلى القمر في الستينيات! هبط خمسة منا بين 1966 و1968. كانت مهمتنا إثبات أن الهبوط الناعم على القمر ممكن، وأن تربته صلبة بما يكفي ليمشي عليها رواد أبولو بأمان!", "نحن عائلة يا قمريون، لكن لكل منا بيته! هبطت سيرفيور 1 و3 و5 و6 على سهول مستوية مثل محيط العواصف وبحر الهدوء لاستكشاف أماكن آمنة لأبولو. أما سيرفيور 7 فهبطت قرب فوهة تيكو الصخرية لتستكشف المرتفعات الوعرة!", "فعلنا أكثر مما توقع أي أحد! سيرفيور 1 حققت أول هبوط ناعم لأمريكا على القمر عام 1966 وأرسلت 11,240 صورة. سيرفيور 3 حفرت خنادق بعمق 17.5 سنتيمتراً وزارها رواد أبولو 12 عام 1969. وسيرفيور 6 قامت بأول إقلاع من القمر وقفزت ثلاثة أمتار! معاً أرسلنا قرابة 90 ألف صورة.", "لكل جزء فينا وظيفة خاصة يا قمريون! من ألواحنا الشمسية التي جمعت ضوء الشمس إلى كاميرات التلفاز ومجارف التربة الآلية، ساعدتنا كل قطعة على استكشاف القمر. هل أنتم مستعدون؟", "مرحباً يا قمريون! نحن فايكنغ 1 وفايكنغ 2، أول مسبارَي هبوط لناسا يعملان بنجاح على المريخ! هبطنا عام 1976 ولا نزال في الأماكن نفسها. كانت مهمتنا التقاط أول صور واضحة من سطح المريخ، ورصد طقسه، وإجراء ثلاث تجارب بيولوجية على التربة بحثاً عن علامات للحياة!", "نحن توأمان يا قمريون، لكننا هبطنا على بعد 6500 كيلومتر من بعضنا! هبطت فايكنغ 1 في سهل كرايس، أي السهل الذهبي، في 20 يوليو 1976 وسط كثبان رملية وصخور. وهبطت فايكنغ 2 في سهل يوتوبيا في 3 سبتمبر 1976، وهو سهل صخري مستوٍ يتشكل فيه الصقيع الأبيض شتاءً!", "صُنعنا لنعمل 90 يوماً، لكننا عملنا سنوات في أماكننا! عملت فايكنغ 1 أكثر من 6 سنوات حتى نوفمبر 1982، ودرست فايكنغ 2 سهل يوتوبيا قرابة 4 سنوات حتى أبريل 1980. معاً أرسلنا 4500 صورة من السطح واكتشفنا العناصر الكيميائية الأساسية للحياة!", "لكل جزء فينا وظيفة خاصة يا قمريون! من مولدات الطاقة النووية وصواري الطقس إلى الكاميرات ومجارف التربة التي غذّت مختبراتنا البيولوجية، ساعدتنا كل قطعة على استكشاف الكوكب الأحمر. هل أنتم مستعدون؟", "مرحباً يا قمريون! أنا سوجورنر، أول مركبة جوالة لناسا على المريخ! هبطت في 4 يوليو 1997 داخل مسبار مارس باثفايندر بفضل وسائد هوائية عملاقة مرتدة! كانت مهمتي إثبات أن مركبة آلية تستطيع التجول على المريخ ودراسة صخوره وتربته. ووجدت حصى مستديراً يدل على أن المريخ كان دافئاً ورطباً قديماً!", "استكشفت أنا وباثفايندر وادي آريس، وهو وادٍ مستوٍ حفرته فيضانات قديمة، حيث ارتدّ باثفايندر 15 مرة قبل أن يفتح منحدراتي! واقتربت من صخور مريخية ضخمة سُمّيت بارناكل بيل ويوغي لأختبر مما تتكون!", "حجمي بحجم فرن ميكروويف فقط، 10.6 كيلوغرامات، لكنني فقت كل التوقعات! صُنعت لسبعة أيام فقط، لكنني استكشفت المريخ 83 يوماً مريخياً حتى سبتمبر 1997. التقطت 550 صورة واختبرت أكثر من 15 صخرة مريخية. واليوم أبقى في وادي آريس رائدةً لكل المركبات الجوالة!", "لكل جزء فيّ وظيفة خاصة يا قمريون! من لوحي الشمسي المسطح إلى عجلاتي الست وجهاز تحليل الصخور، ساعدتني كل قطعة على استكشاف الكوكب الأحمر. هل أنتم مستعدون؟", "مرحباً يا قمريون! نحن لسنا واحداً بل مستكشفان آليان مغامران! نحن سبيريت وأوبورتيونيتي، توأما ناسا الجوالان على المريخ، وهبطنا على جانبين متقابلين من الكوكب الأحمر في يناير 2004. كانت مهمتنا دراسة صخور المريخ وتربته والبحث عن أدلة على الماء. واكتشفنا دليلاً على وجود ماء سائل على المريخ منذ زمن بعيد جداً!", "نحن توأمان لكن لكلٍّ منا مكان هبوط مختلف! هبطت سبيريت في فوهة غوسيف التي ظن العلماء أنها كانت بحيرة. وهبطت أوبورتيونيتي في سهل ميريديياني حيث دلّت المعادن على وجود ماء قديماً.", "قطعنا مسافات أبعد بكثير مما توقع أحد! قطعت سبيريت 7.7 كيلومترات على المريخ قبل انتهاء مهمتها. وقطعت أوبورتيونيتي 45.16 كيلومتراً مذهلة قبل أن ينقطع الاتصال بها في يونيو 2018، لتصبح من أطول المستكشفين الآليين سيراً على عالم آخر!", "لكل جزء فينا وظيفة خاصة يا قمريون! من ألواحنا الشمسية التي جمعت ضوء الشمس إلى كاميراتنا التي التقطت مناظر رائعة للمريخ، ساعدتنا كل قطعة على استكشاف الكوكب الأحمر. هل أنتم مستعدون؟", "مرحباً يا قمريون! نحن فينيكس التي هبطت في مايو 2008، وإنسايت التي هبطت في نوفمبر 2018، مسباران آليان بجسم واحد ثلاثي الأرجل وأجنحة شمسية دائرية! بدونا متشابهين لكن لكلٍّ مهمة: حفرت فينيكس التربة لتكشف جليد الماء تحت السطح، ووضعت إنسايت جهاز قياس الزلازل على الأرض لتسمع زلازل المريخ!", "هبطنا في منطقتين مختلفتين تماماً من الكوكب الأحمر! هبطت فينيكس في فاستيتاس بوريالس في القطب المريخي المتجمد لتحفر بحثاً عن الجليد. وهبطت إنسايت في سهل إليزيوم، سهل هادئ مستوٍ قرب خط الاستواء، مثالي لسماع نبض المريخ!", "حققنا اكتشافات تاريخية قبل أن نفقد الطاقة الشمسية! حفرت فينيكس جليد ماء أبيض لامعاً ورصدت ثلجاً مريخياً قبل أن تفقد طاقتها في الشتاء، نوفمبر 2008. ورصدت إنسايت أكثر من 1300 زلزال مريخي وكشفت طبقات المريخ الداخلية العميقة قبل أن يغطي الغبار ألواحها في ديسمبر 2022!", "لكل جزء فينا وظيفة خاصة يا قمريون! من ألواحنا الشمسية الدائرية إلى مجرفة فينيكس التي حفرت الجليد وجهاز إنسايت القبّي لقياس الزلازل، ساعدتنا كل قطعة على استكشاف المريخ. هل أنتم مستعدون؟", "مرحباً يا قمريون! أنا نير شوميكر، مسبار ناسا الآلي للكويكبات الذي أُطلق عام 1996! كنت أول مركبة في التاريخ تدور حول كويكب، وأول من هبط على واحد! كانت مهمتي الدوران حول الكويكب إيروس 433 القريب من الأرض على شكل حبة فول سوداني، ورسم خريطة لفوهاته وصخوره عن قرب، ومعرفة مما تتكون الكويكبات القديمة!", "قبل أن أستقر على إيروس زرت عالمين صخريين! في 1997 مررت بجوار الكويكب ماتيلد 253، كويكب داكن مليء بالفوهات في الحزام الرئيسي. ثم دخلت مدار إيروس 433 في 14 فبراير 2000 وهبطت قرب منطقة هيميروس في 12 فبراير 2001!", "لم أُصنع لأكون مركبة هبوط، ومع ذلك نجوت من الهبوط على كويكب! دُرت حول إيروس عاماً كاملاً والتقطت 160 ألف صورة، أي عشرة أضعاف البيانات المخطط لها، وأرسلت بيانات علمية إضافية أسبوعين آخرين. ومنذ 28 فبراير 2001 أستريح بهدوء على سطح إيروس 433!", "لكل جزء فيّ وظيفة خاصة يا قمريون! من ألواحي الشمسية الأربعة الشبيهة بالمروحة إلى مقياس المسافة بالليزر ومطياف أشعة غاما الذي درس إيروس من سطحه، ساعدتني كل قطعة على استكشاف كويكب. هل أنتم مستعدون؟", "مرحباً يا قمريون! أنا داون، مسبار ناسا بين الكواكب الذي أُطلق عام 2007! بفضل محركاتي الأيونية فائقة الكفاءة، كنت أول مركبة تدور حول عالمين مختلفين خارج الأرض! كانت مهمتي السفر إلى حزام الكويكبات بين المريخ والمشتري ورسم خريطة لأكبر عالمين فيه، فيستا وسيريس، لكشف أسرار ولادة نظامنا الشمسي!", "دُرت حول عالمين مختلفين جداً ورسمت خريطتيهما! فيستا من 2011 إلى 2012 كوكب أولي صخري فيه فوهة ريازيلفيا العملاقة وجبل أعلى من ضعف إيفرست. وسيريس من 2015 إلى 2018 كوكب قزم جليدي مشهور ببقع الملح البيضاء المتوهجة داخل فوهة أوكاتور!", "محركاتي الأيونية الزرقاء المتوهجة أخذتني أبعد مما حلم أحد! قضيت 14 شهراً أرسم خريطة فوهات فيستا ووديانها قبل أن أنطلق إلى سيريس التي دُرت حولها منذ مارس 2015. وبعد أن نفد وقودي في نوفمبر 2018، أبقى في مدار دائم غير مدفوع حول سيريس!", "لكل جزء فيّ وظيفة خاصة يا قمريون! من أجنحتي الشمسية العملاقة ودافعاتي الأيونية إلى كاميراتي التي رسمت فيستا وسيريس ثلاثية الأبعاد، ساعدتني كل قطعة على استكشاف حزام الكويكبات. هل أنتم مستعدون؟"];
         const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window, voiceBtn = document.getElementById('mission-voice');
         let voiceMode = 1; // 1 English (default), 2 Arabic, 0 off
@@ -4094,7 +4713,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         function stopVoice() {
             if (canSpeak) speechSynthesis.cancel();
             stopClip();
-            if (window.SolvixAudio) window.SolvixAudio.duck(false);
+            if (window.WingAudio) window.WingAudio.duck(false);
         }
         const clean = t => t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
         function speechMs(i, total) {
@@ -4104,14 +4723,14 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         function speakSlide(i) {
             if (!voiceOn()) return;
             stopVoice();
-            if (window.SolvixAudio) window.SolvixAudio.duck(true);
+            if (window.WingAudio) window.WingAudio.duck(true);
             const lang = voiceMode === 2 ? 'ar' : 'en';
             const clip = clips[clipIdFor(i, lang)];
             if (clip) {
                 clipAudio = getAudio(clip.src);
                 try { clipAudio.currentTime = 0; } catch (e) { }
                 clipAudio.play().catch(() => { /* a blocked autoplay stays silent; the words still arrive */ });
-                clipAudio.onended = () => { if (window.SolvixAudio) window.SolvixAudio.duck(false); };
+                clipAudio.onended = () => { if (window.WingAudio) window.WingAudio.duck(false); };
                 if (i + 1 < missionSlides.length) {
                     preloadClipById(clipIdFor(i + 1, lang));
                 }
@@ -4201,7 +4820,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         if (slideWatch) missionSlides.forEach(fig => slideWatch.observe(fig));
 
         function showMissionSlide(index) {
-            if (window.SolvixHeader) window.SolvixHeader.lock(1000);
+            if (window.WingHeader) window.WingHeader.lock(1000);
             clearInterval(missionTimer); clearTimeout(missionDelay); stopVoice();
             missionText.forEach(parts => parts.forEach(part => { part.node.nodeValue = '' }));
             currentMissionSlide = index;
@@ -4402,6 +5021,24 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         const $ = id => document.getElementById(id);
 
         /* ===== PUZZLE GAME: rebuild each spacecraft from real jigsaw pieces ===== */
+        /* v6.3 · saved progress used to live under the wing's old name. The old
+           keys are read once, copied to the new ones, and left alone after that:
+           a learner who has solved nine puzzles should not lose them to a
+           rename. Nothing below refers to the old prefix again. */
+        const PZ_KEY = 'wing.puzzles', HB_KEY = 'wing.hangar';
+        /* the wing used to save under keys that carried its old product name.
+           Those two strings are the only trace left of it: read once here so a
+           returning visitor keeps their progress, then never written again. */
+        (function migrateSaves() {
+            try {
+                [['solvix_pz', PZ_KEY], ['solvix_hb', HB_KEY]].forEach(([was, now]) => {
+                    const kept = localStorage.getItem(was);
+                    if (kept && !localStorage.getItem(now)) localStorage.setItem(now, kept);
+                    if (kept) localStorage.removeItem(was);
+                });
+            } catch (e) { /* storage disabled: the wing still works */ }
+        })();
+
         const PZ = (() => {
             const $ = id => document.getElementById(id);
             const SIZES = [
@@ -4413,7 +5050,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             const src = i => document.querySelector('#mission figure[data-m="' + i + '"] img').src;
             const levelFor = i => Math.min(SIZES.length - 1, i);
             let inited = false, dev = 0, sizeI = 1, img = null, st = null, timer = null, t0 = 0, acc = 0, started = false, won = false, z = 10, loadId = 0, drag = null, hint = false, active = false;
-            let done = []; try { done = JSON.parse(localStorage.getItem('solvix_pz') || '[]') } catch (e) { }
+            let done = []; try { done = JSON.parse(localStorage.getItem(PZ_KEY) || '[]') } catch (e) { }
             const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
             const elapsed = () => acc + (started && !won ? performance.now() - t0 : 0);
 
@@ -4525,7 +5162,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             function win() {
                 if (won) return; stopTimer(); won = true; sfx.win();
                 const ms = acc; $('pz-full').classList.add('on');
-                if (!done.includes(dev)) { done.push(dev); try { localStorage.setItem('solvix_pz', JSON.stringify(done)) } catch (e) { } }
+                if (!done.includes(dev)) { done.push(dev); try { localStorage.setItem(PZ_KEY, JSON.stringify(done)) } catch (e) { } }
                 document.querySelectorAll('.pz-chip').forEach((b, i) => b.classList.toggle('ok', done.includes(i)));
                 $('pz-win-t').textContent = dev < 8 ? 'Good job! Excellent!' : '🏆 Excellent work! Journey complete!';
                 $('pz-win-p').textContent = (dev < 8 ? missions[dev].t + ' is rebuilt! ' : 'You rebuilt all 9 spacecraft! ') + 'Level ' + (dev + 1) + ' · ' + SIZES[sizeI].c * SIZES[sizeI].r + ' pieces · Time ' + fmt(ms) + ' · ' + done.length + '/9 complete';
@@ -4649,9 +5286,9 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                     ]
                 },
                 {
-                    name: 'Solvix Scout', short: 'Solvix Scout',
+                    name: 'Scout', short: 'Scout',
                     custom: true,
-                    fact: 'Solvix Scout is a new exploration craft built from rover wheels, solar wings, cameras, and a communications dish.',
+                    fact: 'The Scout is a new exploration craft built from rover wheels, solar wings, cameras, and a communications dish.',
                     parts: [
                         { n: 'Left solar wing', k: 'scoutWing', x: 225, y: 205, s: wing(1) },
                         { n: 'Right solar wing', k: 'scoutWing', x: 575, y: 205, s: wing(-1) },
@@ -4687,7 +5324,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
 
             let inited = false, active = false, choosingCraft = false, li = 0, S = null, svg, drag = null, hint = false, timer = null, t0 = 0, acc = 0, started = false, won = false, loadId = 0;
             let craftName = '', world = '', activeEvent = null, missionSuccess = false;
-            let done = []; try { done = JSON.parse(localStorage.getItem('solvix_hb') || '[]') } catch (e) { }
+            let done = []; try { done = JSON.parse(localStorage.getItem(HB_KEY) || '[]') } catch (e) { }
             const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
             const elapsed = () => acc + (started && !won ? performance.now() - t0 : 0);
             const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e };
@@ -4758,7 +5395,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             }
             function win() {
                 if (won) return; stopTimer(); won = true; sfx.win();
-                if (!done.includes(li)) { done.push(li); try { localStorage.setItem('solvix_hb', JSON.stringify(done)) } catch (e) { } }
+                if (!done.includes(li)) { done.push(li); try { localStorage.setItem(HB_KEY, JSON.stringify(done)) } catch (e) { } }
                 document.querySelectorAll('#hb-chips .pz-chip').forEach((b, i) => b.classList.toggle('ok', done.includes(i)));
                 $('hb-win-t').textContent = 'Good job! Excellent!';
                 $('hb-win-p').textContent = S.L.name + ' is fully assembled! ' + S.L.fact;
@@ -4942,7 +5579,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         })();
 
         /* --------------- merged: which machine is open --------------- */
-        const VEHICLES = (window.SolvixExplore && window.SolvixExplore.vehicles) || [];
+        const VEHICLES = (window.WingExplore && window.WingExplore.vehicles) || [];
         let currentVehicle = 0, viewerVehicle = -1, pendingViewer = -1;
 
         const VEHICLE_ALIASES = {
@@ -4991,7 +5628,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             document.body.classList.remove('in-mission');
             if (typeof slideReading !== 'undefined') slideReading = -1;
             viewerVehicle = -1;
-            if (window.SolvixViewer) window.SolvixViewer.unmount();
+            if (window.WingViewer) window.WingViewer.unmount();
         }
 
         function syncVehicle(mi) {
@@ -5009,14 +5646,14 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             viewerVehicle = mi;
             const loading = document.getElementById('mission-loading');
             if (loading) loading.hidden = false;
-            if (window.SolvixViewer) {
-                window.SolvixViewer.mount(v.model, v.world === 'Asteroid belt' ? 'Deep space' : v.world, () => { if (loading) loading.hidden = true; });
+            if (window.WingViewer) {
+                window.WingViewer.mount(v.model, v.world === 'Asteroid belt' ? 'Deep space' : v.world, () => { if (loading) loading.hidden = true; });
             } else {
                 pendingViewer = mi;
             }
         }
 
-        window.addEventListener('solvix:viewer-ready', () => {
+        window.addEventListener('wing:viewer-ready', () => {
             if (cur === 'mission' && pendingViewer >= 0) { const mi = pendingViewer; pendingViewer = -1; viewerVehicle = -1; syncVehicle(mi); }
         });
 
@@ -5054,12 +5691,12 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             cur = 'mission';
             jumpToTop();
 
-            if (options.withTransfer && window.SolvixExplore && from && from !== target) {
-                if (window.SolvixHeader) window.SolvixHeader.lock(3200);
+            if (options.withTransfer && window.WingExplore && from && from !== target) {
+                if (window.WingHeader) window.WingHeader.lock(3200);
                 document.body.classList.add('is-hopping');
                 paintRoute('mission', 'mission');
                 jumpToTop();
-                window.SolvixExplore.transfer(from, target, () => {
+                window.WingExplore.transfer(from, target, () => {
                     jumpToTop();
                     document.body.classList.remove('is-hopping');
                     jumpToTop();
@@ -5081,7 +5718,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             navigateToDevice(nextIdx, { withTransfer: true });
         }
 
-        if (window.SolvixExplore) window.SolvixExplore.init(openVehicleFromGlobe);
+        if (window.WingExplore) window.WingExplore.init(openVehicleFromGlobe);
 
         // The bar gets out of the way on the way down and comes back on the way up.
         (() => {
@@ -5099,7 +5736,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             };
             // A new page, a new slide or a scroll we started ourselves must not be
             // mistaken for the reader scrolling down.
-            window.SolvixHeader = {
+            window.WingHeader = {
                 show: () => { bar.classList.remove('is-tucked'); upDistance = 0; },
                 // Moving to another page or slide keeps the bar exactly as it was:
                 // only the scroll movement we start ourselves is ignored.
@@ -5162,7 +5799,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
            on home — which is why '#comic/mars/0/comic' flipped the reader away
            the moment it opened. Resolve by first segment, so a deep link is
            judged by the page it belongs to, not the whole path. */
-        const SM_OWNED = ['memory', 'journey', 'memory-worlds', 'quiz', 'comic'];
+        const SM_OWNED = ['memory', 'journey', 'memory-worlds', 'quiz', 'comic', 'atlas', 'falak', 'timeline'];
         const smHead = function (h) {
             const head = String(h || '').replace(/^#+/, '').split('/')[0].split('?')[0];
             return SM_OWNED.indexOf(head) !== -1;
@@ -5196,7 +5833,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             if (p === '/worlds' || key === 'worlds') return { page: 'worlds', deviceIndex: -1, isDeviceRoute: false };
             if (p === '/game' || key === 'game') return { page: 'game', deviceIndex: -1, isDeviceRoute: false };
             if (p === '/mission' || key === 'mission') return { page: 'mission', deviceIndex: currentVehicle, isDeviceRoute: true };
-            if (p === '/home' || key === 'home' || p === '/' || p === '/solvix' || p === '/index.html') {
+            if (p === '/home' || key === 'home' || p === '/' || p === '/index.html') {
                 return { page: 'home', deviceIndex: -1, isDeviceRoute: false };
             }
             return { page: pg[key] || 'home', deviceIndex: -1, isDeviceRoute: false };
@@ -5249,7 +5886,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             }
             if (id === 'home') taglineBooted = true;
             if (id === 'mission') {
-                if (from !== 'mission' && window.SolvixAudio) window.SolvixAudio.enter();
+                if (from !== 'mission' && window.WingAudio) window.WingAudio.enter();
                 enterVehicle(currentVehicle);
                 const expectedUrl = getVehicleUrl(currentVehicle);
                 if (window.location.pathname.startsWith('/devices') && window.location.pathname !== expectedUrl) {
@@ -5258,16 +5895,16 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             } else {
                 clearInterval(missionTimer); clearTimeout(missionDelay); stopVoice(); leaveVehicle();
             }
-            if (window.SolvixAudio) window.SolvixAudio.scene(id);
-            if (window.SolvixExplore) { if (id === 'worlds') window.SolvixExplore.show(); else window.SolvixExplore.hide(); }
+            if (window.WingAudio) window.WingAudio.scene(id);
+            if (window.WingExplore) { if (id === 'worlds') window.WingExplore.show(); else window.WingExplore.hide(); }
             document.body.classList.toggle('rocks', id !== 'home');
             GM.show(id === 'game' ? 'menu' : 'none');
-            if (window.SolvixHeader) {
-                window.SolvixHeader.lock(900);
-                if (id === 'mission') window.SolvixHeader.show();
+            if (window.WingHeader) {
+                window.WingHeader.lock(900);
+                if (id === 'mission') window.WingHeader.show();
             }
             jumpToTop();
-            if (window.SolvixNav) window.SolvixNav.settle(h);
+            if (window.WingNav) window.WingNav.settle(h);
         }
 
         /* The flight engine: a short, choreographed camera move between pages. */
@@ -5346,7 +5983,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                     endTimer = setTimeout(function () { wipe(); flying = false; }, 480);
                 }, 280);
             }
-            window.SolvixNav = {
+            window.WingNav = {
                 canFly: function () { return booted && !calm(); },
                 settle: function (h) { lastKey = h; placeInk(!booted); booted = true; },
                 fly: fly,
@@ -5372,8 +6009,8 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             const h = cur; const id = pg[h] || 'soon';
             const current = document.querySelector('.page.on');
             const same = current && current.id === id && (!routeInfo.isDeviceRoute || currentVehicle === viewerVehicle);
-            if (!window.SolvixNav || !window.SolvixNav.canFly() || same) { paintRoute(h, id); return; }
-            window.SolvixNav.fly(h, id, function () { paintRoute(h, id); });
+            if (!window.WingNav || !window.WingNav.canFly() || same) { paintRoute(h, id); return; }
+            window.WingNav.fly(h, id, function () { paintRoute(h, id); });
         }
 
         /* Move to another page of the app. The fragment is the address, so it
@@ -5396,7 +6033,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             if (!a) return;
             const href = a.getAttribute('href');
             if (!href || href === '#' || href.startsWith('#!') || a.target === '_blank') return;
-            if (a.closest('#nav') && window.SolvixAudio) window.SolvixAudio.ui();
+            if (a.closest('#nav') && window.WingAudio) window.WingAudio.ui();
 
             // Device link
             if (href.startsWith('/devices')) {
@@ -5471,17 +6108,29 @@ body.sm-mode { --sm-ink: #e8f3ff; }
          query, so a browser that had visited before kept running the old reader
          against the new markup and the front door did nothing. -->
 <script src="js/sm-comic.js?v=6.0"></script>
+<script src="js/atlas.js?v=6.3"></script>
+<script src="js/falak.js?v=6.4"></script>
+<script src="js/timeline.js?v=6.10"></script>
 <script>
         /* ============ MERGED ROUTER · Space Memory routes ============ */
         window.addEventListener('DOMContentLoaded', function () {
-            const SM_ROUTES = {
-                'memory': 'memory',
-                'journey': 'journey',
-                'memory-worlds': 'memory-worlds',
-                'quiz': 'quiz',
-                'comic': 'comic'
-            };
-            const SM_DATA = { 'memory': 'home', 'journey': 'journey', 'memory-worlds': 'worlds', 'quiz': 'quiz', 'comic': 'comic' };
+            /* ------------------------------------------------------------
+               v6.10 · these pages are read off the document, not retyped.
+               The table used to be written by hand, and every wing page
+               added after it was written had to be added twice: once to
+               this map and once to SM_DATA. v6.3 remembered for atlas;
+               v6.4 and v6.5 did not, and 'Falak' and 'Deep Time' have been
+               unreachable from the menu ever since — the wing's own router
+               hands those fragments to this one (SM_OWNED), and this one did
+               not know them, so the click painted nothing and left the
+               reader on Home. Anything that is a `.page.sm-page` is a route
+               by construction, which is what the word "page" already meant.
+               ------------------------------------------------------------ */
+            const SM_ROUTES = {};
+            document.querySelectorAll('.page.sm-page').forEach(function (el) {
+                if (el.id) SM_ROUTES[el.id] = el.id;
+            });
+            const SM_DATA = { 'memory': 'home', 'journey': 'journey', 'memory-worlds': 'worlds', 'quiz': 'quiz', 'comic': 'comic', 'atlas': 'atlas', 'falak': 'falak', 'timeline': 'timeline' };
             const pageEls = () => Array.from(document.querySelectorAll('.page'));
             const idFor = h => SM_ROUTES[h] || null;
             /* v6.0 · routing by first segment, so a member page can carry a
@@ -5500,15 +6149,15 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 });
                 document.body.dataset.smPage = (document.getElementById(id) || {}).id === id ? (SM_DATA[id] || '') : '';
                 window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-                if (window.SolvixAudio && window.SolvixAudio.scene) window.SolvixAudio.scene(id.startsWith('memory') || id === 'journey' || id === 'quiz' || id === 'comic' ? 'mission' : id);
-                if (window.SolvixNav && window.SolvixNav.settle) window.SolvixNav.settle(id);
+                if (window.WingAudio && window.WingAudio.scene) window.WingAudio.scene(id.startsWith('memory') || id === 'journey' || id === 'quiz' || id === 'comic' ? 'mission' : id);
+                if (window.WingNav && window.WingNav.settle) window.WingNav.settle(id);
                 if (window.__SM_MOUNT__) window.__SM_MOUNT__(SM_DATA[id] || '');
                 /* the intercept above uses pushState, which fires no hashchange,
                    so hand the same hash to the member page that owns it */
                 if (window.__SM_COMIC_ROUTE__) window.__SM_COMIC_ROUTE__();
             }
 
-            // intercept hash links to the SM routes before the SOLVIX handler sees them
+            // intercept hash links to the SM routes before the wing handler sees them
             document.addEventListener('click', function (e) {
                 const a = e.target.closest('a[href^="#"]');
                 if (!a) return;
@@ -5731,8 +6380,8 @@ body.sm-mode { --sm-ink: #e8f3ff; }
             /* the sliding highlight measures the visible strip, so let it
                re-measure once the panel has handed the width back */
             try {
-                if (window.SolvixNav && window.SolvixNav.place) {
-                    requestAnimationFrame(function () { window.SolvixNav.place(); });
+                if (window.WingNav && window.WingNav.place) {
+                    requestAnimationFrame(function () { window.WingNav.place(); });
                 }
             } catch (e) { /* the wing works without it */ }
         }
@@ -5766,7 +6415,10 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                title a browser history can actually be read from */
         var PAGES = {
             home: '', memory: 'Space Memory', journey: 'Journey', 'memory-worlds': 'Artifacts',
-            worlds: 'Explore', game: 'Games', quiz: 'Quiz', comic: 'Comic', mission: 'Mission'
+            worlds: 'Explore', game: 'Games', quiz: 'Quiz', comic: 'Comic', mission: 'Mission',
+            atlas: 'Sky Atlas',
+            falak: 'الفلك الشرعي',
+            timeline: 'الزمن السحيق'
         };
         function currentKey() {
             var h = (location.hash || '').replace(/^#/, '');
@@ -5786,7 +6438,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
                 }
                 if (rival || !explore.classList.contains('on')) {
                     explore.classList.add('on');
-                    if (window.SolvixNav && window.SolvixNav.place) window.SolvixNav.place();
+                    if (window.WingNav && window.WingNav.place) window.WingNav.place();
                 }
             }
             var links = nav.querySelectorAll('a');
@@ -5811,7 +6463,7 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         window.addEventListener('hashchange', sync);
         window.addEventListener('popstate', sync);
         /* Every route change in this app ends in a class toggle on #nav a —
-           from the SOLVIX router, from Space Memory's router, or from a
+           from the wing's router, from Space Memory's router, or from a
            pushState that fires no event at all — so the nav's own class
            attributes are the one signal all three share. */
         if (window.MutationObserver) {
@@ -7007,6 +7659,369 @@ body.sm-mode { --sm-ink: #e8f3ff; }
         .gm-card .gm-ic .pxi, .gm-card.hard .gm-ic .pxi { filter: none; }
         /* v6.2 · the games standfirst was still the pre-v5.9 cyan */
         #game .sub, .gm .sub { color: var(--cream-soft); margin-left: auto; margin-right: auto; }
+
+        /* ---------------------------------------------------------------
+           SKY ATLAS · v6.3
+           Nine plates. A plate is a card like any other card in the wing:
+           the same 18px radius, the same hairline, the drawing inset on its
+           own paper. The two wide plates take the full width, because a
+           ruler and a diagram both need length.
+           --------------------------------------------------------------- */
+        .atlas-head { max-width: 720px; margin: 0 auto 34px; text-align: center; }
+        .atlas-lede {
+            margin: 16px auto 0;
+            max-width: 60ch;
+            font-family: var(--font-body);
+            font-size: clamp(15px, 1.5vw, 17px);
+            line-height: 1.62;
+            color: var(--cream-soft);
+        }
+        .atlas-source {
+            margin: 12px auto 0;
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            line-height: 1.6;
+            color: var(--cream-dim);
+        }
+        .atlas-source a { color: var(--cream); text-decoration: underline; text-underline-offset: 3px; }
+        .atlas-source a:hover { color: var(--orange); }
+        .atlas-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        @media (max-width: 820px) { .atlas-grid { grid-template-columns: minmax(0, 1fr); } }
+        .atlas-plate {
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            overflow: hidden;
+            border: 1px solid var(--site-line);
+            border-radius: var(--w-card-radius);
+            background: var(--site-surface);
+        }
+        .atlas-plate.is-wide { grid-column: 1 / -1; }
+        .atlas-canvas {
+            border-bottom: 1px solid var(--site-line);
+            background:
+                radial-gradient(120% 90% at 50% 0%, rgba(167, 139, 250, .10), transparent 70%),
+                radial-gradient(90% 70% at 20% 100%, rgba(233, 107, 66, .08), transparent 70%),
+                #05070f;
+        }
+        .atlas-canvas canvas { display: block; width: 100%; height: 250px; }
+        .atlas-canvas-tall canvas { height: 200px; }
+        @media (min-width: 700px) { .atlas-canvas-tall canvas { height: 240px; } }
+        .atlas-canvas-xltall canvas { height: 300px; }
+        @media (min-width: 700px) { .atlas-canvas-xltall canvas { height: 320px; } }
+        .atlas-plate figcaption { padding: 16px 18px 20px; }
+        .atlas-n {
+            margin: 0 0 6px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: #f0a189;
+        }
+        .sm-scope .atlas-h2, .atlas-h2 {
+            margin: 0 0 8px;
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: clamp(17px, 1.7vw, 21px);
+            line-height: 1.25;
+            letter-spacing: -.015em;
+            color: var(--cream);
+        }
+        .atlas-text {
+            margin: 0;
+            font-family: var(--font-body);
+            font-size: 13.5px;
+            line-height: 1.62;
+            color: var(--cream-dim);
+        }
+        .atlas-text b { color: var(--cream-soft); font-weight: 600; }
+        .atlas-stars { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 0; padding: 0; list-style: none; }
+        .atlas-stars button {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-height: 32px;
+            padding: 0 12px;
+            border: 1px solid var(--site-line-hi);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--cream);
+            font-family: var(--font-ui);
+            font-size: 12.5px;
+            cursor: pointer;
+            transition: border-color .18s ease, background-color .18s ease, color .18s ease;
+        }
+        .atlas-stars button span { font-size: 11px; color: var(--cream-dim); }
+        .atlas-stars button:hover, .atlas-stars button:focus-visible {
+            border-color: var(--cream);
+            background: rgba(246, 245, 236, .08);
+            color: var(--cream);
+        }
+        .atlas-stars button:hover span, .atlas-stars button:focus-visible span { color: var(--cream-soft); }
+
+        .atlas-more { margin-top: 34px; }
+        .atlas-more > .atlas-index-head { margin-bottom: 18px; }
+        .atlas-index {
+            margin-top: 26px;
+            padding: 22px 22px 10px;
+            border: 1px solid var(--site-line);
+            border-radius: var(--w-card-radius);
+            background: var(--site-surface);
+        }
+        .atlas-index-head { max-width: 62ch; margin-bottom: 16px; }
+        .atlas-chapters {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 26px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            font-family: var(--font-body);
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--cream-dim);
+        }
+        @media (max-width: 760px) { .atlas-chapters { grid-template-columns: minmax(0, 1fr); } }
+        .atlas-chapters li {
+            display: flex;
+            gap: 10px;
+            padding: 7px 0;
+            border-bottom: 1px solid var(--site-line);
+        }
+        .atlas-chapters li:last-child { border-bottom: 0; }
+        .atlas-chapters b {
+            flex: 0 0 auto;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: .04em;
+            color: var(--cream-dim);
+            direction: ltr;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .atlas-stars button { transition: none; }
+        }
+
+        /* ---------------------------------------------------------------
+           FALAK · v6.4
+           The same cards, one new panel: a city switcher over a table of
+           times. The panel is a card; the buttons are the wing's pills.
+           --------------------------------------------------------------- */
+        .falak-panel {
+            margin: 0 0 26px;
+            padding: 22px 22px 18px;
+            border: 1px solid var(--site-line);
+            border-radius: var(--w-card-radius);
+            background: var(--site-surface);
+        }
+        .falak-panel-head { max-width: 66ch; margin-bottom: 16px; }
+        .falak-cities { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+        .falak-cities button {
+            min-height: 34px;
+            padding: 0 13px;
+            border: 1px solid var(--site-line-hi);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--cream-dim);
+            font-family: var(--font-ui);
+            font-size: 12.5px;
+            cursor: pointer;
+            transition: border-color .18s ease, background-color .18s ease, color .18s ease;
+        }
+        .falak-cities button:hover, .falak-cities button:focus-visible { border-color: var(--cream); color: var(--cream); }
+        .falak-cities button.is-on { border-color: var(--orange); background: rgba(233, 107, 66, .12); color: var(--cream); }
+        .falak-cities button [lang="ar"] { font-size: 13.5px; }
+        .falak-figures { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 20px; align-items: start; }
+        @media (max-width: 760px) { .falak-figures { grid-template-columns: minmax(0, 1fr); } }
+        .falak-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12.5px; }
+        .falak-table caption {
+            padding: 0 0 8px; text-align: left; font-family: var(--font-ui);
+            font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--cream-dim);
+        }
+        .falak-table th, .falak-table td { padding: 7px 0; border-bottom: 1px solid var(--site-line); text-align: left; }
+        .falak-table th { color: var(--cream-dim); font-weight: 400; letter-spacing: .08em; }
+        .falak-table td { color: var(--cream); text-align: right; font-variant-numeric: tabular-nums; }
+        .falak-table tr:last-child th, .falak-table tr:last-child td { border-bottom: 0; }
+        .falak-readout { margin: 0; }
+        .falak-readout > div { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; border-bottom: 1px solid var(--site-line); }
+        .falak-readout > div:last-child { border-bottom: 0; }
+        .falak-readout dt { font-family: var(--font-ui); font-size: 12.5px; color: var(--cream-dim); }
+        .falak-readout dd { margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--cream); font-variant-numeric: tabular-nums; }
+        .falak-note {
+            margin: 18px 0 0; max-width: 78ch; font-family: var(--font-body);
+            font-size: 12.5px; line-height: 1.62; color: var(--cream-dim);
+        }
+        .falak-note b { color: var(--cream-soft); font-weight: 600; }
+        .falak-methods { width: 100%; margin: 14px 0 0; border-collapse: collapse; font-family: var(--font-body); font-size: 12.5px; }
+        .falak-methods caption {
+            padding: 0 0 6px; text-align: left; font-family: var(--font-mono);
+            font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #f0a189;
+        }
+        .falak-methods th, .falak-methods td { padding: 6px 0; border-bottom: 1px solid var(--site-line); text-align: left; color: var(--cream-dim); }
+        .falak-methods thead th { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+        .falak-methods tbody th { font-weight: 400; color: var(--cream-soft); }
+        .falak-methods td:last-child, .falak-methods th:last-child { text-align: right; padding-right: 2px; }
+        .falak-methods tr:last-child th, .falak-methods tr:last-child td { border-bottom: 0; }
+        .falak-terms {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 26px;
+            margin: 0; font-family: var(--font-body); font-size: 13px; line-height: 1.55;
+        }
+        @media (max-width: 760px) { .falak-terms { grid-template-columns: minmax(0, 1fr); } }
+        .falak-terms > div { padding: 8px 0; border-bottom: 1px solid var(--site-line); }
+        .falak-terms dt { font-size: 16px; color: var(--cream); margin-bottom: 2px; }
+        .falak-terms dd { margin: 0; color: var(--cream-dim); }
+        .falak-terms dd b { color: var(--cream-soft); font-weight: 600; }
+        .falak-sources { margin: 0; padding: 0; list-style: none; font-family: var(--font-body); font-size: 13px; }
+        .falak-sources li { display: flex; flex-direction: column; gap: 2px; padding: 9px 0; border-bottom: 1px solid var(--site-line); }
+        .falak-sources li:last-child { border-bottom: 0; }
+        .falak-sources a { color: var(--cream); text-decoration: underline; text-underline-offset: 3px; }
+        .falak-sources a:hover { color: var(--orange); }
+        .falak-sources span { color: var(--cream-dim); }
+        .falak-sources .falak-ref { color: var(--cream-soft); }
+        .sm-scope [lang="ar"] { font-family: var(--font-body); }
+
+
+        /* ---------------------------------------------------------------
+           DEEP TIME · v6.5
+           A 3D corridor, a scrubber, a station strip and a panel. Same
+           card, same pills, same mono numerals as the rest of the wing.
+           --------------------------------------------------------------- */
+        .tl-hero .atlas-canvas { border-radius: var(--w-card-radius) var(--w-card-radius) 0 0; }
+        .timeline-canvas { position: relative; background: #05070f; }
+        .timeline-canvas canvas { display: block; width: 100%; height: 420px; cursor: grab; touch-action: pan-y; }
+        .timeline-canvas canvas:active { cursor: grabbing; }
+        .atlas-canvas-light canvas { display: block; width: 100%; height: 400px; }
+        @media (min-width: 700px) { .atlas-canvas-light canvas { height: 430px; } }
+        .atlas-canvas-spacetime canvas { display: block; width: 100%; height: 430px; }
+        @media (min-width: 700px) { .atlas-canvas-spacetime canvas { height: 480px; } }
+        .atlas-canvas-axis canvas { display: block; width: 100%; height: 330px; }
+        .atlas-canvas-web canvas { display: block; width: 100%; height: 360px; background: #04070f; }
+        @media (min-width: 700px) { .atlas-canvas-web canvas { height: 430px; } }
+        .tl-web-controls { align-items: center; }
+        .tl-web-controls label { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .16em;
+            text-transform: uppercase; color: rgba(246,245,236,.5); }
+        .tl-web-controls input[type="range"] { flex: 1 1 200px; min-width: 140px; height: 24px;
+            margin: 0; background: transparent; accent-color: var(--orange); cursor: pointer; }
+        .atlas-canvas-axis canvas:focus-visible { outline: 1px solid var(--orange); outline-offset: -2px; }
+        @media (min-width: 700px) { .atlas-canvas-axis canvas { height: 360px; } }
+        .tl-axis-controls { align-items: center; }
+        .tl-axis-hint { font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em;
+            color: rgba(246,245,236,.34); margin-left: 4px; }
+        @media (max-width: 560px) { .tl-axis-hint { display: none; } }
+        .sp-controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px 0; }
+        .sp-controls button { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em;
+            text-transform: uppercase; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+            color: var(--cream-dim); background: transparent; border: 1px solid var(--site-line); }
+        .sp-controls button:hover { color: var(--cream); border-color: var(--site-line-hi); }
+        .sp-controls button.is-on { color: #05070f; background: var(--cream); border-color: var(--cream); }
+        .tl-table-wrap { margin: 34px 0 40px; border: 1px solid var(--site-line); border-radius: var(--w-card-radius);
+            background: var(--site-surface); padding: 16px 20px; }
+        .tl-table-wrap summary { cursor: pointer; font-family: var(--font-body); font-size: 13px; color: var(--cream); }
+        .tl-table-wrap summary::marker { color: var(--orange); }
+        .tl-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-family: var(--font-body); font-size: 12px; }
+        .tl-table caption { text-align: left; font-size: 11.5px; color: var(--cream-dim); padding-bottom: 10px; }
+        .tl-table th { text-align: left; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .12em;
+            text-transform: uppercase; color: var(--cream-dim); font-weight: 500; padding: 6px 10px 6px 0;
+            border-bottom: 1px solid var(--site-line); }
+        .tl-table td { padding: 7px 10px 7px 0; border-bottom: 1px solid rgba(246,245,236,.07); color: var(--cream-dim); vertical-align: top; }
+        .tl-table td:first-child { color: var(--orange); font-family: var(--font-mono); font-size: 10px; }
+        .tl-table td.name { color: var(--cream); }
+        .tl-table .ar { color: var(--cream-dim); }
+        .tl-table td.known { white-space: nowrap; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; }
+        .tl-legend { margin: 22px 0 34px; padding: 18px 20px; border: 1px solid var(--site-line);
+            border-radius: var(--w-card-radius); background: var(--site-surface); }
+        .tl-legend-head { font-size: 12.5px; line-height: 1.6; color: var(--cream-dim); margin: 0 0 14px;
+            font-family: var(--font-body); }
+        .tl-legend-head a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+        .tl-legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px;
+            grid-template-columns: 1fr; }
+        @media (min-width: 720px) { .tl-legend ul { grid-template-columns: 1fr 1fr; gap: 10px 22px; } }
+        .tl-legend li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: baseline; }
+        .tl-legend b { font-family: var(--font-mono); font-weight: 500; font-size: 10px; letter-spacing: .12em;
+            text-transform: uppercase; color: var(--cream); }
+        .tl-legend b::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px;
+            border-radius: 50%; background: var(--cream); vertical-align: 1px; }
+        .tl-legend [data-known="measured"]::before { background: #8fd0a0; }
+        .tl-legend [data-known="calculated"]::before { background: #e2b978; }
+        .tl-legend [data-known="simulated"]::before { background: #b9a9dd; }
+        .tl-legend [data-known="illustrative"]::before { background: #f0906e; }
+        .tl-legend span { font-family: var(--font-body); font-size: 12px; line-height: 1.55; color: var(--cream-dim); }
+        .timeline-canvas canvas:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
+        @media (min-width: 760px) { .timeline-canvas canvas { height: 470px; } }
+        /* v6.9 · the cinema: the plate takes the whole screen and tours */
+        .timeline-canvas:fullscreen {
+            background: #05070f;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .timeline-canvas:fullscreen canvas {
+            height: 100vh !important;
+            height: 100svh !important;
+            width: 100vw;
+            cursor: none;
+        }
+        .timeline-canvas:fullscreen::after {
+            content: 'space pause · ← → stations · f leave';
+            position: absolute; left: 0; right: 0; bottom: 10px;
+            text-align: center; font-family: var(--font-mono); font-size: 10px;
+            letter-spacing: .14em; color: rgba(246,245,236,.30);
+            pointer-events: none;
+        }
+        .tl-controls {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px;
+            margin: -2px 0 16px; padding: 14px 18px 16px;
+            border: 1px solid var(--site-line); border-top: 0;
+            border-radius: 0 0 var(--w-card-radius) var(--w-card-radius);
+            background: var(--site-surface);
+        }
+        .tl-scrub { flex: 1 1 260px; min-width: 200px; }
+        .tl-scrub label {
+            display: block; margin-bottom: 6px; font-family: var(--font-ui);
+            font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--cream-dim);
+        }
+        .tl-scrub input[type="range"] {
+            width: 100%; height: 26px; margin: 0; background: transparent;
+            accent-color: var(--orange); cursor: pointer;
+        }
+        .tl-hint {
+            flex: 1 1 100%; margin: 0; font-family: var(--font-mono);
+            font-size: 10.5px; letter-spacing: .06em; color: rgba(246, 245, 236, .38);
+        }
+        .tl-stations { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 20px; }
+        .tl-stations button {
+            min-height: 32px; padding: 0 12px;
+            border: 1px solid var(--site-line-hi); border-radius: 999px;
+            background: transparent; color: var(--cream-dim);
+            font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .02em;
+            cursor: pointer; transition: border-color .18s ease, background-color .18s ease, color .18s ease;
+        }
+        .tl-stations button:hover, .tl-stations button:focus-visible { border-color: var(--cream); color: var(--cream); }
+        .tl-stations button.is-on { border-color: var(--orange); background: rgba(233, 107, 66, .12); color: var(--cream); }
+        @media (prefers-reduced-motion: reduce) { .tl-stations button { transition: none; } }
+        .tl-panel {
+            display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 26px;
+            margin: 0 0 30px; padding: 22px 24px 20px;
+            border: 1px solid var(--site-line); border-radius: var(--w-card-radius);
+            background: var(--site-surface);
+        }
+        @media (max-width: 820px) { .tl-panel { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
+        .tl-n {
+            margin: 0 0 8px; font-family: var(--font-mono); font-size: 10px;
+            letter-spacing: .18em; text-transform: uppercase; color: #f0a189;
+        }
+        .tl-panel .atlas-h2 { margin-bottom: 6px; }
+        .tl-ar { font-size: .72em; color: var(--cream-dim); font-weight: 400; }
+        .tl-date {
+            margin: 0 0 12px; font-family: var(--font-mono); font-size: 15px;
+            letter-spacing: .04em; color: var(--orange); font-variant-numeric: tabular-nums;
+        }
+        .tl-facts { margin: 0; font-family: var(--font-body); font-size: 12.5px; }
+        .tl-facts > div { padding: 9px 0; border-bottom: 1px solid var(--site-line); }
+        .tl-facts > div:last-child { border-bottom: 0; }
+        .tl-facts dt {
+            margin-bottom: 3px; font-family: var(--font-mono); font-size: 9.5px;
+            letter-spacing: .14em; text-transform: uppercase; color: var(--cream-dim);
+        }
+        .tl-facts dd { margin: 0; color: var(--cream); line-height: 1.5; }
 
         /* v6.2 · the mission stage was the last cyan chrome inside the wing:
            cream labels, a paper pill, none of the old glow */
